@@ -15,6 +15,7 @@ test('honesty statement gates the start; question text cannot be copied; leaving
  await page.setViewportSize({width:1280,height:900});
  await page.goto('/assessments/ar-clerk-v1');
  await expect(page.getByText('Copying the questions is switched off, and each time you leave the assessment page',{exact:false})).toBeVisible();
+ await expect(page.getByText('We do not record your screen, camera or keystrokes.',{exact:false})).toBeVisible();
  await openDetails(page);
  await page.getByLabel('First name',{exact:true}).fill('Synthetic');await page.getByLabel('Surname',{exact:true}).fill('Candidate');await page.getByLabel('Email address',{exact:true}).fill('integrity@example.invalid');
  const seed=Math.floor(Date.now()/1000)%5000+9000;await fillScreening(page,screeningFixture(seed));

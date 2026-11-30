@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {onRequest} from '../functions/api/assessment/[[path]].js';
 import {buildResultEmail} from '../functions/lib/assessment-email.js';
-import {integritySummary, integrityLine, INTEGRITY_STATEMENT_VERSION} from '../src/assessments/integrity.js';
+import {integritySummary, integrityLine, INTEGRITY_STATEMENT_VERSION, INTEGRITY_SLUGS} from '../src/assessments/integrity.js';
 import {database} from './helpers/assessment-db.mjs';
 import {SYNTHETIC_BATTERY, SYNTHETIC_BATTERY_KEY} from './fixtures/synthetic-battery.mjs';
 import {screeningFixture} from './helpers/screening-fixture.mjs';
@@ -13,7 +13,7 @@ const origin = 'https://assessment.example';
 
 async function setup() {
   const db = database(), at = new Date().toISOString();
-  for (const slug of ['ar-clerk-v1', 'ap-clerk-v2']) {
+  for (const slug of ['ar-clerk-v1', 'other-battery-v1']) {
     db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,1200,?,?,?,?)').run('def-' + slug, slug, 'Talent Tree', 'Synthetic integrity test ' + slug, 'v-' + slug, 'published', at, at);
     db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)').run('v-' + slug, 'def-' + slug, 'v1', JSON.stringify(SYNTHETIC_BATTERY), JSON.stringify(SYNTHETIC_BATTERY_KEY), 'battery-v2', at, at);
   }
@@ -50,13 +50,13 @@ test('the honesty statement is required where integrity checks are on, and only 
   assert.equal(t.row(ok.data.attempt_id).v, INTEGRITY_STATEMENT_VERSION);
   const me = await t.call('me', undefined, ok.cookie);
   assert.equal(me.data.integrity_checks, true);
-  // AP is unchanged: no statement needed, no checks.
-  const ap = await t.call('start', t.fields('ap-clerk-v2', 2));
+  // An assessment not listed is unchanged: no statement needed, no checks.
+  const ap = await t.call('start', t.fields('other-battery-v1', 2));
   assert.equal(ap.status, 200, JSON.stringify(ap.data));
   assert.equal(ap.data.integrity_checks, undefined);
   const catalogue = (await t.call('catalog')).data;
   assert.equal(catalogue.find((c) => c.slug === 'ar-clerk-v1').integrity_checks, true);
-  assert.equal(catalogue.find((c) => c.slug === 'ap-clerk-v2').integrity_checks, undefined);
+  assert.equal(catalogue.find((c) => c.slug === 'other-battery-v1').integrity_checks, undefined);
 });
 
 test('page leaves are timed by the server; repeats, other events and other assessments are handled', async () => {
@@ -79,7 +79,7 @@ test('page leaves are timed by the server; repeats, other events and other asses
     const summary = integritySummary(t.row(s.data.attempt_id).j, {statementVersion: t.row(s.data.attempt_id).v});
     assert.deepEqual({...summary, basis: undefined}, {statement_accepted: true, leaves: 2, long_leaves: 1, away_seconds: 50, longest_away_seconds: 45, away_at_close: false, outside_pastes: 2, copy_blocked: 1, basis: undefined});
     // Another assessment records nothing.
-    const ap = await t.call('start', t.fields('ap-clerk-v2', 4));
+    const ap = await t.call('start', t.fields('other-battery-v1', 4));
     assert.equal((await ev('left', ap.cookie, ap.data.attempt_id)).data.recorded, false);
     assert.equal(t.row(ap.data.attempt_id).j, null);
     // Without a session nothing is recorded.
@@ -111,7 +111,7 @@ test('a leave still open when time runs out counts up to the close, and later ev
 test('the report and email show the record, and an attempt without checks shows none', async () => {
   const t = await setup();
   const admin = (await t.call('admin/login', {key: t.env.ASSESSMENT_ADMIN_KEY})).cookie;
-  const ap = await t.call('start', t.fields('ap-clerk-v2', 6));
+  const ap = await t.call('start', t.fields('other-battery-v1', 6));
   await t.call('submit', {attempt_id: ap.data.attempt_id, save_revision: 0, mcq: {}, structured: {}, workbook: {}}, ap.cookie);
   assert.equal((await t.call('admin/report/' + ap.data.attempt_id, undefined, admin, true)).data.integrity, null);
   const line = integrityLine(integritySummary('{"leaves":3,"away_ms":95000,"longest_ms":70000,"long_leaves":1,"pastes":1,"copy_blocked":4}', {statementVersion: INTEGRITY_STATEMENT_VERSION}));
@@ -132,4 +132,8 @@ test('an attempt started before the checks existed shows no record rather than a
   await t.call('submit', {attempt_id: s.data.attempt_id, save_revision: 0, mcq: {}, structured: {}, workbook: {}}, s.cookie);
   const admin = (await t.call('admin/login', {key: t.env.ASSESSMENT_ADMIN_KEY})).cookie;
   assert.equal((await t.call('admin/report/' + s.data.attempt_id, undefined, admin, true)).data.integrity, null);
+});
+
+test('integrity checks are on for the AR and AP clerk assessments only', () => {
+  assert.deepEqual([...INTEGRITY_SLUGS].sort(), ['ap-clerk-v2', 'ar-clerk-v1']);
 });

@@ -73,11 +73,12 @@ export function AssessmentFrame({ children, eyebrow = 'Candidate assessment', cl
   );
 }
 
-function AssessmentPrivacyNotice({ withConsentLine = true }) {
+function AssessmentPrivacyNotice({ withConsentLine = true, integrityChecks = false }) {
   return <section className="ca-privacy" aria-labelledby="tta-privacy-heading">
     <h2 id="tta-privacy-heading">How we use your information</h2>
     <p>Talent Tree Consulting collects your first name, surname, email address, contact number, South African ID number, earliest available start date and travel details. We use them to assess your practical skills for the role and to arrange your start if you are selected.</p>
     <p>Recruiters at Talent Tree see these details. We retain your assessment results and attempt history. Your ID number is used to link your attempts and is masked in reports.</p>
+    {integrityChecks && <p>During the assessment we also record each time you leave the assessment page and for how long, how often text from outside the assessment is pasted into an answer, and blocked copy attempts. We do not record your screen, camera or keystrokes. Recruiters see this record with your results.</p>}
     <p>You can ask us to see, correct or delete your information at <a href="mailto:hello@talenttree.co.za">hello@talenttree.co.za</a>.</p>
     {withConsentLine && <p>Ticking the box below means you agree to this processing.</p>}
   </section>;
@@ -173,7 +174,7 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
             {!personality && <button className="ca-btn ca-btn--quiet" type="button" onClick={()=>setView('practice')}>Try the practice</button>}
           </div>
           {!personality && <p className="tta-form-note">Practice has three untimed questions. It is not scored or saved.</p>}
-          {personality ? <PersonalityPrivacyNotice withConsentLine={false}/> : <AssessmentPrivacyNotice withConsentLine={false}/>}
+          {personality ? <PersonalityPrivacyNotice withConsentLine={false}/> : <AssessmentPrivacyNotice withConsentLine={false} integrityChecks={integrityChecks}/>}
           {error && <p className="tta-error" role="alert">{error}</p>}
         </> : <>
           <h2>Your details</h2>
@@ -183,7 +184,7 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
             <label htmlFor="tta-last-name">Surname</label><input id="tta-last-name" value={surname} onChange={e=>setSurname(e.target.value)} autoComplete="family-name" maxLength={100} required/>
             <label htmlFor="tta-email">Email address</label><input id="tta-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" maxLength={254} required/>
             <ScreeningFields value={screening} onChange={setScreening}/>
-            {personality ? <PersonalityPrivacyNotice/> : <AssessmentPrivacyNotice/>}
+            {personality ? <PersonalityPrivacyNotice/> : <AssessmentPrivacyNotice integrityChecks={integrityChecks}/>}
             <label className="tta-consent"><input type="checkbox" checked={consent} required onChange={e=>setConsent(e.target.checked)}/><span>I agree to this processing.</span></label>
             {integrityChecks && <label className="tta-consent"><input type="checkbox" checked={honesty} required onChange={e=>setHonesty(e.target.checked)}/><span>{INTEGRITY_STATEMENT}</span></label>}
             {(validation||error) && <p className="tta-error" role="alert">{validation||error}</p>}
