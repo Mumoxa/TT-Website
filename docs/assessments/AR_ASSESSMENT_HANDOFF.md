@@ -3,6 +3,20 @@
 Status: **platform verified locally; AR content rebuilt to the Talza Assessment Blueprint and privately authored; every point scored automatically; not published, not piloted, not validated.**
 Last updated: 2026-11-05. **Superseded in part on 2026-11-23 — read section 0 first.**
 
+## 0f. Per-form score comparison
+
+Admin page, **Form comparison** tab (`GET /api/assessment/admin/forms`, `functions/lib/form-comparison.js`), computed
+from live results each time it is opened. For every assessment with parallel forms it shows, per live form: first
+attempts, average score with its 95% range, spread, and knowledge and reconciliation averages.
+
+- **Rule (owner decision):** compare once every live form has 30 first attempts; a gap of more than 5 marks between the
+  highest and lowest form average is flagged "Review".
+- Only first attempts count (second attempts carry practice). Replaced versions are listed separately, not compared.
+- Each gap is shown with an approximate 95% margin. At about 30 results per form the margin is several marks, so a
+  flagged gap whose margin still includes no difference is reported as possibly chance ("keep collecting"); one
+  larger than its margin is reported as unlikely to be chance ("compare the two forms item by item").
+- Taking the highest and lowest of three forms slightly exaggerates the gap; the margin does not correct for that.
+
 ## 0e. AP strict forms and integrity checks (owner instruction after 0d)
 
 - **AP forms now live:** A **v6**, B **v7**, C **v8** (earlier versions inactive under their labels). The definition's

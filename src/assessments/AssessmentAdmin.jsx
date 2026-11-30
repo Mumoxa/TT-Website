@@ -106,6 +106,32 @@ export function IntegrityRecord({ report }) {
   </section>;
 }
 
+/* Per-form score comparison: are the parallel forms of each assessment equally hard? First attempts on the live
+   version of each form only. Read-only; computed by the server on every open. */
+const FORM_STATUS = { collecting: 'Collecting results', ok: 'Forms look equal', review: 'Review: gap over the limit', single: 'One live form' };
+export function FormComparison({ data }) {
+  if (!data) return <p className="tta-admin-muted">Loading form comparison…</p>;
+  if (!data.assessments.length) return <p className="tta-admin-muted">No assessment has parallel forms yet.</p>;
+  const n1 = (x) => (x === null || x === undefined ? '—' : x);
+  return <>{data.assessments.map((a) => <section key={a.slug} className="tta-admin-panel" aria-labelledby={'tta-forms-' + a.slug}>
+    <h2 id={'tta-forms-' + a.slug}>{a.title}</h2>
+    <p className="tta-admin-mark-total"><strong>{FORM_STATUS[a.status]}</strong>{a.gap !== null ? ` · largest gap ${a.gap} marks${a.gap_margin !== null ? ` (± ${a.gap_margin})` : ''}` : ''}</p>
+    <p>{a.message}</p>
+    <div className="tta-admin-table-scroll"><table className="tta-admin-table">
+      <caption className="tta-admin-muted">First attempts on the live version of each form</caption>
+      <thead><tr><th>Form</th><th>Version</th><th>First attempts</th><th>Average score</th><th>95% range of the average</th><th>Spread (SD)</th><th>Knowledge avg (of 40)</th><th>Reconciliation avg (of 60)</th></tr></thead>
+      <tbody>{a.forms.map((f) => <tr key={f.form_label + f.version_label} className={f.n < a.min_per_form ? 'tta-form-short' : ''}>
+        <td><strong>{f.form_label}</strong></td><td>{f.version_label}</td><td>{f.n} of {a.min_per_form}</td><td>{n1(f.mean)}</td>
+        <td>{f.ci_low === null ? '—' : f.ci_low + ' to ' + f.ci_high}</td><td>{n1(f.sd)}</td><td>{n1(f.knowledge_mean)}</td><td>{n1(f.reconciliation_mean)}</td>
+      </tr>)}</tbody>
+    </table></div>
+    {a.earlier_versions.length > 0 && <details><summary>Replaced versions (not compared)</summary>
+      <ul>{a.earlier_versions.map((f) => <li key={f.form_label + f.version_label}>Form {f.form_label} {f.version_label}: {f.n} first attempt{f.n === 1 ? '' : 's'}{f.n ? `, average ${f.mean}` : ''}</li>)}</ul>
+    </details>}
+    <p className="tta-admin-muted">Rule: compare once every live form has {a.min_per_form} first attempts; a gap of more than {a.gap_limit} marks is flagged. Second and later attempts are left out ({a.later_attempts_excluded} here) because they carry practice. With about {a.min_per_form} results per form, chance alone can move an average by several marks, so read each gap with its ± margin.</p>
+  </section>)}</>;
+}
+
 export function HandoffEvidence({ report }) {
   const notes = report.result?.review?.notes || [];
   if (!notes.length) return null;
@@ -296,6 +322,7 @@ function Workspace({ onExpired }) {
   const [privacyApproved,setPrivacyApproved]=useState(false);
   const [approvalReference,setApprovalReference]=useState('');
   const [tab, setTab] = useState('results');
+  const [formData, setFormData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -387,10 +414,11 @@ function Workspace({ onExpired }) {
     <div className="tta-admin-nav">
       {[
         ['results', 'Results'],
+        ['forms', 'Form comparison'],
         ['invitations', 'Candidate invitations'],
         ['publish', 'Assessment setup'],
       ].map(([key, name]) => <button key={key} className={tab === key ? 'active' : ''}
-        onClick={() => { setTab(key); setMessage(''); setError(''); }}>{name}</button>)}
+        onClick={() => { setTab(key); setMessage(''); setError(''); if (key === 'forms') { setFormData(null); request('forms').then(setFormData).catch((e) => setError(e.message)); } }}>{name}</button>)}
     </div>
     {error && <div role="alert" className="tta-admin-error">{error}</div>}
     {message && <div role="status" className="tta-admin-success">{message}</div>}
@@ -412,6 +440,7 @@ function Workspace({ onExpired }) {
         </tr>) : <tr><td colSpan={6}>No candidate attempts found.</td></tr>}</tbody>
       </table></div>
     </section>}
+    {tab === 'forms' && <FormComparison data={formData} />}
     {tab === 'invitations' && <section className="tta-admin-panel">
       <h2>Create candidate invitation</h2>
       <p>Invitations are individual and valid for seven days by default. Candidates can also start from the public assessment link. Repeat attempts are numbered. Each ID number can start at most 2 times, the second is final, and nobody is given the same form twice.</p>
