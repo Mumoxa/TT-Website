@@ -32,6 +32,7 @@ import { BATTERY_FORMAT, BatteryError, batteryWorkbookRules, cleanBatteryWorkboo
 import { combineScores } from '../../lib/assessment-review.js';
 import { speedAccuracy } from '../../lib/speed-accuracy.js';
 import { integrityOn, INTEGRITY_STATEMENT_VERSION, INTEGRITY_EVENTS, LONG_LEAVE_MS, integritySummary } from '../../../src/assessments/integrity.js';
+import { compareForms } from '../../lib/form-comparison.js';
 import { activeForms, takenFormLabels, chooseForm, secureRandom, formShape, formLabelOf, FORM_LABELS } from '../../lib/assessment-forms.js';
 
 const HEADER = 'x-tt-assessment-admin';
@@ -439,6 +440,24 @@ function scheduleNotifications(context, env, db) {
   if (context && typeof context.waitUntil === 'function') context.waitUntil(task);
 }
 
+// Per-form score comparison (functions/lib/form-comparison.js). Graded attempts on versions that belong to a form.
+async function adminFormComparison(db) {
+  const rows = await db.prepare(
+    'SELECT d.slug, d.title, f.form_label, v.version_label, f.active AS form_active, ' +
+    'COALESCE((SELECT h.attempt_number FROM assessment_identity_attempts h WHERE h.candidate_id=a.candidate_id),1) AS attempt_number, ' +
+    'r.overall_score, r.knowledge_score, r.reconciliation_score ' +
+    'FROM attempts a JOIN assessment_forms f ON f.version_id=a.version_id AND f.definition_id=a.definition_id ' +
+    'JOIN assessment_versions v ON v.id=a.version_id JOIN assessment_definitions d ON d.id=a.definition_id ' +
+    "JOIN results r ON r.attempt_id=a.id WHERE a.status IN ('completed','timed_out')"
+  ).all();
+  // Live forms that have no results yet are listed too.
+  const live = await db.prepare('SELECT d.slug, d.title, f.form_label, v.version_label, f.active AS form_active FROM assessment_forms f JOIN assessment_versions v ON v.id=f.version_id JOIN assessment_definitions d ON d.id=f.definition_id WHERE f.active=1').all();
+  const graded = resultRows(rows);
+  const placeholders = resultRows(live).filter((l) => !graded.some((g) => g.slug === l.slug && g.form_label === l.form_label && g.version_label === l.version_label && Number(g.form_active) === 1))
+    .map((l) => ({ ...l, attempt_number: 0, overall_score: null }));
+  return apiJson({ ok: true, generated_at: nowIso(), assessments: compareForms([...graded, ...placeholders]) });
+}
+
 async function adminList(db) {
   // Lazy-finalise expired attempts, including abandoned browser tabs.
   const overdue = await db.prepare('SELECT id, status, expires_at_ms FROM attempts WHERE status=? AND expires_at_ms<=? LIMIT 50')
@@ -679,6 +698,7 @@ export async function onRequest(context) {
         scheduleNotifications(context, env, db);
         return list;
       }
+      if (operation === 'admin/forms' && request.method === 'GET') return await adminFormComparison(db);
       if (operation === 'admin/draft' && write) return await adminDraft(request,db);
       if (segments.length===3 && segments[1]==='draft' && request.method==='GET') return await adminReadDraft(db,segments[2]);
       if (operation === 'admin/publish' && write) return await adminPublish(request, db);
