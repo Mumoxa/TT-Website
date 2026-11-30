@@ -1,5 +1,5 @@
 /* Assessment integrity (owner decision 2026-11-27). Shared by the candidate screens and the API.
-   On for the assessments listed in INTEGRITY_SLUGS only.
+   On for the assessments listed in INTEGRITY_SLUGS only (AR from 2026-11-27, AP added the same day).
    - The candidate accepts an honesty statement before the timer starts (its version is stored on the attempt).
    - Copying or cutting question text, the right-click menu and dragging text are switched off. The candidate's own
      answer boxes can still be copied and pasted.
@@ -8,7 +8,7 @@
      text was not copied inside the assessment are counted.
    These are records of browser events, not proof of misconduct: they cannot see a second device such as a phone. */
 
-export const INTEGRITY_SLUGS = new Set(['ar-clerk-v1']);
+export const INTEGRITY_SLUGS = new Set(['ar-clerk-v1', 'ap-clerk-v2']);
 export const integrityOn = (slug) => INTEGRITY_SLUGS.has(String(slug || ''));
 
 export const INTEGRITY_STATEMENT_VERSION = 'honesty-statement-2026-11-27';

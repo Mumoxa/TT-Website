@@ -3,6 +3,24 @@
 Status: **platform verified locally; AR content rebuilt to the Talza Assessment Blueprint and privately authored; every point scored automatically; not published, not piloted, not validated.**
 Last updated: 2026-11-05. **Superseded in part on 2026-11-23 — read section 0 first.**
 
+## 0e. AP strict forms and integrity checks (owner instruction after 0d)
+
+- **AP forms now live:** A **v6**, B **v7**, C **v8** (earlier versions inactive under their labels). The definition's
+  current version is v6. Built privately the same way as AR (section 0c); all builder checks pass.
+- **Form A changed in one place:** the amount-format example in its instructions happened to equal one of its own
+  answers. All three forms now use the same neutral example, which is not an answer on any form. The publish checked
+  that nothing else in form A changed.
+- **Builder defect found and fixed before publishing:** a date swap matched part of a longer word and produced a
+  misspelt month in AP form B. Swaps are now whole-word only, and a new check fails any word in B or C that is neither
+  in form A nor in the swap table. Rebuilding AR with the fixed builder gave byte-identical AR forms, so live AR never
+  had this defect.
+- **Correction to an earlier finding:** in AP the correct choice is the longest option less often than chance would
+  give, so there is no longest-answer cue.
+- **Integrity checks on for AP** (`INTEGRITY_SLUGS` now `ar-clerk-v1`, `ap-clerk-v2`). The privacy notice of an
+  integrity-checked assessment now also says what is recorded (page leaves and their length, outside pastes, blocked
+  copies; no screen, camera or keystrokes).
+- Real attempts on the replaced AP forms keep their results.
+
 ## 0d. 2026-11-27: integrity checks (AR only)
 
 Why: candidates can copy questions into AI tools. This cannot be prevented (a phone camera defeats any page), so the
