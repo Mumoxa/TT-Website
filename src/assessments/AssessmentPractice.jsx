@@ -38,7 +38,7 @@ export function AssessmentPractice({ onContinue, onBack, practice = AP_PRACTICE 
           })}
         </fieldset> : <div className="tta-question tta-cell-item">
           <label htmlFor="practice-amount"><span className="tta-qnum">{index + 1}</span> {item.prompt}</label>
-          <div className="tta-doc"><h3>{practice.docTitle}</h3><div className="tta-doc-scroll"><table aria-label={'Practice table: ' + practice.docTitle}>
+          <div className="tta-doc"><h2 className="tta-doc-title">{practice.docTitle}</h2><div className="tta-doc-scroll" tabIndex={0} role="region" aria-label={practice.docTitle}><table aria-label={'Practice table: ' + practice.docTitle}>
             <thead><tr>{practice.docHeaders.map(heading => <th key={heading} scope="col" className={heading === practice.docHeaders[1] ? 'is-amount' : undefined}>{heading}</th>)}</tr></thead>
             <tbody>{[2, 3].map(row => <tr key={row}><td>{practice.source['A' + row]}</td><td className="is-amount">{practice.source['C' + row]}</td></tr>)}</tbody>
           </table></div></div>
