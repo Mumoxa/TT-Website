@@ -109,3 +109,24 @@ test('advertised time and question counts follow what is enforced, for v1, v2 an
   assert.doesNotMatch(JSON.stringify(meta), /Synthetic: what is/);
   v2.db.sqlite.close();
 });
+
+test('the personality profile asks only for contact and ID details, and never reports availability or travel', async () => {
+  const {db, env} = personalityDatabase({publish: true, v2: true});
+  const call = client({...env, ENABLE_HPI_PERSONALITY: 'true'});
+  const {contact_number, id_number} = screeningFixture(13);
+  // An older cached page may still send the availability answers: they are ignored, not stored.
+  const started = await call('start', {assessment_slug: slug, first_name: 'Synthetic', surname: 'Candidate', email: 'c@example.invalid',
+    consent_acknowledged: true, personality_notice_version: PERSONALITY_NOTICE_VERSION, contact_number, id_number});
+  assert.equal(started.status, 200);
+  const stored = db.sqlite.prepare('SELECT c.earliest_start_date, c.first_day_confirmed, c.travel_mode, c.own_transport FROM candidates c JOIN attempts a ON a.candidate_id=c.id WHERE a.id=?').get(started.body.attempt_id);
+  assert.deepEqual({...stored}, {earliest_start_date: null, first_day_confirmed: null, travel_mode: null, own_transport: null});
+  const late = await call('start', {...start(14), travel_mode: 'own_vehicle'});
+  assert.equal(late.status, 200);
+  assert.equal(db.sqlite.prepare('SELECT c.travel_mode FROM candidates c JOIN attempts a ON a.candidate_id=c.id WHERE a.id=?').get(late.body.attempt_id).travel_mode, null);
+  // Even an older attempt that recorded them does not show them in the recruiter email.
+  const msg = buildPersonalityResultEmail({candidate: {first_name: 'A', surname: 'B'}, result: scorePersonality({b1: 'o1'}),
+    screening: {contact_number: '+27210000000', id_number_masked: '000101***0008', earliest_start_date: '2026-12-07', first_day_confirmed: 1, travel_mode: 'own_vehicle', own_transport: 'yes'}});
+  assert.doesNotMatch(msg.text + msg.html, /Earliest start|First day|Travel mode|Own transport/);
+  assert.match(msg.text + msg.html, /Contact number/);
+  db.sqlite.close();
+});

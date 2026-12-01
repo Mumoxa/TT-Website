@@ -167,7 +167,6 @@ export function BatteryPanels({ assessment, draft, patchDraft }) {
                 all[item.id] = mine;
                 return { ...old, structured: { ...old.structured, match: all } };
               });
-              let lastDoc = '';
               return (
                 <fieldset key={item.id} id={'q-' + item.id} className="tta-question tta-match">
                   <legend><span className="tta-qnum">{number}</span> {levelTag(item)} {keepReferences(item.prompt)}</legend>
@@ -175,14 +174,14 @@ export function BatteryPanels({ assessment, draft, patchDraft }) {
                   <p className="tta-match-progress" aria-live="polite">{done} of {item.lines.length} lines classified</p>
                   <div className="tta-match-table" role="table" aria-label={'Lines to classify for question ' + number}>
                     {item.lines.map((line) => {
-                      const head = line.doc !== lastDoc; lastDoc = line.doc;
+                      // The document code is printed on every row: grouping it above a pair of rows let
+                      // candidates attribute the second row to the wrong employee.
                       const selectId = `m-${item.id}-${line.id}`;
                       return (
                         <React.Fragment key={line.id}>
-                          {head && <div className="tta-match-doc" role="row"><span role="columnheader">{line.doc}</span></div>}
                           <div className={'tta-match-row' + (chosen[line.id] ? ' is-done' : '')} role="row">
                             <label htmlFor={selectId} className="tta-match-line" role="cell">
-                              <span className="tta-ref">{line.ref}</span>
+                              <span className="tta-ref">{line.doc ? <><span className="tta-match-docid">{line.doc}</span> · </> : null}{line.ref}</span>
                               <span className="tta-match-detail">{line.detail}</span>
                               {line.amount && <span className="tta-match-amount">{line.amount}</span>}
                             </label>
@@ -223,14 +222,20 @@ export function BatteryPanels({ assessment, draft, patchDraft }) {
               // A written handoff, scored by the server from evidence markers in its key.
               const value = texts[item.id] || '';
               const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+              // The limit comes from the prompt ("in under 120 words") so the counter always matches it.
+              const limitMatch = /under\s+(\d+)\s+words/i.exec(item.prompt || '');
+              const limit = limitMatch ? Number(limitMatch[1]) : null;
+              const over = limit != null && words >= limit;
               return (
                 <div key={item.id} id={'q-' + item.id} className="tta-question tta-note-item">
                   <label htmlFor={'n-' + item.id}><span className="tta-qnum">{number}</span> {levelTag(item)} {keepReferences(item.prompt)}</label>
                   {instructionsFor(item)}
-                  <textarea id={'n-' + item.id} className="tta-note-input" rows={7} maxLength={1200} value={value}
+                  <textarea id={'n-' + item.id} className="tta-note-input" rows={7} maxLength={1200} value={value} aria-describedby={'wc-' + item.id}
                     onChange={(e) => patchDraft((old) => ({ ...old, structured: { ...old.structured, text: { ...(old.structured?.text || {}), [item.id]: e.target.value } } }))} />
-                  <p className="tta-answer-result"><span>Saved as: </span><output aria-label="Words written">{words}</output>
+                  <p className={'tta-answer-result tta-word-count' + (over ? ' is-over' : '')} id={'wc-' + item.id}>
+                    <output aria-live="polite">{words}</output> {words === 1 ? 'word' : 'words'}{limit != null && <> (limit: under {limit})</>}
                     <span className="tta-answer-where"> · checked for the facts, the action and the time, not for style</span></p>
+                  {over && <p className="tta-answer-readback is-error" role="alert">This is {words} words. Keep it under {limit} words, as the task asks.</p>}
                 </div>
               );
             }

@@ -21,7 +21,9 @@ export function AssessmentPractice({ onContinue, onBack, practice = AP_PRACTICE 
       <p>Three practice items. These are not scored or saved. Your assessment timer has not started.</p></div>
     {items.map((item, index) => {
       const chosen = responses[item.id];
-      const feedback = checked[item.id] ? practiceFeedbackFor(practice, item.id, chosen) : null;
+      // A "select two" item is judged once as many boxes are ticked as it asks for, not after the first tick.
+      const pendingMulti = item.type === 'multi' && (chosen || []).length < item.answer.length;
+      const feedback = checked[item.id] && !pendingMulti ? practiceFeedbackFor(practice, item.id, chosen) : null;
       return <section key={item.id} className="tta-battery-section">
         {item.type !== 'cell' ? <fieldset className="tta-question">
           <legend><span className="tta-qnum">{index + 1}</span> {item.prompt}</legend>
@@ -44,7 +46,7 @@ export function AssessmentPractice({ onContinue, onBack, practice = AP_PRACTICE 
             <input id="practice-amount" className="tta-answer-input" inputMode="decimal" placeholder="For example 12 500.00" value={formula} maxLength={200}
               onChange={event => answer(item.id, event.target.value)} autoComplete="off" spellCheck={false} /></div>
         </div>}
-        <p role="status" aria-live="polite">{feedback ? <><strong>{feedback.correct ? 'Correct.' : 'Incorrect.'}</strong> Right answer: {feedback.answer}</> : 'Choose or type an answer to see feedback.'}</p>
+        <p role="status" aria-live="polite">{feedback ? <><strong>{feedback.correct ? 'Correct.' : 'Incorrect.'}</strong> Right answer: {feedback.answer}</> : (pendingMulti && (chosen || []).length ? `Select ${item.answer.length - chosen.length} more to see feedback.` : 'Choose or type an answer to see feedback.')}</p>
       </section>;
     })}
     <div className="tta-run-actions">{onBack && <button type="button" className="tta-back" onClick={onBack}>Back</button>}

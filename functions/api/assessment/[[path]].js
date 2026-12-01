@@ -222,7 +222,6 @@ const FORMS_EXHAUSTED_MESSAGE = 'You have already taken every version of this as
 async function startAttempt(request, db, env) {
   const data=await requestJson(request);
   const identity=normalizeIdentity(data);
-  const screening=normalizeScreening(data);
   const open=typeof data.assessment_slug==='string' && /^[a-z0-9-]{3,60}$/.test(data.assessment_slug);
   let invited;
   if(open){
@@ -235,6 +234,8 @@ async function startAttempt(request, db, env) {
     if(!invited||invited.status!=='issued'||Date.parse(invited.expires_at)<=Date.now()||invited.assessment_status!=='published'||!invited.current_version_id)return failure('This invitation is unavailable or has expired. Contact your recruiter.',403);
     if(invited.intended_email&&invited.intended_email.toLowerCase()!==identity.email)return failure('Please use the email address associated with your invitation.',403);
   }
+  // The personality profile asks only for contact and ID details; the other assessments also ask about availability and travel.
+  const screening=normalizeScreening(data,new Date(),{availability:!isPersonalitySlug(invited.slug)});
   // Parallel forms: draw at random from the active forms this person has not taken for this assessment.
   // Without forms the assessment's current version is used, as before.
   const hash=await identityHash(env,invited.definition_id,screening.id_number);
@@ -271,7 +272,7 @@ async function startAttempt(request, db, env) {
   const operations=[];
   if(open)operations.push(db.prepare("INSERT INTO invitations (id,definition_id,token_sha256,status,issued_at,expires_at,redeemed_at,created_at) VALUES (?,?,?,'redeemed',?,?,?,?)").bind(invited.id,invited.definition_id,await tokenHash(newToken()),at,new Date(start.expires_at_ms).toISOString(),at,at));
   const columns='id,first_name,surname,email,privacy_notice_version,consent_recorded_at,created_at,contact_number,id_number_encrypted,id_number_masked,earliest_start_date,first_day_confirmed,travel_mode,travel_description,own_transport,assignment_available,assignment_note';
-  const values=[candidateId,identity.first_name,identity.surname,identity.email,personality?PERSONALITY_NOTICE_VERSION:'open-assessment-retained-results-v2',at,at,screening.contact_number,ciphertext,maskId(screening.id_number),screening.earliest_start_date,1,screening.travel_mode,screening.travel_description,screening.own_transport,screening.assignment_available,screening.assignment_note];
+  const values=[candidateId,identity.first_name,identity.surname,identity.email,personality?PERSONALITY_NOTICE_VERSION:'open-assessment-retained-results-v3',at,at,screening.contact_number,ciphertext,maskId(screening.id_number),screening.earliest_start_date,screening.first_day_confirmed===null?null:1,screening.travel_mode,screening.travel_description,screening.own_transport,screening.assignment_available,screening.assignment_note];
   // The chosen version must still be live when the write commits: the current version, or an active form.
   const live="(d.current_version_id=? OR EXISTS (SELECT 1 FROM assessment_forms f WHERE f.definition_id=d.id AND f.version_id=? AND f.active=1))";
   const condition=open?"EXISTS (SELECT d.id FROM assessment_definitions d WHERE d.id=? AND d.status='published' AND "+live+")":"EXISTS (SELECT i.id FROM invitations i JOIN assessment_definitions d ON d.id=i.definition_id WHERE i.id=? AND i.status='issued' AND i.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') AND d.status='published' AND "+live+")";
