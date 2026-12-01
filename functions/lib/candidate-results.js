@@ -11,6 +11,6 @@ export function sectionFeedback(value){
 export function candidateResult(row) {
  if(!row||row.overall_score===null||row.overall_score===undefined)return null;
  let breakdown;try{breakdown=JSON.parse(row.breakdown_json);}catch{breakdown={};}
- const sections=Array.isArray(breakdown.sections)?breakdown.sections.map(section=>({title:String(section.title),percentage:percent(section.percent)})):[{title:'Accounting questions',percentage:percent(row.knowledge_score/40*100)},{title:'Practical workbook',percentage:percent(row.reconciliation_score/60*100)}];
+ const sections=Array.isArray(breakdown.sections)?breakdown.sections.map(section=>({title:String(section.title),percentage:percent(section.percent),...(Number.isInteger(section.cap)&&Number.isFinite(Number(section.earned))?{marks:Math.round(Number(section.earned)*100)/100,out_of:section.cap}:{})})):[{title:'Accounting questions',percentage:percent(row.knowledge_score/40*100)},{title:'Practical workbook',percentage:percent(row.reconciliation_score/60*100)}];
  return {overall_score:percent(row.overall_score),sections:sections.map(section=>({...section,feedback:sectionFeedback(section.percentage)})),caveat:RESULT_CAVEAT};
 }

@@ -44,6 +44,10 @@ export async function writePersonalityAttempt(env, {attemptId, candidateId, revi
   let answers;
   try { answers=normalizePersonalityAnswers(input, spec); } catch { return {error:'invalid'}; }
   if (submit && !Object.values(answers).some(value => value !== null)) return {error:'empty'};
+  // Owner decision 2026-12-01: every one of the 50 statements must be answered before a candidate submits,
+  // because a dimension with any blank cannot be reported. Reasoning questions may stay blank. A draft that
+  // closes at the time limit is still scored with whatever was saved (finalizeClosedPersonalityDrafts).
+  if (submit && Array.from({length: 50}, (_, i) => answers['b' + (i + 1)]).some(value => value == null)) return {error:'incomplete'};
   const encryptedAnswers=await pack(env, answers);
   const encryptedResult=submit ? await pack(env, scorePersonality(answers, spec)) : null;
   const at=iso(), mutation=crypto.randomUUID(), event=submit?'wpp.submitted':'wpp.saved';

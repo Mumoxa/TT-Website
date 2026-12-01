@@ -61,7 +61,7 @@ test('v2 full cycle: keys never reach the browser; reasoning is scored from the 
   assert.equal(sent.length, 1);
   assert.match(sent[0].text, /Numeric reasoning: 1 of 2 correct \(2 answered\)/);
   assert.match(sent[0].text, /Cognitive reasoning: 0 of 1 correct \(0 answered\)/);
-  assert.match(sent[0].text, /must not be used as a cut-off/);
+  assert.match(sent[0].text, /must not be used to shortlist or select/);
   db.sqlite.close();
 });
 

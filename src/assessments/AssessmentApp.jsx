@@ -335,13 +335,14 @@ export function AssessmentComplete({ client = '', timedOut = false, candidateNam
                   const percent = Math.max(0, Math.min(100, Number(section.percentage) || 0));
                   return (
                     <li key={index}>
-                      <div className="ca-result-head"><h3>{section.title}</h3><strong>{percent}%</strong></div>
+                      <div className="ca-result-head"><h3>{section.title}</h3><strong>{Number.isInteger(section.out_of) ? <>{section.marks} of {section.out_of} marks <span className="ca-result-pct">({percent}%)</span></> : <>{percent}%</>}</strong></div>
                       <div className="ca-bar" role="img" aria-label={section.title + ': ' + percent + ' percent'}><span style={{ width: percent + '%' }} /></div>
                       <p>{section.feedback}</p>
                     </li>
                   );
                 })}
               </ul>
+              {result.sections.length > 0 && result.sections.every(section => Number.isInteger(section.out_of)) && <p className="tta-form-note">Each section carries the marks shown. Your overall score is the total of the section marks, out of 100.</p>}
               <p className="ca-result-caveat">{result.caveat}</p>
             </section>
           ) : (

@@ -86,7 +86,7 @@ export function BatteryPanels({ assessment, draft, patchDraft }) {
           </section>
         )}
         <section className="tta-battery-section" aria-labelledby={'sec-' + section.id}>
-          <h2 id={'sec-' + section.id}>{section.title}</h2>
+          <h2 id={'sec-' + section.id}>{section.title}{Number.isInteger(section.points) && <span className="tta-section-points"> · {section.points} of 100 marks</span>}</h2>
           {section.answer_table && (() => {
             const items = new Map(section.items.map(item => [item.id, item]));
             return <div className="tta-answer-table-wrap">

@@ -731,3 +731,4 @@
 .ca-registration input[type="checkbox"][aria-invalid="true"] { outline: 2px solid #b3261e; outline-offset: 2px; }
 .tta-field-error { margin: 6px 0 0; color: #8c1d15; font-size: 0.875rem; line-height: 1.5; }
 .ca-page .tta-word-count.is-over output { color: #8a1c14; font-weight: 700; }
+.ca-page .tta-section-points { font-weight: 400; color: var(--muted); font-size: 0.8em; white-space: nowrap; }

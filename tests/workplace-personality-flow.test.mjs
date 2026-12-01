@@ -79,7 +79,7 @@ test('full candidate cycle: register, answer, resume, submit; scores go only to 
   assert.equal(sent.length,1);
   assert.deepEqual(sent[0].to,['recruiter@example.invalid']);
   assert.match(sent[0].text,/Extraversion: \d\.\d\d \/ 5 \(10 of 10 answered\)/);
-  assert.match(sent[0].text,/Do not use it alone, or as a cut-off/);
+  assert.match(sent[0].text,/only as background for a conversation with the candidate, not to decide who is shortlisted or selected/);
   assert.match(sent[0].text,/\*\*\*/); // ID number is masked
   assert.doesNotMatch(sent[0].text+sent[0].html,new RegExp(screeningFixture(0).id_number));
   assert.doesNotMatch(sent[0].text+sent[0].html,/percentile|archetype|composite|pass\/fail|Am the life of the party/i);
@@ -148,11 +148,12 @@ test('admin can publish the migration draft only with approvals, and the report 
   assert.equal(db.sqlite.prepare("SELECT duration_seconds AS d FROM assessment_definitions WHERE slug=?").get(slug).d,1200);
   const call=client(vars);
   const started=await call('start',start(5));
-  await call('submit',{attempt_id:started.body.attempt_id,save_revision:0,answers:{b1:'o5'}});
+  assert.equal((await call('submit',{attempt_id:started.body.attempt_id,save_revision:0,answers:{b1:'o5'}})).body.message,'Answer all 50 statements before you submit. The reasoning questions can be left blank.');
+  await call('submit',{attempt_id:started.body.attempt_id,save_revision:0,answers:Object.fromEntries(Array.from({length:50},(_,i)=>['b'+(i+1),'o3']))});
   const report=await admin('report/'+started.body.attempt_id);
   assert.equal(report.status,200);
   assert.equal(report.body.assessment.format,'personality-v1');
-  assert.equal(report.body.personality.factors.find(f=>f.name==='Extraversion').mean,5);
+  assert.equal(report.body.personality.factors.find(f=>f.name==='Extraversion').mean,3);
   assert.doesNotMatch(JSON.stringify(report.body),/"answers"|Am the life of the party/);
   db.sqlite.close();
 });

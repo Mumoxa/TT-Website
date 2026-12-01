@@ -630,6 +630,7 @@ async function savePersonality(context, env, db, attempt, data, submit) {
   const written = await writePersonalityAttempt(env, {attemptId: attempt.id, candidateId: attempt.candidate_id, revision: Number(data.save_revision), answers: data.answers || {}, submit, spec});
   if (written.error === 'invalid') return failure('Invalid answers.', 400);
   if (written.error === 'empty') return failure('Answer at least one statement before you submit.', 400);
+  if (written.error === 'incomplete') return failure('Answer all 50 statements before you submit. The reasoning questions can be left blank.', 400);
   if (written.error) return apiJson({ok:false,conflict:true,message:'Another save was completed. Reload your saved answers before continuing.'},409);
   const now = Date.now();
   if (!submit) {
