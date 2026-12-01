@@ -739,3 +739,10 @@
 .ca-page .tta-doc-scroll:focus-visible, .ca-page .tta-docs-pane:focus-visible { outline: 3px solid rgba(90, 185, 232, 0.6); outline-offset: 2px; }
 /* Answer rows and dropdowns meet the 44px touch-target minimum (audit 2026-12-01). */
 .ca-page .tta-choice { min-height: 44px; }
+/* Line matching in a narrow pane (the split layout just above 1100px leaves the questions pane
+   ~450-550px wide): the table checks its own width and puts the dropdown under the line, full
+   width, instead of squeezing the reference and amount. Codex review on PR #99. */
+.ca-page .tta-match-table { container-type: inline-size; }
+@container (max-width: 600px) {
+  .ca-page .tta-match-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
