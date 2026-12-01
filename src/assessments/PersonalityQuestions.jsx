@@ -100,7 +100,8 @@ export default function PersonalityQuestions({form, initialAnswers = {}, initial
       <ul>
         <li>Part 1: 50 statements about how you see yourself, five per screen. There are no right or wrong answers here.</li>
         {sections.map(section=><li key={section.id}>{section.title}: {reasoning.filter(item=>item.section===section.id).length} questions, each with one correct answer.</li>)}
-        <li>The timer at the top shows the time left. Your answers save as you go, and you may leave questions unanswered.</li>
+        <li>Answer all 50 statements: you cannot submit with a blank statement.{reasoning.length>0?' You may leave a reasoning question blank.':''}</li>
+        <li>The timer at the top shows the time left. Your answers save as you go.</li>
       </ul>
       <button className="ca-btn ca-btn--primary" onClick={()=>setScreen(0)}>Begin</button>
     </section>}
