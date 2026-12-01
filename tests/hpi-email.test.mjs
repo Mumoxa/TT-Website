@@ -8,7 +8,8 @@ test('recruiter email renders only factor aggregates and the mandatory caveat', 
   const msg = buildPersonalityResultEmail({candidate:{first_name:'<img>', surname:'Candidate'},result:{...result, responses:{secret:'DO_NOT_EMAIL'}}});
   assert.match(msg.html, /&lt;img&gt;/);
   assert.doesNotMatch(msg.html, /<img>/);
-  assert.match(msg.text, /Extraversion: 3\.00 \/ 5 \(2 of 10 answered\)/);
+  assert.match(msg.text, /Extraversion: Incomplete \(2 of 10 answered\)/);
+  assert.doesNotMatch(msg.text, /3\.00/); // a partial dimension never shows a mean
   assert.match(msg.text, /Agreeableness: Not answered \(0 of 10 answered\)/);
   assert.match(msg.text, /not been validated for selection at Talent Tree/);
   assert.match(msg.text, /There is no better or worse score/);

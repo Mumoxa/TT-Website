@@ -103,6 +103,7 @@ const TRAVEL_LABELS = { own_vehicle: 'Own vehicle', lift: 'Lift from someone', p
 const YES_NO = { yes: 'Yes', no: 'No' };
 // assignment_available was asked only before 2026-11-24, so it is shown only for candidates who answered it.
 const OPTIONAL_SCREENING = new Set(['travel_description', 'assignment_available', 'assignment_note']);
+const PERSONALITY_SCREENING = new Set(['contact_number_masked', 'id_number_masked']);
 function formatStartDate(iso) {
   const date = new Date(`${iso}T00:00:00Z`);
   return Number.isNaN(date.getTime()) ? String(iso) : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -233,14 +234,19 @@ export function buildPersonalityResultEmail({candidate, result, screening = null
         (f.answered === 0 ? f.mean !== null : typeof f.mean !== 'number' || !Number.isFinite(f.mean) || f.mean < 1 || f.mean > 5)) {
       throw new Error('Invalid personality factor result.');
     }
-    return {name, answered: f.answered, mean: f.mean === null ? 'Not answered' : f.mean.toFixed(2)};
+    // Same rule as the recruiter dossier: a dimension is reported only when all 10 statements were
+    // answered. A mean of a few statements would look like a result while resting on almost nothing.
+    const mean = f.mean === null ? 'Not answered' : f.answered < 10 ? 'Incomplete' : f.mean.toFixed(2);
+    return {name, answered: f.answered, mean, scored: f.answered === 10};
   });
   const disclaimer = PERSONALITY_DISCLAIMER;
   const fullName = `${candidate?.first_name || ''} ${candidate?.surname || ''}`.trim();
-  const lines = factors.map(f => `${f.name}: ${f.mean}${f.mean === 'Not answered' ? '' : ' / 5'} (${f.answered} of 10 answered)`);
+  const lines = factors.map(f => `${f.name}: ${f.mean}${f.scored ? ' / 5' : ''} (${f.answered} of 10 answered)`);
   const labels={contact_number_masked:'Contact number',id_number_masked:'South African ID number',earliest_start_date:'Earliest start date',first_day_confirmed:'First day confirmed',travel_mode:'Travel mode',travel_description:'Route description',own_transport:'Own transport',assignment_available:'Available for a 2-month assignment',assignment_note:'Availability note'};
+  // The profile reports contact and ID details only (owner decision 2026-12-01): no start date,
+  // first-day confirmation or travel rows, even for older attempts that recorded them.
   const screeningRows = screening ? Object.entries(publicScreening(screening))
-    .filter(([key,value])=>!(OPTIONAL_SCREENING.has(key)&&!value))
+    .filter(([key])=>PERSONALITY_SCREENING.has(key))
     .map(([key,value])=>[labels[key], screeningValue(key,value)]) : [];
   const answered = Number(result?.attempted) || 0;
   // Reasoning (form wpp-2026-v2 onwards): raw counts only. Older submissions have none.
@@ -250,7 +256,7 @@ export function buildPersonalityResultEmail({candidate, result, screening = null
   const reasoningNote = 'Reasoning results are raw counts of correct answers. They are not compared with any norm group and must not be used as a cut-off.';
   const subject = `[Assessment] Workplace personality profile — ${fullName}`;
   // Plain labelled numbers on a 1 to 5 scale. Deliberately no bar, gauge or colour that reads as a ranking.
-  const factorRows = factors.map(f => `<tr><td style="padding:12px 0;border-bottom:1px solid ${C.line};font:14px/1.5 ${SANS};color:${C.ink};">${escapeHtml(f.name)}</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${C.line};font:600 15px/1.5 ${SANS};color:${C.inkDeep};font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(f.mean)}${f.mean === 'Not answered' ? '' : ' <span style="font-weight:400;color:' + C.muted + ';">/ 5</span>'}</td><td align="right" style="padding:12px 0 12px 16px;border-bottom:1px solid ${C.line};font:13px/1.5 ${SANS};color:${C.muted};white-space:nowrap;">${f.answered} of 10 answered</td></tr>`).join('');
+  const factorRows = factors.map(f => `<tr><td style="padding:12px 0;border-bottom:1px solid ${C.line};font:14px/1.5 ${SANS};color:${C.ink};">${escapeHtml(f.name)}</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${C.line};font:600 15px/1.5 ${SANS};color:${C.inkDeep};font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(f.mean)}${!f.scored ? '' : ' <span style="font-weight:400;color:' + C.muted + ';">/ 5</span>'}</td><td align="right" style="padding:12px 0 12px 16px;border-bottom:1px solid ${C.line};font:13px/1.5 ${SANS};color:${C.muted};white-space:nowrap;">${f.answered} of 10 answered</td></tr>`).join('');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:0;background:${C.paper};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.paper};"><tr><td align="center" style="padding:28px 12px;">

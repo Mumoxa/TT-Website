@@ -7,16 +7,16 @@ import { HR_PRACTICE_ITEMS, HR_PRACTICE_SOURCE } from './practice-hr.js';
 
 export const AP_PRACTICE = Object.freeze({
   items: PRACTICE_ITEMS, source: PRACTICE_SOURCE,
-  docTitle: 'Museum token desk', docHeaders: ['Batch', 'Tokens issued'],
+  docTitle: 'Museum shop takings', docHeaders: ['Session', 'Takings (R)'],
 });
 export const AR_PRACTICE = Object.freeze({
   items: AR_PRACTICE_ITEMS, source: AR_PRACTICE_SOURCE,
-  docTitle: 'Nursery seedling counter', docHeaders: ['Session', 'Seedlings sold'],
+  docTitle: 'Plant nursery takings', docHeaders: ['Session', 'Takings (R)'],
 });
 
 export const HR_PRACTICE = Object.freeze({
   items: HR_PRACTICE_ITEMS, source: HR_PRACTICE_SOURCE,
-  docTitle: 'Community library loans', docHeaders: ['Branch', 'Books lent'],
+  docTitle: 'Community library fines', docHeaders: ['Branch', 'Fines collected (R)'],
 });
 
 // Every table, for checks that must cover all of them.

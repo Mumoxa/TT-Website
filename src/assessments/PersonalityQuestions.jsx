@@ -27,6 +27,7 @@ export default function PersonalityQuestions({form, initialAnswers = {}, initial
   const items=[...statements,...reasoning];
   const pages=screens.length;
   const answered=items.filter(item=>answers[item.id]!=null).length;
+  const blankStatements=statements.filter(item=>answers[item.id]==null).length;
   // A readable name for any question, used on the review list ("Statement 18", "Numeric reasoning 2").
   const nameOf=item=>{
     const s=statements.indexOf(item); if (s>=0) return `Statement ${s+1}`;
@@ -127,7 +128,8 @@ export default function PersonalityQuestions({form, initialAnswers = {}, initial
     </>}
     {screen==='review' && <section className="wpp-panel">
       <h1 ref={heading} tabIndex={-1}>Review your answers</h1>
-      <p>{answered} of {items.length} answered. Blanks are allowed.</p>
+      <p>{answered} of {items.length} answered.</p>
+      {blankStatements>0 && <p className="wpp-warning">{blankStatements === 1 ? '1 statement is' : blankStatements + ' statements are'} not answered. You can still submit, but the profile is built from groups of 10 statements, and any group with a blank cannot be reported to the recruiter. Please answer every statement if you can.</p>}
       {error && <p className="wpp-error" role="alert">{error}</p>}
       {answered<items.length && <><h2>Not answered</h2><ul className="wpp-blanks">{items.map(item=>answers[item.id]==null && <li key={item.id}><button type="button" disabled={busy} onClick={()=>go(screenOf(item))}>{nameOf(item)}</button></li>)}</ul></>}
       <div className="wpp-actions"><button type="button" className="ca-btn ca-btn--quiet" disabled={busy} onClick={()=>go(pages-1)}>Back</button><button type="button" className="ca-btn ca-btn--primary" disabled={busy||answered===0} onClick={finish}>{busy?'Submitting…':'Submit'}</button></div>

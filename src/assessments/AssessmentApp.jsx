@@ -4,7 +4,7 @@ import './assessment.css';
 import './candidate-ui.css';
 import {useAssessmentCatalog} from './catalog-client.js';
 import { InstructionText } from './InstructionText.jsx';
-import ScreeningFields, {emptyScreening} from './ScreeningFields.jsx';
+import ScreeningFields, {emptyScreening, SCREENING_FIELD_IDS} from './ScreeningFields.jsx';
 import {normalizeScreening} from './screening.js';
 import {AssessmentPractice} from './AssessmentPractice.jsx';
 import {practiceForSlug} from './practice-tables.js';
@@ -79,16 +79,17 @@ function AssessmentPrivacyNotice({ withConsentLine = true, integrityChecks = fal
     <p>Talent Tree Consulting collects your first name, surname, email address, contact number, South African ID number, earliest available start date and travel details. We use them to assess your practical skills for the role and to arrange your start if you are selected.</p>
     <p>Recruiters at Talent Tree see these details. We retain your assessment results and attempt history. Your ID number is used to link your attempts and is masked in reports.</p>
     {integrityChecks && <p>During the assessment we also record each time you leave the assessment page and for how long, how often text from outside the assessment is pasted into an answer, and blocked copy attempts. We do not record your screen, camera or keystrokes. Recruiters see this record with your results.</p>}
-    <p>You can ask us to see, correct or delete your information at <a href="mailto:hello@talenttree.co.za">hello@talenttree.co.za</a>.</p>
+    <p>Providing this information is voluntary, but without it we cannot assess you for the role. You can ask us to see, correct or delete your information, or object to this processing, at <a href="mailto:hello@talenttree.co.za">hello@talenttree.co.za</a>. You may also lodge a complaint with the Information Regulator at <a href="https://inforegulator.org.za" target="_blank" rel="noopener noreferrer">inforegulator.org.za</a>.</p>
     {withConsentLine && <p>Ticking the box below means you agree to this processing.</p>}
   </section>;
 }
 function PersonalityPrivacyNotice({ withConsentLine = true }) {
   return <section className="ca-privacy" aria-labelledby="tta-privacy-heading">
     <h2 id="tta-privacy-heading">How we use your information</h2>
-    {PERSONALITY_NOTICE.map((line, i) => <p key={i}>{line.includes('hello@talenttree.co.za')
-      ? <>{line.split('hello@talenttree.co.za')[0]}<a href="mailto:hello@talenttree.co.za">hello@talenttree.co.za</a>{line.split('hello@talenttree.co.za')[1]}</>
-      : line}</p>)}
+    {PERSONALITY_NOTICE.map((line, i) => <p key={i}>{line.split(/(hello@talenttree\.co\.za|inforegulator\.org\.za)/).map((part, j) =>
+      part === 'hello@talenttree.co.za' ? <a key={j} href="mailto:hello@talenttree.co.za">{part}</a>
+      : part === 'inforegulator.org.za' ? <a key={j} href="https://inforegulator.org.za" target="_blank" rel="noopener noreferrer">{part}</a>
+      : part)}</p>)}
     {withConsentLine && <p>Ticking the box below means you agree to this processing.</p>}
   </section>;
 }
@@ -128,10 +129,27 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
   useEffect(()=>{ if(error) setPending(null); },[error]);
   const [honesty,setHonesty]=useState(false);
   const [consent,setConsent]=useState(false),[screening,setScreening]=useState(emptyScreening),[validation,setValidation]=useState('');
-  const canStart=Boolean(onStart && !isStarting && cleanName(firstName).length>=2 && cleanName(surname).length>=2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && consent && (!integrityChecks || honesty));
+  // Every rule is checked here, not by the browser, so a blocked start always says what is wrong
+  // and moves focus to that field (native "required" bubbles were easy to miss or not shown at all).
+  const [problem,setProblem]=useState(null),[tried,setTried]=useState(false);
+  function firstProblem() {
+    if(cleanName(firstName).length<2)return {id:'tta-first-name',message:'Enter your first name.'};
+    if(cleanName(surname).length<2)return {id:'tta-last-name',message:'Enter your surname.'};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))return {id:'tta-email',message:'Enter a valid email address.'};
+    try{normalizeScreening(screening,new Date(),{availability:!personality});}catch(e){return {id:SCREENING_FIELD_IDS[e.field]||null,key:e.field,message:e.message};}
+    if(!consent)return {id:'tta-consent-box',message:'Tick the box to agree to this processing.'};
+    if(integrityChecks&&!honesty)return {id:'tta-honesty-box',message:'Tick the box to confirm you will work on your own.'};
+    return null;
+  }
+  // After a blocked attempt, the message follows the form as it is corrected, and clears when it is valid.
+  useEffect(()=>{ if(tried){const p=firstProblem();setProblem(p);setValidation(p?p.message:'');} },[tried,firstName,surname,email,screening,consent,honesty]);
+  const canStart=Boolean(onStart && !isStarting);
+  const invalidProps=id=>problem?.id===id?{'aria-invalid':true,'aria-describedby':'tta-form-error'}:{};
   function handleSubmit(event) {
     event.preventDefault();if(!canStart)return;
-    try {const normalized=normalizeScreening(screening);setValidation('');setPending({...normalized,first_name:cleanName(firstName),surname:cleanName(surname),email:email.trim().toLowerCase(),consent_acknowledged:true,...(integrityChecks?{integrity_statement_version:INTEGRITY_STATEMENT_VERSION}:{}),...(personality?{personality_notice_version:PERSONALITY_NOTICE_VERSION}:{})});}
+    const p=firstProblem();
+    if(p){setTried(true);setProblem(p);setValidation(p.message);if(p.id)document.getElementById(p.id)?.focus();return;}
+    try {const normalized=normalizeScreening(screening,new Date(),{availability:!personality});setValidation('');setProblem(null);setPending({...normalized,first_name:cleanName(firstName),surname:cleanName(surname),email:email.trim().toLowerCase(),consent_acknowledged:true,...(integrityChecks?{integrity_statement_version:INTEGRITY_STATEMENT_VERSION}:{}),...(personality?{personality_notice_version:PERSONALITY_NOTICE_VERSION}:{})});}
     catch(e){setValidation(e.message);}
   }
   if(view==='practice')return <AssessmentFrame><AssessmentPractice practice={practiceForSlug(slug)} onContinue={()=>setView('form')} onBack={()=>setView('welcome')}/></AssessmentFrame>;
@@ -179,15 +197,15 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
         </> : <>
           <h2>Your details</h2>
           {!personality && <button className="ca-link tta-practice-link" type="button" onClick={()=>setView('practice')}>Try the practice</button>}
-          <form onSubmit={handleSubmit}>
-            <label htmlFor="tta-first-name">First name</label><input id="tta-first-name" value={firstName} onChange={e=>setFirstName(e.target.value)} autoComplete="given-name" maxLength={100} required/>
-            <label htmlFor="tta-last-name">Surname</label><input id="tta-last-name" value={surname} onChange={e=>setSurname(e.target.value)} autoComplete="family-name" maxLength={100} required/>
-            <label htmlFor="tta-email">Email address</label><input id="tta-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" maxLength={254} required/>
-            <ScreeningFields value={screening} onChange={setScreening}/>
+          <form onSubmit={handleSubmit} noValidate>
+            <label htmlFor="tta-first-name">First name</label><input id="tta-first-name" value={firstName} onChange={e=>setFirstName(e.target.value)} autoComplete="given-name" maxLength={100} required {...invalidProps('tta-first-name')}/>
+            <label htmlFor="tta-last-name">Surname</label><input id="tta-last-name" value={surname} onChange={e=>setSurname(e.target.value)} autoComplete="family-name" maxLength={100} required {...invalidProps('tta-last-name')}/>
+            <label htmlFor="tta-email">Email address</label><input id="tta-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" maxLength={254} required {...invalidProps('tta-email')}/>
+            <ScreeningFields value={screening} onChange={setScreening} availability={!personality} invalidField={problem?.key||null} errorId="tta-form-error"/>
             {personality ? <PersonalityPrivacyNotice/> : <AssessmentPrivacyNotice integrityChecks={integrityChecks}/>}
-            <label className="tta-consent"><input type="checkbox" checked={consent} required onChange={e=>setConsent(e.target.checked)}/><span>I agree to this processing.</span></label>
-            {integrityChecks && <label className="tta-consent"><input type="checkbox" checked={honesty} required onChange={e=>setHonesty(e.target.checked)}/><span>{INTEGRITY_STATEMENT}</span></label>}
-            {(validation||error) && <p className="tta-error" role="alert">{validation||error}</p>}
+            <label className="tta-consent"><input id="tta-consent-box" type="checkbox" checked={consent} required {...invalidProps('tta-consent-box')} onChange={e=>setConsent(e.target.checked)}/><span>I agree to this processing.</span></label>
+            {integrityChecks && <label className="tta-consent"><input id="tta-honesty-box" type="checkbox" checked={honesty} required {...invalidProps('tta-honesty-box')} onChange={e=>setHonesty(e.target.checked)}/><span>{INTEGRITY_STATEMENT}</span></label>}
+            {(validation||error) && <p id="tta-form-error" className="tta-error" role="alert">{validation||error}</p>}
             <button className="ca-btn ca-btn--primary ca-btn--block" type="submit" disabled={!canStart}>{isStarting?(personality?'Starting…':'Starting assessment…'):(personality?'Continue':'Start assessment')} <span className="ca-arrow" aria-hidden="true">↗</span></button>
             <p className="tta-form-note">{personality ? 'Nothing has started yet. You will see a short briefing next.' : 'The timer has not started. You will see the instructions next, and the timer starts only when you click OK.'}</p>
           </form>
@@ -229,6 +247,8 @@ export function AssessmentTimer({ expiresAt, onExpired }) {
     if (lastMinute.current !== null && minute < lastMinute.current && minute > 0) {
       setAnnouncement(minute === 1 ? 'One minute remaining. This is the final minute.' : minute + ' minutes remaining.');
     }
+    // Spoken once, then cleared, so stale text ("18 minutes remaining" at 17:37) never sits beside the clock.
+    if (announcement && seconds % 60 === 55) setAnnouncement('');
     lastMinute.current = minute;
   }, [seconds]);
   const mins = String(Math.floor(seconds / 60)).padStart(2, '0');

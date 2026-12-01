@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import talentTreeLogo from '../../Talent Tree Logo 2026 (1).png';
 import {AssessmentFrame} from './AssessmentApp.jsx';
 import CandidateAssessment from './CandidateAssessment.jsx';
@@ -275,6 +275,12 @@ function Landing({ status, assessments }) {
 export default function AssessmentCatalog({slug = ''}) {
   const {status, assessments} = useAssessmentCatalog(true, slug);
   const selected = assessments.find(item => item.slug === slug);
+  // The tab title names the page; link previews get the same title from functions/assessments/_middleware.js.
+  useEffect(() => {
+    const previous = document.title;
+    document.title = selected ? `${selected.title} — Talent Tree Assessments` : 'Talent Tree Assessments';
+    return () => { document.title = previous; };
+  }, [selected?.title]);
 
   if (slug) {
     if (status !== 'ready') return <AssessmentFrame>

@@ -112,7 +112,7 @@ test('an attempt that closes at the time limit is submitted with its saved answe
   const sent=[];
   await notifyPendingPersonality(vars,db,async(_u,init)=>{sent.push(JSON.parse(init.body));return new Response('{}');});
   assert.equal(sent.length,1);
-  assert.match(sent[0].text,/Conscientiousness: 5\.00 \/ 5 \(1 of 10 answered\)/);
+  assert.match(sent[0].text,/Conscientiousness: Incomplete \(1 of 10 answered\)/);
   db.sqlite.close();
 });
 

@@ -4,17 +4,17 @@
 import { calculateCell } from './formulas.js';
 
 export const PRACTICE_SOURCE = Object.freeze({
-  A1: 'Museum token desk', B1: 'Batch', C1: 'Tokens issued',
+  A1: 'Museum shop takings', B1: 'Session', C1: 'Takings (R)',
   A2: 'Morning visitors', B2: 'MORNING', C2: '173.25',
   A3: 'Afternoon visitors', B3: 'AFTERNOON', C3: '428.60',
-  A5: 'Combined tokens',
+  A5: 'Combined takings',
 });
 export const PRACTICE_ITEMS = [
   { id: 'practice-shelter', type: 'single', prompt: 'Which object is designed to shelter you from rain?',
     options: [{ id: 'o1', text: 'Umbrella' }, { id: 'o2', text: 'Pencil sharpener' }, { id: 'o3', text: 'Chessboard' }], answer: ['o1'] },
   { id: 'practice-music', type: 'multi', prompt: 'Which two objects are musical instruments?',
     options: [{ id: 'o1', text: 'Violin' }, { id: 'o2', text: 'Garden rake' }, { id: 'o3', text: 'Clarinet' }], answer: ['o1', 'o3'] },
-  { id: 'practice-tokens', type: 'cell', prompt: 'Using the table, how many tokens did the museum desk issue in total? Type the amount in the box.', ref: 'C5', answer: 601.85, example: '173.25 + 428.60' },
+  { id: 'practice-tokens', type: 'cell', prompt: 'Using the table, what were the museum shop\'s total takings in rand? Type the amount in the box.', ref: 'C5', answer: 601.85, example: '173.25 + 428.60' },
 ];
 
 // Immediate feedback for one practice item in the given table. Ids never cross tables.
