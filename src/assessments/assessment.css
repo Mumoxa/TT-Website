@@ -124,7 +124,7 @@
 .tta-screening legend { font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; }
 .tta-registration select,.tta-registration textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); padding: 12px; font: inherit; margin: 8px 0 18px; }
 .tta-registration input[type=date] { width: 100%; min-width: 0; box-sizing: border-box; }
-.tta-practice-link { display: inline-block; margin: 16px 0; border: 0; background: none; cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.tta-practice-link { display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0; border: 0; background: none; cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .tta-candidate-results { text-align: left; margin: 36px auto; max-width: 680px; }
 .tta-candidate-results article { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .tta-candidate-results h3 { display: flex; justify-content: space-between; gap: 20px; }

@@ -180,11 +180,11 @@ export function BatteryPanels({ assessment, draft, patchDraft }) {
                       return (
                         <React.Fragment key={line.id}>
                           <div className={'tta-match-row' + (chosen[line.id] ? ' is-done' : '')} role="row">
-                            <label htmlFor={selectId} className="tta-match-line" role="cell">
+                            <div role="cell" className="tta-match-cell"><label htmlFor={selectId} className="tta-match-line">
                               <span className="tta-ref">{line.doc ? <><span className="tta-match-docid">{line.doc}</span> · </> : null}{line.ref}</span>
                               <span className="tta-match-detail">{line.detail}</span>
                               {line.amount && <span className="tta-match-amount">{line.amount}</span>}
-                            </label>
+                            </label></div>
                             <span role="cell">
                               <select id={selectId} value={chosen[line.id] || ''} onChange={(e) => setLine(line.id, e.target.value)}
                                 aria-label={`${line.doc} line ${line.ref}: how does it compare?`}>
@@ -272,7 +272,7 @@ export function BatteryPanels({ assessment, draft, patchDraft }) {
       ))}
       </div>
       {docsMode ? (
-      <section className="tta-battery-section tta-battery-workbook tta-docs-pane" aria-label="Documents">
+      <section className="tta-battery-section tta-battery-workbook tta-docs-pane" aria-label="Documents" tabIndex={0}>
         <h2>Documents</h2>
         <Documents source={source} documents={documents} />
       </section>

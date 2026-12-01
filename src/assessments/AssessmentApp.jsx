@@ -31,9 +31,9 @@ function LandingNav() {
   return (
     <header className={'ca-nav' + (scrolled ? ' is-scrolled' : '')}>
       <div className="ca-shell ca-nav-inner">
-        <a className="ca-brand" href="/assessments" aria-label="Talent Tree assessments home">
+        <a className="ca-brand" href="/assessments">
           <img src={talentTreeLogo} alt="" width="42" height="42" />
-          <span>Talent Tree<small>Assessments</small></span>
+          <span>Talent Tree <small>Assessments</small></span>
         </a>
         <nav aria-label="Assessments site">
           <a href="#assessments">Assessments</a>

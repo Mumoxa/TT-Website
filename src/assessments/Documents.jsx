@@ -44,7 +44,7 @@ export function Documents({ source = {}, documents = [] }) {
         return (
           <section key={doc.range} className="tta-doc" aria-label={doc.title}>
             <h3>{doc.title}</h3>
-            <div className="tta-doc-scroll">
+            <div className="tta-doc-scroll" tabIndex={0} role="region" aria-label={doc.title + ' (scrolls sideways)'}>
               <table>
                 <thead><tr>{table.header.map((h, i) => <th key={i} scope="col" className={cls(i)}>{h}</th>)}</tr></thead>
                 <tbody>
