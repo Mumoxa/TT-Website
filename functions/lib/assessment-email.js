@@ -225,7 +225,7 @@ export function buildResultEmail({ candidate, title, clientName, status, result,
 
 // P01 recruiter email. Only the five factor aggregates and the screening details are rendered;
 // item responses are never serialized. No types, percentiles, cut-offs or composite score.
-export const PERSONALITY_DISCLAIMER = 'This is a self-description questionnaire. It has not been validated for selection at Talent Tree. There is no better or worse score. Do not use it alone, or as a cut-off, in any hiring decision.';
+export const PERSONALITY_DISCLAIMER = 'This is a self-description questionnaire. It has not been validated for selection at Talent Tree. There is no better or worse score. Use it only as background for a conversation with the candidate, not to decide who is shortlisted or selected.';
 export function buildPersonalityResultEmail({candidate, result, screening = null, attemptNumber = 1, submittedAt = '', status = 'completed'}) {
   const names = ['Extraversion', 'Agreeableness', 'Conscientiousness', 'Emotional Stability', 'Intellect/Imagination'];
   const factors = names.map((name, index) => {
@@ -253,7 +253,7 @@ export function buildPersonalityResultEmail({candidate, result, screening = null
   const reasoning = result?.reasoning && typeof result.reasoning === 'object' ? Object.values(result.reasoning).filter(r =>
     r && typeof r.title === 'string' && [r.correct, r.attempted, r.total].every(n => Number.isInteger(n) && n >= 0) && r.correct <= r.attempted && r.attempted <= r.total) : [];
   const reasoningLines = reasoning.map(r => `${r.title}: ${r.correct} of ${r.total} correct (${r.attempted} answered)`);
-  const reasoningNote = 'Reasoning results are raw counts of correct answers. They are not compared with any norm group and must not be used as a cut-off.';
+  const reasoningNote = 'Reasoning results are raw counts of correct answers. They are not compared with any norm group and must not be used to shortlist or select.';
   const subject = `[Assessment] Workplace personality profile — ${fullName}`;
   // Plain labelled numbers on a 1 to 5 scale. Deliberately no bar, gauge or colour that reads as a ranking.
   const factorRows = factors.map(f => `<tr><td style="padding:12px 0;border-bottom:1px solid ${C.line};font:14px/1.5 ${SANS};color:${C.ink};">${escapeHtml(f.name)}</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${C.line};font:600 15px/1.5 ${SANS};color:${C.inkDeep};font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(f.mean)}${!f.scored ? '' : ' <span style="font-weight:400;color:' + C.muted + ';">/ 5</span>'}</td><td align="right" style="padding:12px 0 12px 16px;border-bottom:1px solid ${C.line};font:13px/1.5 ${SANS};color:${C.muted};white-space:nowrap;">${f.answered} of 10 answered</td></tr>`).join('');

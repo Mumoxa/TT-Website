@@ -333,7 +333,9 @@ export function validateBattery(pkg) {
   };
 }
 
-/* ---- candidate-facing payload (allowlist; no keys, no weights) ----------- */
+/* ---- candidate-facing payload (allowlist; no keys, no item weights) ------ */
+/* A section's declared cap (its share of the 100 marks) is shown to candidates, owner decision
+   2026-12-01, so the overall score can be reconciled with the section scores. */
 
 export function publicBattery(payload) {
   return {
@@ -342,6 +344,7 @@ export function publicBattery(payload) {
     sections: payload.sections.map((s) => ({
       id: s.id,
       title: s.title,
+      ...(Number.isInteger(s.cap) ? { points: s.cap } : {}),
       ...(s.answer_table ? { answer_table: { caption: s.answer_table.caption, rows: s.answer_table.rows.map(row => ({ label: row.label, side: row.side, amount: row.amount })) } } : {}),
       items: s.items.map((item) => {
         const base = { id: item.id, type: item.type, prompt: item.prompt };
