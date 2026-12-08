@@ -70,7 +70,7 @@
 .app.executive .ex-hero-foot a { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-size: 0.7rem; }
 .app.executive .ex-hero-foot a:hover { color: var(--accent); }
 
-/* Three high-contrast facts, without animated or provisional values. */
+/* Three high-contrast facts. Real values only; they roll into place once (see Odometer). */
 .app.executive .ex-metrics { background: var(--ink-deep); color: var(--white); padding: 46px 0; }
 .app.executive .ex-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .app.executive .ex-metric { display: flex; align-items: center; gap: 24px; padding: 8px 32px; border-right: 1px solid var(--line-invert); }
@@ -385,3 +385,204 @@
   .app.executive .reveal { opacity: 1; transform: none; }
   .app.executive .ex-bento-card:hover, .app.executive .ex-pillar:hover, .app.executive .ex-button:hover { transform: none; }
 }
+
+/* ==========================================================================
+   Scroll stage (home page only).
+   The dark bands — hero, numbers, capabilities, method, contact, footer —
+   share one fixed WebGL scene (src/landing/scene). Light bands stay opaque and
+   slide over it. Without WebGL, on narrow screens or with reduced motion, the
+   same bands keep a static ink gradient and every control works unpinned.
+   ========================================================================== */
+.app.executive .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.app.executive .tt-stage { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 640ms var(--ease); }
+.app.executive .tt-stage.is-visible { opacity: 1; }
+.app.executive main > section, .app.executive .ex-footer { position: relative; z-index: 1; }
+
+/* Shared dark surface (static fallback for the 3D scene). */
+.app.executive .ex-hero,
+.app.executive .ex-capabilities,
+.app.executive .approach {
+  background:
+    radial-gradient(70% 60% at 80% 38%, rgba(90, 185, 232, 0.14), transparent 62%),
+    linear-gradient(160deg, #0b1a2b 0%, var(--ink-abyss) 70%);
+  color: var(--white);
+  border: 0;
+}
+.app.executive.tt-stage-on [data-stage],
+.app.executive.tt-stage-on [data-stage-steps] { background: transparent; }
+
+/* Hero on ink. */
+.app.executive .ex-hero h1 { color: var(--white); }
+.app.executive .ex-hero h1 em,
+.app.executive .ex-capabilities h2 em,
+.app.executive .approach h2 em { color: var(--accent-bright); }
+.app.executive .ex-hero .ex-kicker,
+.app.executive .ex-capabilities .ex-kicker,
+.app.executive .approach .section-kicker { color: var(--accent-bright); }
+.app.executive .ex-hero-meta > span,
+.app.executive .ex-hero-copy p,
+.app.executive .ex-hero-foot { color: var(--muted-on-dark); }
+.app.executive .ex-hero-copy p:first-child { color: var(--white); }
+.app.executive .ex-hero-foot { border-top-color: var(--line-invert); }
+.app.executive .ex-hero-foot a { color: var(--white); }
+.app.executive .ex-hero-foot a:hover { color: var(--accent-bright); }
+.app.executive .ex-hero .ex-button,
+.app.executive .ex-capabilities .ex-button { background: var(--white); border-color: var(--white); color: var(--ink); }
+.app.executive .ex-hero .ex-button:hover,
+.app.executive .ex-capabilities .ex-button:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--ink); }
+.app.executive .ex-hero .ex-button-quiet { background: transparent; border-color: rgba(255, 255, 255, 0.28); color: var(--white); }
+.app.executive .ex-hero .ex-button-quiet:hover { background: var(--white); border-color: var(--white); color: var(--ink); }
+.app.executive .ex-hero :focus-visible,
+.app.executive .ex-capabilities :focus-visible,
+.app.executive .approach :focus-visible,
+.app.executive .ex-contact :focus-visible,
+.app.executive .ex-footer :focus-visible { outline-color: var(--accent-bright); }
+
+/* Capabilities on ink. */
+.app.executive .ex-capabilities .ex-heading-row h2 { color: var(--white); }
+.app.executive .ex-capabilities .ex-heading-row > p { color: var(--muted-on-dark); }
+.app.executive .ex-capability-tabs { border-top-color: var(--line-invert); }
+.app.executive .ex-capabilities .ex-capability-tab.service-toggle { border-bottom-color: var(--line-invert); color: var(--muted-on-dark); }
+.app.executive .ex-capabilities .ex-capability-tab[aria-selected='true'],
+.app.executive .ex-capabilities .ex-capability-tab:hover { color: var(--white); }
+.app.executive .ex-capabilities .ex-capability-tab[aria-selected='true'] > span,
+.app.executive .ex-capabilities .ex-capability-tab[aria-selected='true'] > svg { color: var(--accent-bright); }
+.app.executive .ex-capabilities .ex-capability-panel { border-color: var(--line-invert); background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.app.executive .ex-capabilities .ex-capability-panel-top { color: var(--accent-bright); }
+.app.executive .ex-capabilities .ex-capability-panel h3,
+.app.executive .ex-capabilities .ex-capability-panel .ex-capability-focus { color: var(--white); }
+.app.executive .ex-capabilities .ex-capability-panel p { color: var(--muted-on-dark); }
+.app.executive .ex-step-count { color: var(--muted-on-dark); }
+
+/* Method on ink. */
+.app.executive .approach h2 { color: var(--white); }
+.app.executive .approach .approach-list { border-top-color: var(--line-invert); }
+.app.executive .approach .method-step { border-bottom-color: var(--line-invert); color: var(--muted-on-dark); }
+.app.executive .approach .method-step:hover { color: var(--white); }
+.app.executive .approach .method-step.is-active,
+.app.executive .approach .method-step.is-active .step-number { color: var(--accent-bright); }
+.app.executive .approach .step-number { color: inherit; }
+.app.executive .approach .method-detail { border: 1px solid var(--line-invert); background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.app.executive .step-digit { display: none; }
+
+/* Numbers roll into place once (real values only). */
+.app.executive .ex-odometer { display: inline-flex; line-height: 1; }
+.app.executive .ex-odometer-digits { display: inline-flex; }
+.app.executive .ex-odometer-col { display: inline-block; height: 1em; overflow: hidden; }
+.app.executive .ex-odometer-strip { display: flex; flex-direction: column; transition: transform 1800ms var(--ease) var(--delay, 0ms); }
+.app.executive .ex-odometer-strip > span { display: block; height: 1em; line-height: 1; }
+.app.executive .ex-odometer.is-rolled .ex-odometer-strip { transform: translateY(calc((var(--digit) + 10) * -1em)); }
+.app.executive.tt-stage-on .ex-metrics { border-block: 1px solid var(--line-invert); }
+
+/* Contact constellation + footer wordmark. */
+.app.executive .ex-footer-wordmark {
+  margin: 0 0 28px; overflow: hidden; white-space: nowrap; user-select: none;
+  font: 400 clamp(3.4rem, 13.4vw, 12.5rem)/0.92 var(--serif); letter-spacing: -0.055em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 10%, rgba(90, 185, 232, 0.28) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.app.executive.tt-stage-on .ex-contact { padding-top: calc(var(--section-y) * 1.4); padding-bottom: calc(var(--section-y) * 1.1); }
+
+/* Pinned, scroll-stepped sections. */
+@keyframes stage-in { from { opacity: 0; filter: blur(12px); transform: translateY(18px); } to { opacity: 1; filter: blur(0); transform: none; } }
+.app.executive.tt-stage-mode .is-pinned { height: calc(100vh + var(--steps) * 78vh); padding: 0; overflow: visible; }
+.app.executive.tt-stage-mode .is-pinned > .ex-pin { position: sticky; top: 0; display: flex; align-items: center; height: 100vh; overflow: hidden; }
+.app.executive.tt-stage-mode .is-pinned .ex-shell { padding-top: 112px; padding-bottom: 36px; }
+.app.executive.tt-stage-mode .is-pinned .ex-heading-row,
+.app.executive.tt-stage-mode .is-pinned .section-heading-row { display: block; max-width: 560px; margin: 0 0 clamp(20px, 3.4vh, 36px); }
+.app.executive.tt-stage-mode .is-pinned .ex-kicker,
+.app.executive.tt-stage-mode .is-pinned .section-kicker { margin-bottom: 14px; }
+.app.executive.tt-stage-mode .is-pinned .ex-heading-row h2,
+.app.executive.tt-stage-mode .is-pinned.section h2 { font-size: clamp(1.7rem, 2.5vw, 2.4rem); }
+.app.executive.tt-stage-mode .is-pinned .ex-heading-row > p { margin-top: 12px; max-width: 460px; font-size: 0.82rem; line-height: 1.7; }
+
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-grid,
+.app.executive.tt-stage-mode .approach.is-pinned .method-layout { grid-template-columns: minmax(0, 560px); gap: clamp(20px, 4vh, 40px); }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-panels { order: 1; min-height: clamp(300px, 40vh, 380px); }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-tabs { order: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; border: 0; }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-tab.service-toggle { position: relative; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 0 0; border: 0; border-top: 1px solid var(--line-invert); }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-tab.service-toggle::before { content: ''; position: absolute; top: -1px; left: 0; width: 0; height: 2px; background: var(--accent-bright); transition: width 640ms var(--ease); }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-tab[aria-selected='true']::before { width: 100%; }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-tab strong { font: 500 0.78rem/1.4 var(--sans); letter-spacing: 0; }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-tab > svg { display: none; }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-panel { padding: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: stage-in 640ms var(--ease); }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-panel-top { margin-bottom: 18px; }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-panel-top .ex-icon { display: none; }
+.app.executive.tt-stage-mode .ex-capabilities.is-pinned .ex-capability-panel h3 { margin-bottom: 16px; font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 1.02; letter-spacing: -0.045em; }
+
+.app.executive.tt-stage-mode .approach.is-pinned .method-detail { order: 1; min-height: clamp(250px, 34vh, 320px); padding: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-detail > div:not([hidden]) { animation: stage-in 640ms var(--ease); }
+.app.executive.tt-stage-mode .approach.is-pinned .method-detail-number { display: none; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-detail .eyebrow { margin-bottom: 14px; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-detail h3 { font-size: clamp(2.4rem, 4.2vw, 4rem); line-height: 1.04; letter-spacing: -0.045em; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-detail p:not(.eyebrow) { min-height: 0; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-progress { display: none; }
+.app.executive.tt-stage-mode .approach.is-pinned .approach-list { order: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; border: 0; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-step { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0; border: 0; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-step .step-number,
+.app.executive.tt-stage-mode .approach.is-pinned .method-step > svg { display: none; }
+.app.executive.tt-stage-mode .approach.is-pinned .step-digit {
+  display: block; font: 400 clamp(4.5rem, 8.6vw, 8rem)/0.86 var(--serif); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4); transition: color 640ms var(--ease), -webkit-text-stroke-color 640ms var(--ease), text-shadow 640ms var(--ease);
+}
+.app.executive.tt-stage-mode .approach.is-pinned li:has(~ li .is-active) .step-digit { color: rgba(255, 255, 255, 0.86); -webkit-text-stroke-color: transparent; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-step.is-active .step-digit { color: var(--white); -webkit-text-stroke-color: transparent; text-shadow: 0 0 42px rgba(90, 185, 232, 0.55); }
+.app.executive.tt-stage-mode .approach.is-pinned .method-step strong { font: 500 0.7rem/1.4 var(--sans); letter-spacing: 0; }
+.app.executive.tt-stage-mode .approach.is-pinned .method-step.is-active strong { color: var(--white); }
+
+@media (max-height: 760px) {
+  .app.executive.tt-stage-mode .is-pinned .ex-heading-row > p { display: none; }
+  .app.executive.tt-stage-mode .approach.is-pinned .step-digit { font-size: clamp(3.6rem, 6.6vw, 5.6rem); }
+}
+
+/* The partners band relied on the page colour; give it its own paper so the stage never shows through. */
+.app.executive .ex-partners { background: var(--paper); }
+/* Odometer digits must not inherit the metric caption's span styling. */
+.app.executive .ex-metric .ex-odometer span { max-width: none; color: inherit; font-size: inherit; line-height: 1; }
+/* Light bands sit over the fixed stage canvas. At 99.8% opacity they look identical but are
+   not treated as fully opaque by the compositor; some software compositors (Chrome's
+   SwiftShader fallback) otherwise cull the wrong, mirrored part of the canvas beneath them. */
+.app.executive.tt-stage-on .ex-partners,
+.app.executive.tt-stage-on .section.clients,
+.app.executive.tt-stage-on .candidates,
+.app.executive.tt-stage-on .testimonials { background-color: rgba(248, 250, 252, 0.998); }
+.app.executive.tt-stage-on .ex-pillars,
+.app.executive.tt-stage-on .about,
+.app.executive.tt-stage-on .faq { background-color: rgba(255, 255, 255, 0.998); }
+/* Each odometer column takes the width of its own final digit (Fraunces digits are proportional). */
+.app.executive .ex-odometer-col { position: relative; }
+.app.executive .ex-metric .ex-odometer .ex-odometer-sizer { display: block; visibility: hidden; }
+.app.executive .ex-odometer-strip { position: absolute; top: 0; left: 50%; translate: -50% 0; align-items: center; }
+
+/* Interactive stage layer: glass preview card that tracks the scene's focus, and
+   the label that names a hovered 3D tile. Both are decorative duplicates of page
+   content (aria-hidden); tiles only exist in stage mode. */
+body.tt-tile-hover { cursor: pointer; }
+.app.executive .tt-focus-card {
+  position: fixed; top: 0; left: 0; z-index: 1; width: 260px; pointer-events: none;
+  padding: 20px 22px 22px; border: 1px solid rgba(90, 185, 232, 0.55); border-radius: 18px;
+  background: linear-gradient(160deg, rgba(23, 52, 79, 0.62), rgba(8, 22, 36, 0.72));
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 0 26px rgba(90, 185, 232, 0.35), 0 0 70px -10px rgba(90, 185, 232, 0.45), 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  color: var(--white); opacity: 0; transition: opacity 480ms var(--ease); will-change: transform;
+}
+.app.executive .tt-focus-card.is-visible { opacity: 1; animation: tt-card-glow 3.2s ease-in-out infinite; }
+@keyframes tt-card-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 0 22px rgba(90, 185, 232, 0.3), 0 0 60px -10px rgba(90, 185, 232, 0.38), 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+  50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 0 34px rgba(90, 185, 232, 0.5), 0 0 90px -6px rgba(90, 185, 232, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+}
+.app.executive .tt-focus-card-inner { animation: stage-in 560ms var(--ease); }
+.app.executive .tt-focus-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; color: var(--accent-bright); }
+.app.executive .tt-focus-card-top > span { font-size: 0.58rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.app.executive .tt-focus-card-top .ex-icon { width: 26px; height: 26px; filter: drop-shadow(0 0 8px rgba(90, 185, 232, 0.8)); }
+.app.executive .tt-focus-card strong { display: block; margin-bottom: 10px; font: 400 1.45rem/1.15 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.app.executive .tt-focus-card p { margin: 0; color: var(--muted-on-dark); font-size: 0.74rem; line-height: 1.6; }
+.app.executive .tt-tile-label {
+  position: fixed; top: 0; left: 0; z-index: 2; display: inline-flex; align-items: center; gap: 10px; pointer-events: none;
+  padding: 9px 14px; border: 1px solid rgba(90, 185, 232, 0.5); border-radius: 999px; white-space: nowrap;
+  background: rgba(8, 22, 36, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: var(--white); font-size: 0.72rem; font-weight: 500; box-shadow: 0 0 24px rgba(90, 185, 232, 0.35);
+  opacity: 0; transition: opacity 180ms var(--ease);
+}
+.app.executive .tt-tile-label.is-visible { opacity: 1; }
+.app.executive .tt-tile-label svg { width: 14px; height: 14px; color: var(--accent-bright); }
