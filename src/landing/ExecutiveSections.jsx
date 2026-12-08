@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Arrow, CTA, Icon } from './Primitives.jsx';
+import { usePinnedSteps } from './scene/stage.jsx';
 
 const navigation = [
   ['Capabilities', 'services'],
@@ -63,7 +64,7 @@ export function LandingHeader({ logo }) {
 
 export function ExecutiveHero() {
   return (
-    <section className="ex-hero" aria-labelledby="hero-heading">
+    <section className="ex-hero" data-stage="hero" aria-labelledby="hero-heading">
       <div className="ex-shell">
         <div className="ex-hero-meta"><p className="ex-kicker">Talent Tree Consulting</p><span>Independent thinking. Direct search.</span></div>
         <h1 id="hero-heading">We Don't Post Job Ads.<br />We Headhunt<br className="ex-mobile-break" /> <em>the Unreachable.</em></h1>
@@ -80,6 +81,37 @@ export function ExecutiveHero() {
   );
 }
 
+/* Real, fixed values roll into place once, like an odometer. Screen readers get
+   the plain value; the rolling digits are decorative. */
+function Odometer({ value }) {
+  const ref = useRef(null);
+  const [rolled, setRolled] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') { setRolled(true); return undefined; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setRolled(true); observer.disconnect(); }
+    }, { threshold: 0.6 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <strong ref={ref} className={`ex-odometer${rolled ? ' is-rolled' : ''}`}>
+      <span className="visually-hidden">{value}</span>
+      <span aria-hidden="true" className="ex-odometer-digits">
+        {[...value].map((char, index) => (/\d/.test(char) ? (
+          <span className="ex-odometer-col" key={index}>
+            <span className="ex-odometer-sizer">{char}</span>
+            <span className="ex-odometer-strip" style={{ '--digit': Number(char), '--delay': `${index * 120}ms` }}>
+              {Array.from({ length: 20 }, (_, n) => <span key={n}>{n % 10}</span>)}
+            </span>
+          </span>
+        ) : <span className="ex-odometer-char" key={index}>{char}</span>))}
+      </span>
+    </strong>
+  );
+}
+
 export function ValueMetrics({ stats }) {
   const metrics = [
     [String(stats[0].value), 'Established in South Africa'],
@@ -87,9 +119,9 @@ export function ValueMetrics({ stats }) {
     [String(stats[2].value), 'Public Job Advertisements'],
   ];
   return (
-    <section className="ex-metrics" aria-label="Talent Tree in numbers">
+    <section className="ex-metrics" data-stage="band" aria-label="Talent Tree in numbers">
       <div className="ex-shell ex-metrics-grid">
-        {metrics.map(([value, label]) => <div className="ex-metric" key={label}><strong>{value}</strong><span>{label}</span></div>)}
+        {metrics.map(([value, label]) => <div className="ex-metric" key={label}><Odometer value={value} /><span>{label}</span></div>)}
       </div>
     </section>
   );
@@ -121,8 +153,13 @@ export function PartnerBento({ onExplore }) {
   );
 }
 
-export function CapabilitiesSwitcher({ services }) {
-  const [activeService, setActiveService] = useState(0);
+export function CapabilitiesSwitcher({ services, stage = false }) {
+  const sectionRef = useRef(null);
+  const [chosenService, setChosenService] = useState(0);
+  const [pinnedService, goToService] = usePinnedSteps(sectionRef, services.length, stage);
+  /* In stage mode scroll position is the selection; choosing a tab scrolls to its step. */
+  const activeService = stage ? pinnedService : chosenService;
+  const setActiveService = (index) => (stage ? goToService(index) : setChosenService(index));
   const tabs = useRef([]);
   const focusAreas = ['Direct headhunting for scarce skills', 'Discreet, relationship-led leadership search', 'Talent intelligence & salary benchmarking', 'Coordinated multi-role deployment'];
   const onKeyDown = (event, index) => {
@@ -137,7 +174,8 @@ export function CapabilitiesSwitcher({ services }) {
     tabs.current[next]?.focus();
   };
   return (
-    <section className="ex-capabilities" id="services" aria-labelledby="services-heading">
+    <section ref={sectionRef} className={`ex-capabilities${stage ? ' is-pinned' : ''}`} id="services" data-stage-steps="cap0,cap1,cap2,cap3" style={{ '--steps': services.length }} aria-labelledby="services-heading">
+      <div className="ex-pin">
       <div className="ex-shell">
         <div className="ex-heading-row"><div><p className="ex-kicker">Capabilities</p><h2 id="services-heading">The right search.<br /><em>For the right hire.</em></h2></div><p>Four ways we put scarce skills in your business. Select a capability to see how the mandate runs.</p></div>
         <div className="ex-capability-grid">
@@ -151,13 +189,14 @@ export function CapabilitiesSwitcher({ services }) {
           <div className="ex-capability-panels">
             {services.map((service, index) => (
               <div className="ex-capability-panel" key={service.title} id={`service-panel-${index}`} role="tabpanel" aria-labelledby={`capability-tab-${index}`} tabIndex={0} hidden={activeService !== index}>
-                <div className="ex-capability-panel-top"><span>Capability / 0{index + 1}</span><Icon name={['search', 'people', 'map', 'network'][index]} /></div>
+                <div className="ex-capability-panel-top"><span>Capability / 0{index + 1} <span className="ex-step-count">of 0{services.length}</span></span><Icon name={['search', 'people', 'map', 'network'][index]} /></div>
                 <h3>{service.title}</h3><p className="ex-capability-focus">{focusAreas[index]}</p><p>{service.summary}</p><p>{service.detail}</p>
                 <CTA href="#contact" small>Discuss {service.title.toLowerCase()}</CTA>
               </div>
             ))}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );
@@ -186,7 +225,7 @@ export function CorePillars({ differentiators }) {
 
 export function DirectContact() {
   return (
-    <section className="ex-contact" id="contact" aria-labelledby="contact-heading">
+    <section className="ex-contact" id="contact" data-stage="stars" aria-labelledby="contact-heading">
       <div className="ex-shell">
         <div className="ex-contact-top"><p className="ex-kicker">Your next appointment starts here</p><Icon name="mail" /></div>
         <h2 id="contact-heading">Initiate a<br /><em>Confidential Discussion.</em></h2>
@@ -198,9 +237,10 @@ export function DirectContact() {
 
 export function LandingFooter({ logo }) {
   return (
-    <footer className="ex-footer">
+    <footer className="ex-footer" data-stage="roots">
       <div className="ex-shell">
         <div className="ex-footer-top">{logo}<p>Talent Tree Consulting · Established 2013 · South Africa · Niche-skills recruitment and executive search</p><nav aria-label="Company information"><a href="/profile">Company profile</a><a href="/profile/finance">Finance profile</a><a href="/downloads">Terms of business</a></nav></div>
+        <p className="ex-footer-wordmark" aria-hidden="true">Talent Tree</p>
         <div className="ex-footer-bottom"><p>© 2026 Talent Tree Consulting</p><a href="mailto:hello@talenttree.co.za">hello@talenttree.co.za <Arrow /></a></div>
       </div>
     </footer>

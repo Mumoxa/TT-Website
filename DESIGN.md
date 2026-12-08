@@ -138,6 +138,29 @@ and skip link.
 - `@media print` flattens the dark bands to paper, opens every collapsed
   panel and hides the controls, so the page doubles as the PDF profile.
 
+## Home-page scroll stage
+
+The home page (`/`) only, from 900px wide and when the visitor has not asked for
+reduced motion, runs a single scroll-driven WebGL scene behind its dark bands
+(hero, numbers, capabilities, method, contact, footer). Code: `src/landing/scene/`
+(`TreeScene.js` is lazy-loaded with `three`; it is never in the main bundle and
+never downloaded on any other route).
+
+- One persistent scene of ~900 azure points. It grows into a circuit tree (the
+  idea in the logo), then reshapes per section: market field → a single
+  specialist, a leadership arc, a mapped sphere, a team of six; then the method
+  as a funnel — the brief, the market, the shortlist, the hire; then a
+  constellation behind contact and a small tree behind the footer wordmark.
+- Capabilities and method are pinned: scroll steps through 01–04. The tabs and
+  step buttons stay real controls; choosing one scrolls to its step. The method
+  shows giant outline numerals 1–4 that fill as steps complete.
+- Light bands stay opaque paper/white and slide over the stage.
+- Colour stays within the accent family (azure → pale/cyan/sky tints); type,
+  tokens and buttons are unchanged.
+- Fallbacks: narrow screens, reduced motion, or no WebGL → the same dark bands
+  with a static ink gradient; capabilities and method are ordinary tab/step
+  controls; numbers render without rolling.
+
 ## Motion
 
 - One curve: `--ease: cubic-bezier(.22, 1, .36, 1)`; durations 180/320/640ms.

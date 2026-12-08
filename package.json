@@ -24,6 +24,7 @@
     "pdfjs-dist": "^4.10.38",
     "react": "latest",
     "react-dom": "latest",
+    "three": "^0.170.0",
     "vite": "latest",
     "xlsx": "^0.18.5"
   },

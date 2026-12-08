@@ -12,6 +12,7 @@ import './styles.css';
 import './landing.css';
 import { Arrow, CTA, Icon } from './landing/Primitives.jsx';
 import { LandingHeader, ExecutiveHero, ValueMetrics, PartnerBento, CapabilitiesSwitcher, CorePillars, DirectContact, LandingFooter } from './landing/ExecutiveSections.jsx';
+import { SceneStage, usePinnedSteps, useStageMode } from './landing/scene/stage.jsx';
 
 /* Route-level pages are loaded on demand so a candidate opening a secure offer
    link never downloads the marketing site or the internal CV/specs tooling.
@@ -319,7 +320,15 @@ function FAQItem({ item, index, openFaq, setOpenFaq }) {
 }
 
 function App() {
-  const [activeStep, setActiveStep] = useState(0);
+  /* Stage mode (wide screen, motion allowed): the dark bands share one scroll-driven
+     3D scene and the capabilities / approach sections pin and step with scroll. */
+  const stage = useStageMode();
+  const [sceneReady, setSceneReady] = useState(false);
+  const approachRef = useRef(null);
+  const [chosenStep, setChosenStep] = useState(0);
+  const [pinnedStep, goToStep] = usePinnedSteps(approachRef, approach.length, stage);
+  const activeStep = stage ? pinnedStep : chosenStep;
+  const setActiveStep = (index) => (stage ? goToStep(index) : setChosenStep(index));
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [mandatesOpen, setMandatesOpen] = useState(false);
@@ -335,8 +344,9 @@ function App() {
   };
 
   return (
-    <div className="app executive" id="top">
+    <div className={`app executive${stage ? ' tt-stage-mode' : ''}${sceneReady ? ' tt-stage-on' : ''}`} id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <SceneStage enabled={stage} onReady={setSceneReady} />
       <LandingHeader logo={<Logo />} />
       <main id="main-content">
         <ExecutiveHero />
@@ -417,10 +427,18 @@ function App() {
           </div>
         </section>
 
-        <CapabilitiesSwitcher services={services} />
+        <CapabilitiesSwitcher services={services} stage={stage} />
 
-        <section className="section approach" id="approach" aria-labelledby="approach-heading">
+        <section
+          ref={approachRef}
+          className={`section approach${stage ? ' is-pinned' : ''}`}
+          id="approach"
+          data-stage-steps="app0,app1,app2,app3"
+          style={{ '--steps': approach.length }}
+          aria-labelledby="approach-heading"
+        >
           <span className="section-numeral" aria-hidden="true">04</span>
+          <div className="ex-pin">
           <div className="ex-shell">
             <div className="section-heading-row compact">
               <Reveal className="section-kicker"><span>04</span> How a mandate runs</Reveal>
@@ -439,6 +457,7 @@ function App() {
                       onClick={() => setActiveStep(index)}
                     >
                       <span className="step-number">{number}</span>
+                      <span className="step-digit" aria-hidden="true">{index + 1}</span>
                       <span><small>How a mandate runs</small><strong>{title}</strong></span>
                       <Arrow />
                     </button>
@@ -468,6 +487,7 @@ function App() {
                 ))}
               </div>
             </div>
+          </div>
           </div>
         </section>
 
