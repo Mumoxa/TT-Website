@@ -6,6 +6,7 @@
    stays smooth whatever the scroll does. Loaded on demand by SceneStage.jsx —
    never part of the main bundle and never loaded on other routes. */
 import {
+  ACESFilmicToneMapping,
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
@@ -237,7 +238,7 @@ export function createTreeScene(canvas, {
   };
 
   const states = {
-    hero: compile({ layout: 'tree', alpha: 1, size: 1, lines: { tree: 1 }, rays: 0.85, focus: 'crown', offset: [4.9, -0.45], scale: 0.8, spin: 0.09, tiles: { r: 4.6 } }),
+    hero: compile({ layout: 'tree', alpha: 1, size: 1, lines: { tree: 1 }, rays: 0.85, focus: 'crown', offset: [4.9, -0.45], scale: 0.8, spin: 0.09, tiles: { r: 3.3, ry: 0.62, cx: 0.5, cy: 1.4 } }),
     band: compile({ layout: 'band', alpha: 0.55, size: 1.2, rays: 0.25, offset: [0, 0], tiles: { r: 7.6, ry: 0.12, rz: 0.4, cy: -3.9, speed: 0.05, scale: 0.48 } }),
     // Capabilities 01–04
     cap0: compile({
@@ -277,8 +278,12 @@ export function createTreeScene(canvas, {
   };
 
   /* ---------- three.js objects ---------- */
-  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  // Full retina resolution (capped at 2×): anything lower is upscaled and reads as soft.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Filmic tone mapping for the physical (glass) tiles; the custom shaders are not tone-mapped.
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.setPixelRatio(dpr);
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.1, 60);
@@ -311,7 +316,7 @@ export function createTreeScene(canvas, {
         col += uTint * (rays * 0.42 + glow * 0.30) * uRays;
         col += uTint * 0.07 * exp(-length((uv - vec2(0.85, 0.9)) * vec2(1.6, 2.4)));
         col *= 1.0 - 0.38 * (1.0 - smoothstep(0.0, 0.55, uv.x)) * (1.0 - glow * uRays); // quieter behind the copy column
-        col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.018;
+        col += (hash(gl_FragCoord.xy) - 0.5) * (1.5 / 255.0); // dither only: prevents banding, never visible as grain
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       }`,
   });

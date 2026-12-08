@@ -38,8 +38,8 @@ const ICONS = {
   star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z',
 };
 
-function iconTexture(name) {
-  const size = 256;
+function iconTexture(name, anisotropy) {
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -50,22 +50,23 @@ function iconTexture(name) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   const path = new Path2D(ICONS[name] || ICONS.search);
-  ctx.strokeStyle = 'rgba(90, 185, 232, 0.9)';
-  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = 'rgba(90, 185, 232, 0.85)';
+  ctx.lineWidth = 3;
   ctx.shadowColor = 'rgba(90, 185, 232, 1)';
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = 26;
   ctx.stroke(path);
   ctx.shadowBlur = 0;
   ctx.strokeStyle = '#f4f8fb';
-  ctx.lineWidth = 1.7;
+  ctx.lineWidth = 1.55;
   ctx.stroke(path);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = anisotropy;
   return texture;
 }
 
 function glowTexture() {
-  const size = 128;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -95,7 +96,8 @@ export function createTiles({ scene, renderer, camera, items, onTileClick, label
 
   const root = new Group();
   scene.add(root);
-  const bodyGeometry = new RoundedBoxGeometry(1, 1, 0.24, 4, 0.2);
+  const bodyGeometry = new RoundedBoxGeometry(1, 1, 0.24, 8, 0.2);
+  const anisotropy = renderer.capabilities.getMaxAnisotropy();
   const faceGeometry = new PlaneGeometry(0.82, 0.82);
   const glowGeometry = new PlaneGeometry(2.3, 2.3);
   const glowMap = glowTexture();
@@ -104,10 +106,11 @@ export function createTiles({ scene, renderer, camera, items, onTileClick, label
   const tiles = items.map((item, index) => {
     const group = new Group();
     const body = new Mesh(bodyGeometry, new MeshPhysicalMaterial({
-      color: '#0d2236', roughness: 0.26, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.12,
-      envMapIntensity: 1.1, emissive: accent, emissiveIntensity: 0.05,
+      color: '#06182a', roughness: 0.18, metalness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05,
+      envMapIntensity: 0.55, specularIntensity: 1, sheen: 0.6, sheenRoughness: 0.35, sheenColor: accent,
+      emissive: accent, emissiveIntensity: 0.05,
     }));
-    const map = iconTexture(item.icon);
+    const map = iconTexture(item.icon, anisotropy);
     const face = new Mesh(faceGeometry, new MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
     face.position.z = 0.125;
     const glow = new Mesh(glowGeometry, new MeshBasicMaterial({
