@@ -154,6 +154,14 @@ never downloaded on any other route).
 - Capabilities and method are pinned: scroll steps through 01–04. The tabs and
   step buttons stay real controls; choosing one scrolls to its step. The method
   shows giant outline numerals 1–4 that fill as steps complete.
+- Nine glass icon tiles orbit the scene (`src/landing/scene/tiles.js`): the four
+  capabilities, four partner sectors and "Brief a mandate". Hover lifts and lights a
+  tile and names it; click jumps to that capability step, opens the mandate book at
+  that mandate, or goes to contact. Tiles only react over open dark stage and never
+  over page controls, and every destination is also reachable through normal links,
+  tabs and buttons (tiles are a pointer shortcut, not the only route).
+- A glowing glass card follows the scene's focus during the pinned steps and
+  previews the current capability or method step (existing copy, aria-hidden).
 - Light bands stay opaque paper/white and slide over the stage.
 - Colour stays within the accent family (azure → pale/cyan/sky tints); type,
   tokens and buttons are unchanged.

@@ -7,6 +7,7 @@
      from [data-stage] / [data-stage-steps] sections. If WebGL or the module
      is unavailable nothing breaks: the dark bands keep their CSS background. */
 import { useEffect, useRef, useState } from 'react';
+import { Arrow, Icon } from '../Primitives.jsx';
 
 const STAGE_QUERY = '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
 
@@ -55,19 +56,26 @@ export function usePinnedSteps(ref, count, enabled) {
     };
   }, [ref, count, enabled]);
 
-  const goTo = (step) => {
-    const element = ref.current;
-    if (!element) return;
-    const top = element.getBoundingClientRect().top + window.scrollY;
-    const span = element.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + span * ((step + 0.5) / count), behavior: 'smooth' });
-  };
+  const goTo = (step) => scrollToStep(ref.current, step, count);
   return [index, goTo];
 }
 
-export function SceneStage({ enabled, onReady }) {
+/** Scroll a pinned section to the middle of one of its steps. */
+export function scrollToStep(element, step, count) {
+  if (!element) return;
+  const top = element.getBoundingClientRect().top + window.scrollY;
+  const span = element.offsetHeight - window.innerHeight;
+  window.scrollTo({ top: top + span * ((step + 0.5) / count), behavior: 'smooth' });
+}
+
+export function SceneStage({ enabled, onReady, tiles = [], onTileAction, cards = {} }) {
   const canvasRef = useRef(null);
+  const cardRef = useRef(null);
+  const labelRef = useRef(null);
+  const actionRef = useRef(onTileAction);
+  actionRef.current = onTileAction;
   const [visible, setVisible] = useState(false);
+  const [stateKey, setStateKey] = useState('hero');
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -93,9 +101,11 @@ export function SceneStage({ enabled, onReady }) {
           const f = clamp(pinnedProgress(chosen) * steps.length - 0.5, 0, steps.length - 1);
           const i = Math.floor(f);
           scene.setTarget(steps[i], steps[Math.min(i + 1, steps.length - 1)], (f - i - 0.3) / 0.4);
+          setStateKey(steps[Math.round(f)]);
         } else {
           const key = chosen.dataset.stage || chosen.dataset.stageSteps;
           scene.setTarget(key, key, 0);
+          setStateKey(key);
         }
       }
       const on = active && !document.hidden;
@@ -108,7 +118,13 @@ export function SceneStage({ enabled, onReady }) {
       .then(({ createTreeScene }) => {
         if (disposed || !canvasRef.current) return;
         const cores = navigator.hardwareConcurrency || 4;
-        scene = createTreeScene(canvasRef.current, { count: cores <= 4 ? 600 : 900 });
+        scene = createTreeScene(canvasRef.current, {
+          count: cores <= 4 ? 600 : 900,
+          tiles,
+          onTileClick: (action) => actionRef.current?.(action),
+          labelEl: labelRef.current,
+          cardEl: cardRef.current,
+        });
         onReady?.(true);
         probe();
       })
@@ -126,8 +142,26 @@ export function SceneStage({ enabled, onReady }) {
       scene?.dispose();
       onReady?.(false);
     };
+    // tiles is a static list defined at module level by the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, onReady]);
 
   if (!enabled) return null;
-  return <canvas ref={canvasRef} className={`tt-stage${visible ? ' is-visible' : ''}`} aria-hidden="true" />;
+  const card = cards[stateKey];
+  return (
+    <>
+      <canvas ref={canvasRef} className={`tt-stage${visible ? ' is-visible' : ''}`} aria-hidden="true" />
+      {/* Decorative previews of content that is already on the page; hidden from assistive tech. */}
+      <div ref={cardRef} className={`tt-focus-card${visible && card ? ' is-visible' : ''}`} aria-hidden="true">
+        {card ? (
+          <div className="tt-focus-card-inner" key={stateKey}>
+            <div className="tt-focus-card-top"><span>{card.kicker}</span><Icon name={card.icon} /></div>
+            <strong>{card.title}</strong>
+            <p>{card.line}</p>
+          </div>
+        ) : null}
+      </div>
+      <div ref={labelRef} className="tt-tile-label" aria-hidden="true"><span data-label /><Arrow /></div>
+    </>
+  );
 }

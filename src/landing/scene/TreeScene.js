@@ -22,6 +22,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { createTiles } from './tiles.js';
 
 const TINT = {
   azure: '#5ab9e8', // --accent-bright
@@ -98,9 +99,17 @@ function fibonacciSphere(i, n, r) {
   return [Math.cos(theta) * rad * r, y * r, Math.sin(theta) * rad * r];
 }
 
+/* Tile orbit per state: radius, vertical/depth squash, centre, speed, tile size,
+   which tile is pulled forward (hi), and whether tiles tumble. */
+const TILE_DEFAULT = { r: 4.3, ry: 0.55, rz: 0.75, cx: 0, cy: 0.9, speed: 0.12, scale: 0.6, hi: -1, tumble: 0 };
+const TILE_CAP = { r: 3.4, ry: 0.62, rz: 0.6, cx: 0.5, cy: 0, speed: 0.07, scale: 0.52 };
+const TILE_APP = { r: 3.3, ry: 0.16, rz: 0.9, cx: 0, cy: -3.4, speed: 0.16, scale: 0.44 };
+
 /* ---------- the scene ---------- */
 
-export function createTreeScene(canvas, { count = 900 } = {}) {
+export function createTreeScene(canvas, {
+  count = 900, tiles: tileItems = [], onTileClick, labelEl, cardEl,
+} = {}) {
   const rand = seeded(2013);
   const N = count;
   const tree = buildTree(rand);
@@ -192,7 +201,7 @@ export function createTreeScene(canvas, { count = 900 } = {}) {
   const crown = new Vector3(...tree.crown);
   const compile = ({
     layout, alpha = 0.5, size = 1.4, hi = null, lines = {}, rays = 0, focus = 'center', tint = TINT.azure,
-    offset = [0, 0], scale = 1, spin = 0,
+    offset = [0, 0], scale = 1, spin = 0, tiles = {},
   }) => {
     const pos = new Float32Array(L[layout]);
     const a = new Float32Array(N);
@@ -223,47 +232,48 @@ export function createTreeScene(canvas, { count = 900 } = {}) {
       pos, alpha: a, size: sz,
       lines: { tree: lines.tree || 0, stars: lines.stars || 0, team: lines.team || 0 },
       rays, focus: f, tint: new Color(tint), offset, scale, spin,
+      tiles: { ...TILE_DEFAULT, ...tiles },
     };
   };
 
   const states = {
-    hero: compile({ layout: 'tree', alpha: 1, size: 1, lines: { tree: 1 }, rays: 0.85, focus: 'crown', offset: [4.9, -0.45], scale: 0.8, spin: 0.09 }),
-    band: compile({ layout: 'band', alpha: 0.55, size: 1.2, rays: 0.25, offset: [0, 0] }),
+    hero: compile({ layout: 'tree', alpha: 1, size: 1, lines: { tree: 1 }, rays: 0.85, focus: 'crown', offset: [4.9, -0.45], scale: 0.8, spin: 0.09, tiles: { r: 4.6 } }),
+    band: compile({ layout: 'band', alpha: 0.55, size: 1.2, rays: 0.25, offset: [0, 0], tiles: { r: 7.6, ry: 0.12, rz: 0.4, cy: -3.9, speed: 0.05, scale: 0.48 } }),
     // Capabilities 01–04
     cap0: compile({
-      layout: 'field', alpha: 0.42, size: 1.3, rays: 1, focus: 'lead', offset: [3.2, 0],
+      layout: 'field', alpha: 0.42, size: 1.3, rays: 1, focus: 'lead', offset: [3.2, 0], tiles: { ...TILE_CAP, hi: 0 },
       hi: { count: 1, alpha: 1, size: 9, place: () => [0.6, 0.5, 2.6] },
     }),
     cap1: compile({
-      layout: 'field', alpha: 0.4, size: 1.3, rays: 0.6, focus: 'lead', tint: TINT.pale, offset: [3.2, 0],
+      layout: 'field', alpha: 0.4, size: 1.3, rays: 0.6, focus: 'lead', tint: TINT.pale, offset: [3.2, 0], tiles: { ...TILE_CAP, hi: 1 },
       hi: {
         count: 14, alpha: 1, size: 4.2, restAlpha: 0.45,
         place: (r) => { const t = (r / 13 - 0.5) * 1.9; return [Math.sin(t) * 3.3, -0.9 + Math.cos(t) * 2.9, 1.2]; },
         rest: (r, p) => [p[0], p[1] - 1.6, p[2]],
       },
     }),
-    cap2: compile({ layout: 'sphere', alpha: 0.85, size: 1.25, rays: 0.35, tint: TINT.cyan, offset: [3.4, 0], spin: 0.16 }),
+    cap2: compile({ layout: 'sphere', alpha: 0.85, size: 1.25, rays: 0.35, tint: TINT.cyan, offset: [3.4, 0], spin: 0.16, tiles: { ...TILE_CAP, r: 4.4, hi: 2 } }),
     cap3: compile({
-      layout: 'field', alpha: 0.35, size: 1.2, rays: 0.55, tint: TINT.sky, lines: { team: 1 }, offset: [3.2, 0],
+      layout: 'field', alpha: 0.35, size: 1.2, rays: 0.55, tint: TINT.sky, lines: { team: 1 }, offset: [3.2, 0], tiles: { ...TILE_CAP, hi: 3 },
       hi: { count: 6, alpha: 1, size: 5.2, place: (r) => [Math.cos((r / 6) * Math.PI * 2) * 1.7, Math.sin((r / 6) * Math.PI * 2) * 1.7, 1.6] },
     }),
     // How a mandate runs 01–04: the brief, the market, the shortlist, the hire.
-    app0: compile({ layout: 'ring', alpha: 0.75, size: 1.25, rays: 0.4, offset: [3.4, 0.1], spin: 0.22 }),
-    app1: compile({ layout: 'field', alpha: 0.75, size: 1.4, rays: 0.2, tint: TINT.pale, offset: [2.2, 0], spin: 0.02 }),
+    app0: compile({ layout: 'ring', alpha: 0.75, size: 1.25, rays: 0.4, offset: [3.4, 0.1], spin: 0.22, tiles: TILE_APP }),
+    app1: compile({ layout: 'field', alpha: 0.75, size: 1.4, rays: 0.2, tint: TINT.pale, offset: [2.2, 0], spin: 0.02, tiles: { ...TILE_APP, cx: 1 } }),
     app2: compile({
-      layout: 'field', alpha: 0.75, size: 1.3, rays: 0.45, offset: [3.2, 0],
+      layout: 'field', alpha: 0.75, size: 1.3, rays: 0.45, offset: [3.2, 0], tiles: TILE_APP,
       hi: { count: 24, alpha: 1, size: 3.2, restAlpha: 0.18, place: (r, p) => [p[0] * 0.3, p[1] * 0.38, 1 + p[2] * 0.2] },
     }),
     app3: compile({
-      layout: 'field', alpha: 0.75, size: 1.2, rays: 1, focus: 'lead', offset: [3.2, 0],
+      layout: 'field', alpha: 0.75, size: 1.2, rays: 1, focus: 'lead', offset: [3.2, 0], tiles: TILE_APP,
       hi: {
         count: 1, alpha: 1, size: 12, restAlpha: 0.08,
         place: () => [0, 0.3, 2.4],
         rest: (r, p) => (r < 24 ? [p[0] * 0.55, p[1] * 0.6, p[2]] : [p[0] * 1.3, p[1] * 1.3, p[2] - 1]),
       },
     }),
-    stars: compile({ layout: 'stars', alpha: 0.7, size: 1.3, rays: 0.3, lines: { stars: 1 }, tint: TINT.pale, offset: [0, 0] }),
-    roots: compile({ layout: 'tree', alpha: 0.8, size: 0.85, lines: { tree: 0.75 }, rays: 0.4, focus: 'crown', offset: [3.4, -3.3], scale: 0.42, spin: 0.12 }),
+    stars: compile({ layout: 'stars', alpha: 0.7, size: 1.3, rays: 0.3, lines: { stars: 1 }, tint: TINT.pale, offset: [0, 0], tiles: { r: 2.7, ry: 0.6, rz: 0.6, cx: 5.3, cy: 2.3, speed: 0.06, scale: 0.46 } }),
+    roots: compile({ layout: 'tree', alpha: 0.8, size: 0.85, lines: { tree: 0.75 }, rays: 0.4, focus: 'crown', offset: [3.4, -3.3], scale: 0.42, spin: 0.12, tiles: { r: 5, ry: 0.5, rz: 0.8, cy: 3, speed: 0.22, scale: 0.36, tumble: 1 } }),
   };
 
   /* ---------- three.js objects ---------- */
@@ -361,11 +371,17 @@ export function createTreeScene(canvas, { count = 900 } = {}) {
   const live = {
     rays: 0, tint: new Color(TINT.azure), offset: [4.9, -0.45], scale: 0.8, spin: 0.09,
     lines: { tree: 0, stars: 0, team: 0 }, focus: crown.clone(), angle: 0,
+    tiles: { ...states.hero.tiles },
   };
+  const focusWorld = new Vector3();
+  const tileLayer = tileItems.length
+    ? createTiles({ scene, renderer, camera, items: tileItems, onTileClick, labelEl })
+    : null;
+  let cardSize = [0, 0];
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: -9999, py: -9999 };
   const rate = Float32Array.from({ length: N }, (_, i) => 1.1 + 2.6 * (1 - growth[i]) + seed[i] * 0.6);
   let width = 1; let height = 1;
-  let raf = 0; let running = false; let last = 0; let time = 0;
+  let raf = 0; let running = false; let last = 0; let time = 0; let frameCount = 0;
   const tmp = new Vector3();
   const tintGoal = new Color();
 
@@ -467,8 +483,28 @@ export function createTreeScene(canvas, { count = 900 } = {}) {
     geometry.attributes.aSize.needsUpdate = true;
     pointsMaterial.uniforms.uTint.value.copy(live.tint);
 
+    // Tiles orbit in world space (not spun with the tree) and face the camera.
+    focusWorld.copy(live.focus).applyMatrix4(group.matrixWorld);
+    ['r', 'ry', 'rz', 'cx', 'cy', 'speed', 'scale', 'tumble'].forEach((key) => {
+      live.tiles[key] += (mix(a.tiles[key], b.tiles[key]) - live.tiles[key]) * ks;
+    });
+    tileLayer?.update(dt, time, {
+      p: live.tiles, hi: t < 0.5 ? a.tiles.hi : b.tiles.hi, focus: focusWorld,
+      offset: [group.position.x, group.position.y], scale: live.scale, width, height,
+    });
+
     // Rays radiate from the current focus point, projected to the screen.
-    tmp.copy(live.focus).applyMatrix4(group.matrixWorld).project(camera);
+    tmp.copy(focusWorld).project(camera);
+    if (cardEl) {
+      // The glass preview card rides beside the focus point, kept clear of the copy column.
+      if (!cardSize[0] || frameCount % 30 === 0) cardSize = [cardEl.offsetWidth, cardEl.offsetHeight];
+      const sx = (tmp.x * 0.5 + 0.5) * width;
+      const sy = (0.5 - tmp.y * 0.5) * height;
+      const cx = Math.min(width - cardSize[0] - 28, Math.max(width * 0.52, sx + 44));
+      const cy = Math.min(height - cardSize[1] - 28, Math.max(110, sy - cardSize[1] * 0.5 - 40));
+      cardEl.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`;
+    }
+    frameCount += 1;
     bgMaterial.uniforms.uOrigin.value = [tmp.x * 0.5 + 0.5, tmp.y * 0.5 + 0.5];
     bgMaterial.uniforms.uRays.value = live.rays;
     bgMaterial.uniforms.uTint.value.copy(live.tint);
@@ -499,6 +535,7 @@ export function createTreeScene(canvas, { count = 900 } = {}) {
     setActive(on) {
       if (on === running) return;
       running = on;
+      tileLayer?.setEnabled(on);
       if (on) { last = 0; raf = requestAnimationFrame(frame); } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     },
     dispose() {
@@ -506,6 +543,7 @@ export function createTreeScene(canvas, { count = 900 } = {}) {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('resize', resize);
+      tileLayer?.dispose();
       geometry.dispose(); lineGeometry.dispose(); bg.geometry.dispose();
       pointsMaterial.dispose(); bgMaterial.dispose(); lines.material.dispose();
       renderer.dispose();

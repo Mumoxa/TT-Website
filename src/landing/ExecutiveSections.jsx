@@ -153,6 +153,8 @@ export function PartnerBento({ onExplore }) {
   );
 }
 
+export const focusAreas = ['Direct headhunting for scarce skills', 'Discreet, relationship-led leadership search', 'Talent intelligence & salary benchmarking', 'Coordinated multi-role deployment'];
+
 export function CapabilitiesSwitcher({ services, stage = false }) {
   const sectionRef = useRef(null);
   const [chosenService, setChosenService] = useState(0);
@@ -161,7 +163,6 @@ export function CapabilitiesSwitcher({ services, stage = false }) {
   const activeService = stage ? pinnedService : chosenService;
   const setActiveService = (index) => (stage ? goToService(index) : setChosenService(index));
   const tabs = useRef([]);
-  const focusAreas = ['Direct headhunting for scarce skills', 'Discreet, relationship-led leadership search', 'Talent intelligence & salary benchmarking', 'Coordinated multi-role deployment'];
   const onKeyDown = (event, index) => {
     let next;
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % services.length;

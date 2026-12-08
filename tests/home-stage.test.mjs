@@ -41,3 +41,18 @@ test('the decorative canvas and wordmark are hidden from assistive technology', 
   assert.match(sections, /className="ex-footer-wordmark" aria-hidden="true"/);
   assert.match(css, /\.tt-stage \{[^}]*pointer-events: none/);
 });
+
+test('every 3D tile is a shortcut to something that exists on the page', () => {
+  const block = main.slice(main.indexOf('const stageTiles = ['), main.indexOf('];', main.indexOf('const stageTiles = [')));
+  const mandates = [...block.matchAll(/mandate: '(client-mandate-\d+)'/g)].map((m) => m[1]);
+  assert.ok(mandates.length > 0);
+  for (const id of mandates) assert.match(main, new RegExp(`number: '${id.slice(-2)}'`), `${id} must exist in the mandate book`);
+  for (const [, step] of block.matchAll(/capability: (\d)/g)) assert.ok(Number(step) < 4);
+  for (const [, anchor] of block.matchAll(/anchor: '([^']+)'/g)) assert.match(sections, new RegExp(`id="${anchor}"`));
+});
+
+test('tiles never take hover or clicks from real page controls', () => {
+  const tiles = read('../src/landing/scene/tiles.js');
+  assert.match(tiles, /closest\('\[data-stage\], \[data-stage-steps\]'\) && !target\.closest\(INTERACTIVE\)/);
+  assert.match(tiles, /if \(target && target\.closest\(INTERACTIVE\)\) return;/);
+});

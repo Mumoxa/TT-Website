@@ -11,8 +11,8 @@ import talentTreeLogo from '../Talent Tree Logo 2026 (1).png';
 import './styles.css';
 import './landing.css';
 import { Arrow, CTA, Icon } from './landing/Primitives.jsx';
-import { LandingHeader, ExecutiveHero, ValueMetrics, PartnerBento, CapabilitiesSwitcher, CorePillars, DirectContact, LandingFooter } from './landing/ExecutiveSections.jsx';
-import { SceneStage, usePinnedSteps, useStageMode } from './landing/scene/stage.jsx';
+import { LandingHeader, ExecutiveHero, ValueMetrics, PartnerBento, CapabilitiesSwitcher, CorePillars, DirectContact, LandingFooter, focusAreas } from './landing/ExecutiveSections.jsx';
+import { SceneStage, scrollToStep, usePinnedSteps, useStageMode } from './landing/scene/stage.jsx';
 
 /* Route-level pages are loaded on demand so a candidate opening a secure offer
    link never downloads the marketing site or the internal CV/specs tooling.
@@ -240,6 +240,31 @@ const marqueeItems = [
   'SMME market',
 ];
 
+/* Interactive 3D tiles on the home stage. Every tile is a shortcut to something
+   already on the page (a capability step, a mandate, the contact band). */
+const stageTiles = [
+  { icon: 'search', label: 'Specialist search', action: { capability: 0 } },
+  { icon: 'people', label: 'Executive search', action: { capability: 1 } },
+  { icon: 'map', label: 'Market mapping', action: { capability: 2 } },
+  { icon: 'network', label: 'Selective team builds', action: { capability: 3 } },
+  { icon: 'shield', label: 'JSE & global financial institutions', action: { mandate: 'client-mandate-04' } },
+  { icon: 'pulse', label: 'Dual-listed FinTech & IoT', action: { mandate: 'client-mandate-06' } },
+  { icon: 'chart', label: 'Predictive AI & analytics', action: { mandate: 'client-mandate-07' } },
+  { icon: 'star', label: 'Niche executive mandates', action: { mandate: 'client-mandate-09' } },
+  { icon: 'mail', label: 'Brief a mandate', action: { anchor: 'contact' } },
+];
+
+/* Glass preview card for the pinned steps — existing copy only. The hero and contact
+   bands already lead with this content, so they have no card. */
+const stageCards = {
+  ...Object.fromEntries(services.map((service, index) => [`cap${index}`, {
+    kicker: `Capability 0${index + 1} / 0${services.length}`, icon: ['search', 'people', 'map', 'network'][index], title: service.title, line: focusAreas[index],
+  }])),
+  ...Object.fromEntries(approach.map(([number, title], index) => [`app${index}`, {
+    kicker: `Step ${number} / 0${approach.length}`, icon: ['check', 'map', 'search', 'shield'][index], title, line: 'Brief to signed offer.',
+  }])),
+};
+
 function prefersReducedMotion() {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
@@ -343,10 +368,16 @@ function App() {
     });
   };
 
+  const onTileAction = (action) => {
+    if (action.capability !== undefined) scrollToStep(document.getElementById('services'), action.capability, services.length);
+    else if (action.mandate) exploreMandate(action.mandate);
+    else if (action.anchor) document.getElementById(action.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className={`app executive${stage ? ' tt-stage-mode' : ''}${sceneReady ? ' tt-stage-on' : ''}`} id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <SceneStage enabled={stage} onReady={setSceneReady} />
+      <SceneStage enabled={stage} onReady={setSceneReady} tiles={stageTiles} cards={stageCards} onTileAction={onTileAction} />
       <LandingHeader logo={<Logo />} />
       <main id="main-content">
         <ExecutiveHero />
