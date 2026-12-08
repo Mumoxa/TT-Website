@@ -9,7 +9,8 @@
 
 .tf {
   --tf-header-h: 68px;
-  background: var(--paper);
+  /* Ink behind the floating header so no paper ever shows around the capsule. */
+  background: linear-gradient(var(--ink-night) 0 260px, var(--paper) 260px);
   color: var(--ink);
   font-family: var(--sans);
 }
@@ -44,36 +45,46 @@
 
 /* ── Header ───────────────────────────────────────────────────────────── */
 
+/* Floating dark-glass capsule — the same header frame as the home page
+   (tokens --capsule-* in src/styles.css). The sticky host is transparent and
+   pulls the cover up beneath it, so only the capsule reads as the header. */
 .tf-header {
   --focus-ring: var(--accent-bright);
   position: sticky;
   top: 0;
   z-index: 110;
-  background: rgba(7, 31, 45, 0.94);
-  box-shadow: 0 1px 0 var(--line-invert), var(--shadow-header);
-}
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
-  .tf-header {
-    background: rgba(7, 31, 45, 0.84);
-    -webkit-backdrop-filter: blur(14px) saturate(1.35);
-    backdrop-filter: blur(14px) saturate(1.35);
-  }
+  padding: 14px clamp(12px, 2vw, 24px) 0;
+  margin-bottom: calc(-1 * (var(--tf-header-h) + 14px));
+  pointer-events: none;
 }
 .tf-header-inner {
-  width: min(1280px, 100% - clamp(20px, 4.5vw, 80px));
+  pointer-events: auto;
+  width: min(1280px, 100%);
   min-height: var(--tf-header-h);
   margin-inline: auto;
+  padding: 0 12px 0 20px;
   display: flex;
   align-items: center;
   gap: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--capsule-line);
+  border-radius: var(--radius-lg);
+  background: rgba(6, 25, 37, 0.92);
+  box-shadow: var(--shadow-header);
 }
-.tf-header .logo img { height: 34px; }
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .tf-header-inner {
+    background: var(--capsule-bg);
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--capsule-blur);
+  }
+}
+.tf-header .logo img { height: 36px; }
 .tf-header .brand-lockup { padding-left: 14px; }
 
 .tf-chapters {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 1.8vw, 26px);
+  gap: clamp(12px, 1.5vw, 22px);
   margin-left: auto;
   overflow-x: auto;
   scrollbar-width: none;
@@ -164,7 +175,7 @@
 .tf-cover {
   position: relative;
   isolation: isolate;
-  padding: clamp(76px, 11vw, 132px) 0 0;
+  padding: calc(var(--tf-header-h) + 14px + clamp(56px, 8vw, 104px)) 0 0;
   background: var(--ink-deep);
   color: var(--white);
   overflow: hidden;
@@ -185,7 +196,7 @@
   margin: 0 0 clamp(22px, 3vh, 32px);
   font-family: var(--serif);
   font-size: var(--fs-900);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -1074,7 +1085,8 @@
 }
 
 @media (max-width: 1000px) {
-  .tf-header-inner { flex-wrap: wrap; padding: 10px 0; gap: 12px; }
+  .tf { --tf-header-h: 116px; }
+  .tf-header-inner { flex-wrap: wrap; align-content: center; padding: 10px 12px 6px 16px; gap: 8px 12px; }
   .tf-chapters { order: 3; width: 100%; margin-left: 0; padding-bottom: 2px; }
   .tf-header-cta { margin-left: auto; }
   .tf-pathways,

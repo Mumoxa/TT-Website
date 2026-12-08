@@ -18,7 +18,7 @@
    a second accordion here. */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import talentTreeLogo from '../../Talent Tree Logo 2026 (1).png';
+import talentTreeMark from '../brand/talent-tree-mark.png';
 import terms from './terms.json';
 import './downloads.css';
 
@@ -221,7 +221,7 @@ export default function DownloadsApp() {
       <header className="td-header">
         <div className="td-header-inner">
           <a className="logo" href="/" aria-label="Talent Tree home">
-            <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
+            <img src={talentTreeMark} alt="Talent Tree" width="291" height="337" />
             <span className="brand-lockup" aria-hidden="true">
               <span className="brand-name">Talent Tree</span>
               <span className="brand-line">Client downloads</span>
@@ -509,7 +509,7 @@ export default function DownloadsApp() {
           <div className="td-footer-top">
             <div>
               <a className="logo" href="/" aria-label="Talent Tree home">
-                <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
+                <img src={talentTreeMark} alt="Talent Tree" width="291" height="337" />
                 <span className="brand-lockup" aria-hidden="true">
                   <span className="brand-name">Talent Tree</span>
                   <span className="brand-line">Niche skills · Executive search</span>

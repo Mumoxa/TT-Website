@@ -13,7 +13,7 @@
    src/styles.css (DESIGN.md) — one ink, one paper, one accent. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import talentTreeLogo from '../../Talent Tree Logo 2026 (1).png';
+import talentTreeMark from '../brand/talent-tree-mark.png';
 import './profile.css';
 
 /* ── Constants ──────────────────────────────────────────────────────────── */
@@ -517,7 +517,7 @@ export default function ProfileApp() {
       <header className="tp-header">
         <div className="tp-header-inner">
           <a className="logo" href="/" aria-label="Talent Tree home">
-            <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
+            <img src={talentTreeMark} alt="Talent Tree" width="291" height="337" />
             <span className="brand-lockup" aria-hidden="true">
               <span className="brand-name">Talent Tree</span>
               <span className="brand-line">Company profile · 2026</span>
@@ -1024,7 +1024,7 @@ export default function ProfileApp() {
           <div className="tp-footer-top">
             <div className="tp-footer-brand">
               <a className="logo" href="/" aria-label="Talent Tree home">
-                <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
+                <img src={talentTreeMark} alt="Talent Tree" width="291" height="337" />
                 <span className="brand-lockup" aria-hidden="true">
                   <span className="brand-name">Talent Tree</span>
                   <span className="brand-line">Niche skills · Executive search</span>

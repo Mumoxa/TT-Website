@@ -9,7 +9,8 @@
 
 .tp {
   --tp-header-h: 68px;
-  background: var(--paper);
+  /* Ink behind the floating header so no paper ever shows around the capsule. */
+  background: linear-gradient(var(--ink-night) 0 260px, var(--paper) 260px);
   color: var(--ink);
   font-family: var(--sans);
 }
@@ -40,36 +41,46 @@
 
 /* ── Header ───────────────────────────────────────────────────────────── */
 
+/* Floating dark-glass capsule — the same header frame as the home page
+   (tokens --capsule-* in src/styles.css). The sticky host is transparent and
+   pulls the cover up beneath it, so only the capsule reads as the header. */
 .tp-header {
   --focus-ring: var(--accent-bright);
   position: sticky;
   top: 0;
   z-index: 110;
-  background: rgba(7, 31, 45, 0.94);
-  box-shadow: 0 1px 0 var(--line-invert), var(--shadow-header);
-}
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
-  .tp-header {
-    background: rgba(7, 31, 45, 0.84);
-    -webkit-backdrop-filter: blur(14px) saturate(1.35);
-    backdrop-filter: blur(14px) saturate(1.35);
-  }
+  padding: 14px clamp(12px, 2vw, 24px) 0;
+  margin-bottom: calc(-1 * (var(--tp-header-h) + 14px));
+  pointer-events: none;
 }
 .tp-header-inner {
-  width: min(1280px, 100% - clamp(20px, 4.5vw, 80px));
+  pointer-events: auto;
+  width: min(1280px, 100%);
   min-height: var(--tp-header-h);
   margin-inline: auto;
+  padding: 0 12px 0 20px;
   display: flex;
   align-items: center;
   gap: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--capsule-line);
+  border-radius: var(--radius-lg);
+  background: rgba(6, 25, 37, 0.92);
+  box-shadow: var(--shadow-header);
 }
-.tp-header .logo img { height: 34px; }
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .tp-header-inner {
+    background: var(--capsule-bg);
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--capsule-blur);
+  }
+}
+.tp-header .logo img { height: 36px; }
 .tp-header .brand-lockup { padding-left: 14px; }
 
 .tp-chapters {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 1.8vw, 26px);
+  gap: clamp(12px, 1.5vw, 22px);
   margin-left: auto;
   overflow-x: auto;
   scrollbar-width: none;
@@ -206,7 +217,7 @@
   display: flex;
   flex-direction: column;
   min-height: clamp(620px, 94svh, 980px);
-  padding: clamp(40px, 5vw, 64px) 0 0;
+  padding: calc(var(--tp-header-h) + 14px + clamp(40px, 5vw, 64px)) 0 0;
   background-color: var(--ink-deep);
   background-image:
     radial-gradient(1200px 560px at 80% -14%, rgba(0, 125, 190, 0.42), transparent 62%),
@@ -255,7 +266,7 @@
 .tp-cover h1 {
   margin: 0 0 clamp(24px, 3vw, 34px);
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 400;
   font-size: clamp(2.9rem, 6.4vw, 5.9rem);
   line-height: 1.0;
   letter-spacing: -0.038em;
@@ -1089,7 +1100,8 @@
 }
 
 @media (max-width: 1000px) {
-  .tp-header-inner { flex-wrap: wrap; padding: 10px 0; gap: 12px; }
+  .tp { --tp-header-h: 116px; }
+  .tp-header-inner { flex-wrap: wrap; align-content: center; padding: 10px 12px 6px 16px; gap: 8px 12px; }
   .tp-chapters {
     order: 3;
     width: 100%;

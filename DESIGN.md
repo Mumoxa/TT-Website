@@ -23,8 +23,9 @@ of decisions already encoded in the CSS.
 | `--ink` | `#0e2a3a` | primary text on light surfaces |
 | `--ink-deep` | `#071f2d` | dark bands; primary button fill on light |
 | `--ink-abyss` | `#041722` | footer — the deepest surface |
-| `--paper` | `#f4f1ea` | warm paper band |
-| `--paper-soft` | `#fbf9f4` | elevated paper band |
+| `--ink-night` | `#061b28` | backing behind the floating header capsule |
+| `--paper` | `#f5f2ec` | warm ivory paper band |
+| `--paper-soft` | `#fcfbf8` | elevated paper band |
 | `--white` | `#ffffff` | cards, primary button on dark |
 | `--accent` | `#006da3` | the one accent — brand azure from the logo (links, chips, hover, rules) |
 | `--accent-bright` | `#5ab9e8` | accent for dark surfaces (7.7:1 on ink) |
@@ -54,18 +55,36 @@ All body-text pairs meet WCAG AA (≥4.5:1); large display pairs meet AAA.
 - Container: `--shell: 1200px`, gutters `--gutter: clamp(20px → 48px)`.
 - Header rail is wider (1280px) so the brand aligns with, but does not crowd,
   the content grid.
-- Radius: `--radius: 2px` (chips, buttons, cards) — deliberately sharp;
-  only the toggle control is a full circle.
+- Radius: one tailored scale on every page — `--radius: 10px` (buttons,
+  chips, inputs, small cards) and `--radius-lg: 16px` (header capsule, large
+  cards and panels); toggles and avatars stay full circles.
 - Elevation: `--shadow-soft` (resting cards), `--shadow-lift` (hover),
-  `--shadow-header` (scrolled glass bar). No other shadows exist.
+  `--shadow-header` (the glass capsule). No other shadows exist.
+- No texture. Dark bands are smooth ink gradients with a single azure glow;
+  the old fractal-noise `--grain` tile is retired (`--grain: none`) because it
+  read as pixelation on screen.
+
+## Brand mark
+
+- Source artwork: `Talent Tree Logo 2026 (1).png`, the 520 × 436 master (the
+  same file the CV composer prints). The artwork is never filtered, recoloured
+  or blended.
+- Headers and footers use `src/brand/talent-tree-mark.png`: the mark cropped
+  pixel-for-pixel from that master (291 × 337), without the tiny wordmark,
+  which was illegible at header size. The lockup sets “Talent Tree” in
+  Fraunces beside it. At 36px tall the mark has >9 device pixels per CSS pixel,
+  so it stays sharp on 3× phones.
 
 ## Header & navigation
 
-- **Fixed and transparent over the hero** — the navigation is part of the
-  hero, not a bar above it. There is no white strip anywhere on the site.
-- Past 16px of scroll it becomes a single dark-glass bar (blur + saturate,
-  hairline, soft shadow) that reads correctly over both light and dark
-  sections. Height 84px → 64px, mark 42px → 34px.
+- **One floating dark-glass capsule on every page** (home, profile, finance,
+  downloads, assessments): inset 14–20px from the top, `--radius-lg`,
+  `--capsule-bg` smoked ink with `--capsule-blur`, a 10% white hairline and
+  `--shadow-header`. It reads the same over dark and light sections. The home
+  page header is fixed; the chapter-nav pages use a sticky, transparent host that
+  pulls the cover up underneath it, over an `--ink-night` backing so no paper
+  shows around the capsule.
+- Header CTA is a white button on the capsule (accent-bright on hover).
 - Brand lockup: original mark + “Talent Tree” (Fraunces) + micro descriptor,
   separated by a hairline — aligned to the header grid, never floating.
 - Links: underline draws on hover; the active section carries

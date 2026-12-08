@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import talentTreeLogo from '../../Talent Tree Logo 2026 (1).png';
+import talentTreeMark from '../brand/talent-tree-mark.png';
 import './assessment.css';
 import './candidate-ui.css';
 import {useAssessmentCatalog} from './catalog-client.js';
@@ -32,7 +33,7 @@ function LandingNav() {
     <header className={'ca-nav' + (scrolled ? ' is-scrolled' : '')}>
       <div className="ca-shell ca-nav-inner">
         <a className="ca-brand" href="/assessments">
-          <img src={talentTreeLogo} alt="" width="42" height="42" />
+          <img src={talentTreeMark} alt="" width="291" height="337" />
           <span>Talent Tree <small>Assessments</small></span>
         </a>
         <nav aria-label="Assessments site">

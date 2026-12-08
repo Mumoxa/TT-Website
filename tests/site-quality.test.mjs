@@ -8,7 +8,10 @@ const source = [
 ].map((path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 
 test('uses the supplied logo as a bundled asset without alternate logo treatments', () => {
-  assert.match(source, /import\s+talentTreeLogo\s+from\s+['"]\.\.\/Talent Tree Logo 2026 \(1\)\.png['"]/);
+  // The header and footer lockups use the mark cropped, pixel for pixel, from the
+  // supplied 520px artwork: the tiny wordmark inside the full logo was illegible
+  // (pixelated) at header size, and the lockup already sets "Talent Tree" in type.
+  assert.match(source, /import\s+talentTreeMark\s+from\s+['"]\.\/brand\/talent-tree-mark\.png['"]/);
   assert.doesNotMatch(source, /about-monogram|hero-scene|tree-line|tree-dot/);
 });
 

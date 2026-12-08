@@ -19,7 +19,7 @@
    prefers-reduced-motion. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import talentTreeLogo from '../../../Talent Tree Logo 2026 (1).png';
+import talentTreeMark from '../../brand/talent-tree-mark.png';
 import { bodyLogos, clientLogos } from './logos.js';
 import './finance.css';
 
@@ -696,7 +696,7 @@ export default function FinanceApp() {
       <header className="tf-header">
         <div className="tf-header-inner">
           <a className="logo" href="/" aria-label="Talent Tree home">
-            <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
+            <img src={talentTreeMark} alt="Talent Tree" width="291" height="337" />
             <span className="brand-lockup" aria-hidden="true">
               <span className="brand-name">Talent Tree</span>
               <span className="brand-line">Accounting &amp; Finance Search</span>
@@ -1279,7 +1279,7 @@ export default function FinanceApp() {
           <div className="tf-footer-top">
             <div>
               <a className="logo" href="/" aria-label="Talent Tree home">
-                <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
+                <img src={talentTreeMark} alt="Talent Tree" width="291" height="337" />
                 <span className="brand-lockup" aria-hidden="true">
                   <span className="brand-name">Talent Tree</span>
                   <span className="brand-line">Accounting &amp; Finance Search</span>

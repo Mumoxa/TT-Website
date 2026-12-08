@@ -16,8 +16,9 @@
   --ink: #0e2a3a;                 /* primary text on light */
   --ink-deep: #071f2d;            /* dark bands, primary button on light */
   --ink-abyss: #041722;           /* footer, the deepest surface */
-  --paper: #f4f1ea;               /* warm paper */
-  --paper-soft: #fbf9f4;          /* elevated paper */
+  --ink-night: #061b28;           /* backing behind the floating header capsule */
+  --paper: #f5f2ec;               /* warm ivory paper */
+  --paper-soft: #fcfbf8;          /* elevated paper */
   --white: #ffffff;
   --accent: #006da3;              /* the one accent — brand azure, drawn from the logo */
   --accent-deep: #00567e;
@@ -30,7 +31,11 @@
   --line-invert: rgba(255, 255, 255, 0.14);
 
   /* — Texture & motion — */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The old 160px fractal-noise tile read as pixelation on every dark band
+     (worst on the finance cover, where it washed the ink to slate). Dark bands
+     are now smooth gradients only; --grain stays defined as `none` so every
+     existing background layer list stays valid. */
+  --grain: none;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fast: 180ms;
   --med: 320ms;
@@ -55,11 +60,18 @@
   --shell: 1200px;
 
   /* — Radius & shadow — */
-  --radius: 2px;
+  /* One tailored radius for buttons, chips, cards and panels on every page. */
+  --radius: 10px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-soft: 0 1px 2px rgba(4, 23, 34, 0.05);
-  --shadow-lift: 0 26px 52px -34px rgba(4, 23, 34, 0.42);
-  --shadow-header: 0 18px 40px -28px rgba(3, 15, 22, 0.65);
+  --shadow-soft: 0 1px 1px rgba(4, 23, 34, 0.03), 0 8px 24px -16px rgba(4, 23, 34, 0.18);
+  --shadow-lift: 0 2px 4px rgba(4, 23, 34, 0.04), 0 32px 64px -36px rgba(4, 23, 34, 0.45);
+  --shadow-header: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 48px -28px rgba(0, 8, 14, 0.7);
+
+  /* — Shared floating header capsule (home, profile, finance, downloads, assessments) — */
+  --capsule-bg: rgba(6, 25, 37, 0.86);
+  --capsule-line: rgba(255, 255, 255, 0.1);
+  --capsule-blur: blur(18px) saturate(1.4);
 
   /* — Header — */
   --header-h: 84px;
@@ -1248,3 +1260,4 @@ input:focus, select:focus, textarea:focus { border-bottom-color: var(--accent-br
   }
   .reveal { opacity: 1 !important; transform: none !important; }
 }
+

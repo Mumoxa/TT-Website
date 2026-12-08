@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import talentTreeLogo from '../../Talent Tree Logo 2026 (1).png';
+import talentTreeMark from '../brand/talent-tree-mark.png';
 import {AssessmentFrame} from './AssessmentApp.jsx';
 import CandidateAssessment from './CandidateAssessment.jsx';
 import {useAssessmentCatalog} from './catalog-client.js';
@@ -224,7 +224,7 @@ function Footer() {
         <div className="ca-footer-grid">
           <div>
             <p className="ca-brand" style={{ marginBottom: 14 }}>
-              <img src={talentTreeLogo} alt="" width="42" height="42" />
+              <img src={talentTreeMark} alt="" width="291" height="337" />
               <span style={{ color: 'var(--paper-soft)' }}>Talent Tree</span>
             </p>
             <p>Recruitment for blue-chip companies across South Africa, since 2013.</p>
