@@ -754,14 +754,17 @@
 .ca-prep-notice h2 { margin: 0 0 8px; }
 .ca-prep-notice p { margin: 0 0 18px; font-size: 0.95rem; line-height: 1.6; color: var(--ink); max-width: 62ch; }
 .ca-prep { max-width: 820px; }
+.ca-prep.tta-battery { display: block; }
+.ca-prep .tta-battery-section { display: block; }
 .ca-prep h1 { margin: 10px 0; font: 500 clamp(1.7rem, 3vw, 2.3rem)/1.14 var(--serif); letter-spacing: -0.02em; color: var(--ink-deep); }
 .ca-prep h1:focus { outline: none; }
 .ca-prep h1:focus-visible { outline: 3px solid var(--accent-bright); outline-offset: 4px; }
 .ca-prep-sections { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .ca-prep-section { padding: 22px 0; border-bottom: 1px solid var(--line); }
-.ca-prep-section h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; font: 600 1.08rem/1.35 var(--sans); color: var(--ink-deep); }
+.ca-prep-section h2 { display: block; margin: 0 0 10px; font: 600 1.08rem/1.35 var(--sans); color: var(--ink-deep); }
 .ca-prep-num { color: var(--muted); font-variant-numeric: tabular-nums; }
-.ca-prep-tag { padding: 2px 8px; border: 1px solid var(--accent); border-radius: var(--radius-pill); color: var(--accent-deep); font: 600 var(--fs-100)/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.ca-prep-num { margin-right: 6px; }
+.ca-prep-tag { display: inline-block; margin-left: 10px; vertical-align: 2px; padding: 2px 8px; border: 1px solid var(--accent); border-radius: var(--radius-pill); color: var(--accent-deep); font: 600 var(--fs-100)/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
 .ca-prep-section h3 { margin: 12px 0 4px; font: 600 var(--fs-200)/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .ca-prep-section ul, .ca-prep-method { margin: 0; padding-left: 1.25em; display: grid; gap: 4px; font-size: 0.95rem; line-height: 1.55; color: var(--ink); }
 .ca-prep-outcome, .ca-prep-note { margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--ink); }
@@ -778,3 +781,7 @@
   .ca-prep .tta-run-actions { flex-direction: column-reverse; align-items: stretch; }
   .ca-prep .tta-run-actions .tta-submit, .ca-prep .tta-run-actions .tta-back { width: 100%; min-width: 0; }
 }
+/* The practice document has two columns: let the labels wrap so amounts stay in view on phones. */
+.ca-page .ca-prep .tta-doc td:first-child { white-space: normal; }
+.ca-page .ca-prep .tta-doc .is-amount { width: 1%; }
+.ca-page .ca-prep .tta-doc h2.tta-doc-title::after { content: none; }

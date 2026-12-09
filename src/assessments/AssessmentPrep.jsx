@@ -3,6 +3,9 @@ import { recapSections } from './prep/index.js';
 import { prepFeedback } from './prep-feedback.js';
 import './spreadsheet.css';
 
+// Keeps a spaced amount such as 17 570.00 on one line.
+const keepAmounts = text => String(text).replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0');
+
 /* Preparation before an assessment: a notice on the welcome page, a one-page recap and a scenario
    practice in the assessment's own formats. Nothing here is timed, scored or saved. Shown only when
    the catalogue reports prep_available for the published version (functions/lib/assessment-catalog.js). */
@@ -55,13 +58,13 @@ function PrepDocument({ practice }) {
   return <div className="tta-doc"><h2 className="tta-doc-title">{practice.docTitle}</h2>
     <div className="tta-doc-scroll" tabIndex={0} role="region" aria-label={practice.docTitle}><table aria-label={'Practice document: ' + practice.docTitle}>
       <thead><tr>{practice.docHeaders.map((heading, index) => <th key={heading} scope="col" className={index === 1 ? 'is-amount' : undefined}>{heading}</th>)}</tr></thead>
-      <tbody>{practice.rows.map(row => <tr key={row[0]}><td>{row[0]}</td><td className="is-amount">{row[1]}</td></tr>)}</tbody>
+      <tbody>{practice.rows.map(row => <tr key={row[0]}><td>{row[0]}</td><td className="is-amount">{keepAmounts(row[1])}</td></tr>)}</tbody>
     </table></div></div>;
 }
 
 function Feedback({ feedback, hint }) {
   return <p className="ca-prep-feedback" role="status" aria-live="polite">{feedback
-    ? <><strong>{feedback.correct ? 'Correct.' : 'Not quite.'}</strong> {!feedback.correct && <>Right answer: {feedback.answer}. </>}{feedback.explanation}</>
+    ? <><strong>{feedback.correct ? 'Correct.' : 'Not quite.'}</strong> {!feedback.correct && <>Right answer: {keepAmounts(feedback.answer)}. </>}{keepAmounts(feedback.explanation)}</>
     : hint}</p>;
 }
 
@@ -88,7 +91,7 @@ export function PrepPractice({ prep, onContinue, onBack }) {
         const check = () => set(item.id, chosen || '', String(chosen || '').trim() !== '');
         return <section key={item.id} className="tta-battery-section">{doc}
           <div className="tta-question tta-cell-item">
-            <label htmlFor={inputId}><span className="tta-qnum">{index + 1}</span> {item.prompt}</label>
+            <label htmlFor={inputId}><span className="tta-qnum">{index + 1}</span> {keepAmounts(item.prompt)}</label>
             <div className="tta-answer-row"><span className="tta-answer-prefix" aria-hidden="true">Answer</span>
               <input id={inputId} className="tta-answer-input" inputMode="decimal" placeholder="For example 12 500.00" value={chosen || ''} maxLength={40} autoComplete="off" spellCheck={false}
                 onChange={event => set(item.id, event.target.value, false)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); check(); } }} />
