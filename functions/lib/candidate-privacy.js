@@ -52,3 +52,28 @@ export function publicScreening(row) {
   assignment_note:row.assignment_note||'',
  };
 }
+
+/* Age derived from an ID number. Server-only, same module as decryptPrivate.
+   The report never carries the birth date or the ID number itself, only the whole-year age at asOf.
+   South African ID: first six digits YYMMDD. Century rule: YY not greater than the current two-digit year
+   belongs to this century, otherwise the previous one. Anything not a plausible date yields null. */
+export function ageFromIdNumber(idNumber, asOf = new Date()) {
+  const match = String(idNumber ?? '').match(/^\s*(\d{2})(\d{2})(\d{2})/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const now = asOf instanceof Date ? asOf : new Date(Number(asOf) || Date.parse(asOf));
+  if (Number.isNaN(now.getTime())) return null;
+  const century = year <= now.getUTCFullYear() % 100 ? 2000 : 1900;
+  const birthYear = century + year;
+  const birth = Date.UTC(birthYear, month - 1, day);
+  const check = new Date(birth);
+  if (check.getUTCFullYear() !== birthYear || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+  if (birth > now.getTime()) return null; // birth date in the future
+  let age = now.getUTCFullYear() - birthYear;
+  const birthdayPassed = now.getUTCMonth() > month - 1 || (now.getUTCMonth() === month - 1 && now.getUTCDate() >= day);
+  if (!birthdayPassed) age -= 1;
+  return Number.isFinite(age) ? age : null;
+}

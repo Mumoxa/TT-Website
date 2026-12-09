@@ -5,6 +5,7 @@ import talentTreeLogo from '../../Talent Tree Logo 2026 (1).png';
 import { ReconciliationSpreadsheet } from './Spreadsheet.jsx';
 import { Workbook } from './Workbook.jsx';
 import { PersonalityDossier } from './PersonalityDossier.jsx';
+import { ComparativeReport } from './ComparativeReport.jsx';
 import './admin-assessments.css';
 
 async function request(path, { method = 'GET', body, login = false } = {}) {
@@ -415,6 +416,7 @@ function Workspace({ onExpired }) {
       {[
         ['results', 'Results'],
         ['forms', 'Form comparison'],
+        ['comparison', 'Comparative report'],
         ['invitations', 'Candidate invitations'],
         ['publish', 'Assessment setup'],
       ].map(([key, name]) => <button key={key} className={tab === key ? 'active' : ''}
@@ -441,6 +443,7 @@ function Workspace({ onExpired }) {
       </table></div>
     </section>}
     {tab === 'forms' && <FormComparison data={formData} />}
+    {tab === 'comparison' && <ComparativeReport definitions={records.definitions} />}
     {tab === 'invitations' && <section className="tta-admin-panel">
       <h2>Create candidate invitation</h2>
       <p>Invitations are individual and valid for seven days by default. Candidates can also start from the public assessment link. Repeat attempts are numbered. Each ID number can start at most 2 times, the second is final, and nobody is given the same form twice.</p>
