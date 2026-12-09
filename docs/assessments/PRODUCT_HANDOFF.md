@@ -62,6 +62,7 @@ These are decisions the owner has made. Do not change them without the owner.
 
 | Area | Status | Evidence |
 |---|---|---|
+| Preparation before each assessment (recap and scenario practice) | Implemented on branch `claude/assessment-prep-1796794180`; **draft content, needs SME sign-off** | Welcome page notice → recap (outcomes, brush-up points, notes, methods for practical sections) → 5–6 scenario practice items with explanations → details. Content in `src/assessments/prep/{ap,ar,hr}.js` (status `draft`; claims to confirm are listed at the top of each file). Shown only when the catalogue returns `prep_available: true`, computed on the server by `assertPrepIsolation` against each published version's own content and key; an overlap hides prep and logs the slug only. Publish refuses a draft that overlaps its prep; start never checks prep. Not recorded or scored. AP prep checked against the Talza-mirrored v14/v15 package (PASS after one renamed practice supplier). Spec: `docs/superpowers/specs/2026-12-09-assessment-prep-design.md`. |
 | Live content: revised wording for question 2.4 (VAT) | Implemented and live (v2) | Admin readback matched the owner's wording exactly. |
 | Live content: instructions on all 23 items, including the c5 instruction | Implemented and live (v3) | Admin readback, 2026-11-05. Catalogue returns HTTP 200 with 23 items and 5 sections. |
 | Question 3.6 (c5) renders on the live site | Verified | A test attempt on 2026-11-05 showed four options, none selected, instructions present and no horizontal overflow at 1280px or 390px. |
