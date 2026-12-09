@@ -35,7 +35,7 @@ export const AP_PREP = Object.freeze({
       method: ['Count days from the invoice date to the report date.', 'Place each amount in its bucket.', 'For an accrual, remove VAT: inclusive amount ÷ 1.15.', 'For input VAT, inclusive amount × 15 ÷ 115.', 'Round to cents.'] },
   ],
   practice: {
-    docTitle: 'Fynbos Office Supplies: statement and ledger at 31 October',
+    docTitle: 'Fynbos Stationers: statement and ledger at 31 October',
     docHeaders: ['Item', 'Amount (R)'],
     rows: [
       ['Supplier statement balance', '19 020.00'],
@@ -46,7 +46,7 @@ export const AP_PREP = Object.freeze({
     ],
     items: [
       { id: 'ap-prep-credit-note', sectionNumber: 1, type: 'single',
-        prompt: 'Kloofnek Dental returns damaged stock and Fynbos Office Supplies sends a credit note. How does it affect the Fynbos account in the creditors ledger?',
+        prompt: 'Kloofnek Dental returns damaged stock and Fynbos Stationers sends a credit note. How does it affect the Fynbos account in the creditors ledger?',
         options: [{ id: 'o1', text: 'Debit the account: Kloofnek owes Fynbos less' }, { id: 'o2', text: 'Credit the account: Kloofnek owes Fynbos more' }, { id: 'o3', text: 'No entry until the replacement invoice arrives' }],
         answer: ['o1'], explanation: 'A credit note reduces what you owe the supplier, so the supplier account is debited.' },
       { id: 'ap-prep-bank-change', sectionNumber: 3, type: 'single',
