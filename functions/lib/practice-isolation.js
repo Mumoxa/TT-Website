@@ -62,3 +62,92 @@ export function assertNoPracticeReuse(payload, key) {
   for (const table of PRACTICE_TABLES) overlapsTable(payload, key, table);
   return true;
 }
+
+/* Preparation content (src/assessments/prep) carries a recap and a scenario practice in the same
+   formats as the live assessment, so it gets a wider check than the format-only tables:
+   1. its practice items get the complete-content comparison above;
+   2. no number of 10 or more in any prep text may equal a live answer value, unless the module
+      lists it as a standard figure (a VAT rate, a statutory day count, ageing buckets);
+   3. no live document code (letters-dash-digits) may appear anywhere in prep text;
+   4. no live multi-word proper name may appear in the practice scenario.
+   Errors never include prep or battery content. */
+const NAME_EXEMPT = new Set(['Talent Tree', 'South Africa', 'South African', 'Basic Conditions', 'Employment Act']);
+const CODE = /\b[A-Z]{2,4}-\d+\b/g;
+const NUMBER = /\d{1,3}(?:[ , ]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
+const toNumber = token => Number(String(token).replace(/[ , ]/g, ''));
+
+function prepTexts(prep) {
+  const recap = [prep.notice, ...prep.sections.flatMap(section => [section.outcome, section.notes, ...section.brushUp, ...(section.method || [])])];
+  const practice = [prep.practice.docTitle, ...prep.practice.docHeaders, ...prep.practice.rows.flat(),
+    ...prep.practice.items.flatMap(item => [item.prompt, item.explanation, ...(item.options || []).map(option => option.text)])];
+  return { all: [...recap, ...practice].map(String), practice: practice.map(String) };
+}
+
+function liveTexts(payload) {
+  const items = payload.sections.flatMap(section => section.items || []);
+  return [...Object.values(payload.workbook.source || {}),
+    ...items.flatMap(item => [item.prompt, ...(item.options || []).map(option => option.text),
+      ...(item.choices || []).map(choice => choice.text), ...(item.lines || []).map(line => line.detail)])]
+    .filter(value => value !== undefined && value !== null).map(String);
+}
+
+function liveAnswerNumbers(payload, key) {
+  const numbers = new Set();
+  const add = value => { const n = typeof value === 'number' ? value : toNumber(String(value).replace(/^R\s*/i, '')); if (String(value).trim() !== '' && Number.isFinite(n)) numbers.add(n); };
+  for (const item of payload.sections.flatMap(section => section.items || [])) {
+    const scoring = key.items[item.id];
+    if (!scoring || item.type === 'note') continue;
+    const values = Array.isArray(scoring.answer) ? scoring.answer : scoring.answer === undefined ? [] : [scoring.answer];
+    for (const value of [...values, ...(Array.isArray(scoring.alternatives) ? scoring.alternatives : [])]) {
+      const option = (item.type === 'single' || item.type === 'multi') ? item.options?.find(candidate => candidate.id === value) : null;
+      add(option ? option.text : value);
+    }
+  }
+  return numbers;
+}
+
+function liveNames(texts) {
+  const names = new Set();
+  for (const text of texts) {
+    for (const run of text.match(/(?:[A-Z][\p{L}'’&.-]*(?:\s+|$)){2,}/gu) || []) {
+      const words = run.trim().split(/\s+/);
+      for (let start = 0; start < words.length; start += 1) {
+        for (let end = start + 2; end <= words.length; end += 1) names.add(words.slice(start, end).join(' ').replace(/[.,'’]+$/, ''));
+      }
+    }
+  }
+  for (const name of NAME_EXEMPT) names.delete(name);
+  return names;
+}
+
+export function assertPrepIsolation(payload, key, prep) {
+  const overlap = () => { throw new Error('Preparation content overlaps the published battery.'); };
+  if (!prep) return true;
+  const rows = prep.practice.rows;
+  const source = Object.fromEntries(rows.flatMap((row, index) => row.map((value, column) => [String.fromCharCode(65 + column) + (index + 2), value])));
+  try {
+    overlapsTable(payload, key, { items: prep.practice.items, source });
+  } catch (error) {
+    if (/overlaps/.test(error.message)) overlap();
+    throw error;
+  }
+  const texts = prepTexts(prep);
+  const live = liveTexts(payload);
+  const standard = new Set(prep.standardFigures);
+  const answers = liveAnswerNumbers(payload, key);
+  for (const text of texts.all) {
+    for (const token of text.match(NUMBER) || []) {
+      const n = toNumber(token);
+      if (Math.abs(n) >= 10 && !standard.has(n) && answers.has(n)) overlap();
+    }
+  }
+  const codes = new Set(live.flatMap(text => text.match(CODE) || []));
+  if (texts.all.some(text => (text.match(CODE) || []).some(code => codes.has(code)))) overlap();
+  const names = liveNames(live);
+  const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const name of names) {
+    const pattern = new RegExp(`(^|[^\\p{L}])${escape(name)}($|[^\\p{L}])`, 'u');
+    if (texts.practice.some(text => pattern.test(text))) overlap();
+  }
+  return true;
+}

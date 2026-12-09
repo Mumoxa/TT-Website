@@ -21,7 +21,7 @@ const ICONS = {
 const FEATURES = [
   { icon: 'sections', title: 'Shows the scope up front', body: 'Each assessment lists its time, format and number of questions before you enter any details.' },
   { icon: 'workbook', title: 'Uses everyday workplace documents', body: 'Records, statements and schedules appear on screen beside the tasks. You type or choose each answer.' },
-  { icon: 'practice', title: 'Lets you practise first', body: 'Where an assessment has practice items, try them before you start. Practice is never scored or saved.' },
+  { icon: 'practice', title: 'Lets you practise first', body: 'Recap and practice first: a five-minute refresher on what is assessed and a practice round, where an assessment offers them. Practice is never scored or saved.' },
   { icon: 'autosave', title: 'Saves every answer as you go', body: 'If you reload or lose your connection, your saved work comes back.' },
   { icon: 'timer', title: 'Starts the clock only when you do', body: 'You read the instructions first. The timer starts when you click OK and cannot be paused once it runs.' },
   { icon: 'results', title: 'Sends your work to our recruiters', body: 'Talent Tree recruiters review your assessment with your application. Some assessments also show you a summary when you finish.' },

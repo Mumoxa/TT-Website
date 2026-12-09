@@ -10,7 +10,8 @@
  */
 import {normalizeScreening, ScreeningValidationError} from '../../../src/assessments/screening.js';
 import {identityHash,encryptId,maskId,publicScreening,PrivacyConfigurationError} from '../../lib/candidate-privacy.js';
-import {assertPracticeIsolation} from '../../lib/practice-isolation.js';
+import {assertPracticeIsolation,assertPrepIsolation} from '../../lib/practice-isolation.js';
+import {prepForSlug} from '../../../src/assessments/prep/index.js';
 import {practiceForSlug} from '../../../src/assessments/practice-tables.js';
 import {candidateResult} from '../../lib/candidate-results.js';
 import { assessmentCatalog } from '../../lib/assessment-catalog.js';
@@ -383,6 +384,9 @@ async function adminPublish(request,db) {
   validateAssessmentPackage({question_payload:JSON.parse(version.question_payload_json),scoring_key:JSON.parse(version.scoring_key_json)});
   if(assessmentContentNeedsBrandReview({assessment:publicAssessment(version)}))return failure('Assessment identifiers or workbook sources need a branding review before publishing.',400);
   if(isBatteryPayload(JSON.parse(version.question_payload_json))){try{assertPracticeIsolation(JSON.parse(version.question_payload_json),JSON.parse(version.scoring_key_json),practiceForSlug(version.slug));}catch{return failure('Practice content overlaps this assessment. Review practice before publishing.',400);}}
+  // Preparation content is checked at publish too, so a content change cannot silently collide with it.
+  // The start route never runs this check: prep can hide itself but never stop a candidate starting.
+  if(isBatteryPayload(JSON.parse(version.question_payload_json))){try{assertPrepIsolation(JSON.parse(version.question_payload_json),JSON.parse(version.scoring_key_json),prepForSlug(version.slug));}catch{return failure('Preparation content overlaps this assessment. Review preparation before publishing.',400);}}
   }
   const at=nowIso();
   const metadata=JSON.parse(version.question_payload_json)._metadata||{};
