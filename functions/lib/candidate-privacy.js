@@ -52,3 +52,4 @@ export function publicScreening(row) {
   assignment_note:row.assignment_note||'',
  };
 }
+

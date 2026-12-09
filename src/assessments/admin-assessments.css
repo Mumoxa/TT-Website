@@ -212,3 +212,37 @@
   .tta-admin-report .tta-admin-score-row { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .tta-admin-lines li { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Comparative report builder */
+.tta-comp h3 { margin: 1.6rem 0 .5rem; font-size: 1.05rem; }
+.tta-comp h4 { margin: 1.1rem 0 .4rem; font-size: .95rem; }
+.tta-comp-controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: .75rem 0; }
+.tta-comp-controls label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; min-width: 0; }
+/* Selects in the builder sat on the dark-header defaults (white text on a transparent field): unreadable. */
+.tta-comp select { max-width: 100%; padding: 10px 12px; background: var(--white); border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); -webkit-text-fill-color: var(--ink); font: inherit; }
+/* A fieldset grows to its widest table by default; let the table scroll in its own region instead. */
+.tta-comp fieldset { min-width: 0; }
+.tta-comp-manual { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; margin: .75rem 0; }
+.tta-comp-manual legend { padding: 0 .35rem; font-weight: 600; font-size: .85rem; }
+.tta-comp-order ol { display: flex; flex-direction: column; gap: .35rem; padding-left: 1.25rem; }
+.tta-comp-order li { display: flex; align-items: center; gap: .4rem; }
+.tta-comp-order button { border: 1px solid currentColor; border-radius: .3rem; background: transparent; cursor: pointer; padding: .1rem .45rem; }
+.tta-comp-form { max-width: 60rem; }
+.tta-comp-form label { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .6rem; }
+.tta-comp-candidate { border: 1px solid var(--line); border-radius: .5rem; padding: .6rem .75rem; margin: .6rem 0; }
+.tta-comp-candidate legend { padding: 0 .35rem; font-weight: 600; }
+.tta-comp-facts dd { margin: 0; }
+.tta-comp-question { border-top: 1px solid var(--line); padding: .4rem 0; }
+.tta-comp-question > summary { cursor: pointer; }
+.tta-comp-result { display: inline-block; border-radius: 999px; padding: .05rem .55rem; font-size: .8rem; border: 1px solid currentColor; }
+.tta-comp-result.is-correct { color: #116b3a; }
+.tta-comp-result.is-partial { color: #8a6d1a; }
+.tta-comp-result.is-incorrect { color: #9c2b2b; }
+.tta-comp-result.is-not_answered { color: #5b5b5b; }
+.tta-comp-lines { margin-top: .35rem; font-size: .85rem; }
+.tta-comp-linetable { font-size: .8rem; }
+.tta-comp-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: 0; margin: .35rem 0 0; font-size: .8rem; }
+.tta-comp-pool small, .tta-results-table small { display: block; color: inherit; opacity: .75; }
+@media print {
+  .tta-admin-topbar, .tta-admin-nav, .tta-comp-controls, .tta-comp-manual, .no-print { display: none !important; }
+}

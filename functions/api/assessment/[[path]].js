@@ -33,6 +33,7 @@ import { combineScores } from '../../lib/assessment-review.js';
 import { speedAccuracy } from '../../lib/speed-accuracy.js';
 import { integrityOn, INTEGRITY_STATEMENT_VERSION, INTEGRITY_EVENTS, LONG_LEAVE_MS, integritySummary } from '../../../src/assessments/integrity.js';
 import { compareForms } from '../../lib/form-comparison.js';
+import { buildComparison, ComparisonError, DEFAULT_LIMIT, compareAttempts, poolAttempts, fullName } from '../../lib/comparative-report.js';
 import { activeForms, takenFormLabels, chooseForm, secureRandom, formShape, formLabelOf, FORM_LABELS } from '../../lib/assessment-forms.js';
 
 const HEADER = 'x-tt-assessment-admin';
@@ -459,14 +460,20 @@ async function adminFormComparison(db) {
   return apiJson({ ok: true, generated_at: nowIso(), assessments: compareForms([...graded, ...placeholders]) });
 }
 
-async function adminList(db) {
-  // Lazy-finalise expired attempts, including abandoned browser tabs.
+// Before reading results, close expired attempts their owners never came back to, and repair finished
+// attempts that are missing a stored result. Shared by the results list and the comparative report.
+async function finalizeAttempts(db) {
   const overdue = await db.prepare('SELECT id, status, expires_at_ms FROM attempts WHERE status=? AND expires_at_ms<=? LIMIT 50')
     .bind('active', Date.now()).all();
   for (const a of resultRows(overdue)) await closeAttempt(db, a, Date.now(), null);
   // Personality attempts never have a results row by design; exclude them so they cannot crowd out real repairs.
   const missing=await db.prepare("SELECT a.id FROM attempts a LEFT JOIN results r ON r.attempt_id=a.id WHERE a.status IN ('completed','timed_out') AND r.attempt_id IS NULL AND a.definition_id NOT IN (SELECT id FROM assessment_definitions WHERE slug=?) LIMIT 100").bind(PERSONALITY_SLUG).all();
   for(const a of resultRows(missing))await gradeAndStore(db,a.id);
+}
+
+async function adminList(db) {
+  // Lazy-finalise expired attempts, including abandoned browser tabs.
+  await finalizeAttempts(db);
   const [defs, attempts] = await db.batch([
     db.prepare("SELECT d.id,d.slug,d.client_name,d.title,d.status,d.duration_seconds,d.updated_at, (SELECT v.id FROM assessment_versions v WHERE v.definition_id=d.id ORDER BY v.created_at DESC,v.version_label DESC LIMIT 1) AS latest_version_id FROM assessment_definitions d ORDER BY d.updated_at DESC LIMIT 100"),
     db.prepare(
@@ -620,6 +627,90 @@ async function adminReport(db, attemptId, env = {}) {
   });
 }
 
+// Comparative client report content: one row per finished attempt with a stored result. Read-only; the
+// private keys stay server-side except through this authenticated admin response, exactly as the
+// per-attempt report does. One `assessment.comparison_viewed` audit event per open.
+async function adminComparison(db, definitionId, searchParams, env) {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(definitionId)) return failure('Invalid assessment.', 400);
+  const definition = await db.prepare(
+    "SELECT id, slug, client_name, title, duration_seconds, status, current_version_id FROM assessment_definitions WHERE id=?"
+  ).bind(definitionId).first();
+  if (!definition) return failure('Assessment not found.', 404);
+  // 4.1.2: finalise overdue active attempts and repair finished attempts missing a result before reading.
+  await finalizeAttempts(db);
+
+  const rawAttempts = await db.prepare(
+    'SELECT a.id, a.status, a.started_at_ms, a.expires_at_ms, a.closed_at_ms, ' +
+    'a.integrity_json, a.integrity_statement_version, ' +
+    'c.first_name, c.surname, c.earliest_start_date, c.first_day_confirmed, c.travel_mode, c.travel_description, c.own_transport, c.assignment_available, c.assignment_note, c.contact_number, ' +
+    'd.client_name, d.title, d.duration_seconds, d.status AS definition_status, ' +
+    'v.version_label, v.question_payload_json, v.scoring_key_json, a.mcq_answers_json, a.structured_answers_json, a.workbook_json, ' +
+    'r.overall_score, r.knowledge_score, r.reconciliation_score, r.breakdown_json, r.critical_flags_json, r.interpretation, r.graded_at, ' +
+    '(SELECT h.id_hash FROM assessment_identity_attempts h WHERE h.candidate_id=c.id AND h.definition_id=a.definition_id ORDER BY h.attempt_number DESC LIMIT 1) AS id_hash, ' +
+    'COALESCE((SELECT h.attempt_number FROM assessment_identity_attempts h WHERE h.candidate_id=c.id AND h.definition_id=a.definition_id ORDER BY h.attempt_number DESC LIMIT 1),1) AS attempt_number, ' +
+    '(SELECT f.form_label FROM assessment_forms f WHERE f.version_id=a.version_id LIMIT 1) AS form_label, ' +
+    'dec.decision AS decision_value, dec.reason AS decision_reason, dec.decided_by AS decision_by, dec.created_at AS decision_at ' +
+    'FROM attempts a JOIN candidates c ON c.id=a.candidate_id ' +
+    'JOIN assessment_definitions d ON d.id=a.definition_id JOIN assessment_versions v ON v.id=a.version_id ' +
+    "JOIN results r ON r.attempt_id=a.id LEFT JOIN assessment_decisions dec ON dec.attempt_id=a.id " +
+    "WHERE a.definition_id=? AND a.status IN ('completed','timed_out') ORDER BY a.started_at_ms ASC"
+  ).bind(definitionId).all();
+  const attempts = [];
+  for (const a of resultRows(rawAttempts)) {
+    // The encrypted ID is dropped outright. Age is deliberately not derived: the candidate privacy notice
+    // says the ID number links attempts and is masked in reports, and age has no place in a technical screen.
+    const { id_number_encrypted, ...rest } = a;
+    attempts.push({
+      ...rest,
+      decision: a.decision_value ? { decision: a.decision_value, reason: a.decision_reason, decided_by: a.decision_by, created_at: a.decision_at } : null,
+    });
+  }
+
+  // Personality and other non-battery formats are refused with a clear message, never a partial model.
+  const formatOf = (row) => safeParse(row?.question_payload_json, {})?.format;
+  const formats = new Set(attempts.map(formatOf));
+  if (attempts.length === 0 && definition.current_version_id) {
+    const current = await db.prepare('SELECT question_payload_json FROM assessment_versions WHERE id=?').bind(definition.current_version_id).first();
+    formats.add(formatOf(current));
+  }
+  if (formats.has('personality-v1')) return failure('Personality assessments are not comparative technical screens and cannot be built into a comparison report.', 400);
+  for (const format of formats) {
+    if (format !== 'battery-v2') return failure('Only battery-v2 assessments can be compared; this assessment uses the “' + String(format || 'unknown') + '” format.', 400);
+  }
+
+  const rawLimit = searchParams.get('limit');
+  const limit = /^\d{1,2}$/.test(rawLimit || '') ? Number(rawLimit) : DEFAULT_LIMIT;
+  try {
+    const rawAttemptsParam = searchParams.get('attempts');
+    let attemptIds;
+    if (rawAttemptsParam) {
+      const seen = new Set();
+      attemptIds = rawAttemptsParam.split(',').map((s) => s.trim()).filter(Boolean)
+        .filter((s) => { if (!/^[A-Za-z0-9_-]{1,64}$/.test(s)) throw new ComparisonError('Invalid attempt id in the selection.'); if (seen.has(s)) return false; seen.add(s); return true; });
+    }
+    const report = buildComparison({ definition, attempts, limit, attemptIds, generatedAt: nowIso() });
+    // Summary row for every attempt in the pool, so the recruiter can build a manual selection without a
+    // second endpoint. Deliberately slim: name, scores and availability only; no answers, no keys.
+    const pool = poolAttempts(attempts).slice().sort(compareAttempts).map((a) => ({
+      id: a.id,
+      name: fullName(a),
+      status: a.status,
+      started_at_ms: a.started_at_ms,
+      attempt_number: a.attempt_number || 1,
+      form_label: a.form_label || null,
+      overall_score: a.overall_score,
+      knowledge_score: a.knowledge_score,
+      practical_score: a.reconciliation_score,
+      earliest_start_date: a.earliest_start_date || null,
+    }));
+    await audit(db, 'admin', 'assessment-admin', null, 'assessment.comparison_viewed');
+    return apiJson({ ok: true, report, pool });
+  } catch (error) {
+    if (error instanceof ComparisonError) return failure(error.message, 400);
+    throw error;
+  }
+}
+
 // Personality answers are stored only in workplace_personality_attempts (encrypted), never in the
 // attempts row. Submitting closes the attempt and returns a receipt with no scores.
 async function savePersonality(context, env, db, attempt, data, submit) {
@@ -701,6 +792,9 @@ export async function onRequest(context) {
         return list;
       }
       if (operation === 'admin/forms' && request.method === 'GET') return await adminFormComparison(db);
+      if (segments[1] === 'comparison' && segments[2] && segments.length === 3 && request.method === 'GET') {
+        return await adminComparison(db, segments[2], new URL(request.url).searchParams, env);
+      }
       if (operation === 'admin/draft' && write) return await adminDraft(request,db);
       if (segments.length===3 && segments[1]==='draft' && request.method==='GET') return await adminReadDraft(db,segments[2]);
       if (operation === 'admin/publish' && write) return await adminPublish(request, db);
