@@ -8,6 +8,8 @@ import ScreeningFields, {emptyScreening, SCREENING_FIELD_IDS} from './ScreeningF
 import {normalizeScreening} from './screening.js';
 import {AssessmentPractice} from './AssessmentPractice.jsx';
 import {practiceForSlug} from './practice-tables.js';
+import {PrepNotice, PrepRecap, PrepPractice} from './AssessmentPrep.jsx';
+import {prepForSlug} from './prep/index.js';
 import {INTEGRITY_STATEMENT, INTEGRITY_STATEMENT_VERSION} from './integrity.js';
 import {PERSONALITY_NOTICE, PERSONALITY_NOTICE_VERSION} from './personality-notice.js';
 
@@ -114,7 +116,7 @@ function StartBriefing({ instructions, durationMinutes, onConfirm, onCancel, isS
   );
 }
 
-export function AssessmentWelcome({client='',assessmentTitle='Assessment',durationMinutes=10,sectionTitles,itemCount,onStart,isStarting=false,error='',startInstructions='',slug='',kind='',parallelForms=false,integrityChecks=false}) {
+export function AssessmentWelcome({client='',assessmentTitle='Assessment',durationMinutes=10,sectionTitles,itemCount,onStart,isStarting=false,error='',startInstructions='',slug='',kind='',parallelForms=false,integrityChecks=false,prepAvailable=false}) {
   const personality = kind === 'personality';
   // Reasoning questions exist only on versions that carry them; never assume a count.
   const reasoningCount = personality && Number.isInteger(itemCount) && itemCount > 50 ? itemCount - 50 : 0;
@@ -122,6 +124,10 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
   const matching=catalogue.assessments.find(item=>item.title===assessmentTitle && item.client_name===client);
   const sections=sectionTitles || matching?.section_titles || ['Technical knowledge','Practical reconciliation'];
   const activities = itemCount ?? matching?.item_count;
+  // Recap and scenario practice: only where the server confirmed they cannot overlap this version.
+  // Matched by slug, never by title: two published versions can share a title.
+  const prepFlag=prepAvailable||catalogue.assessments.find(item=>item.slug===slug)?.prep_available===true;
+  const prep=!personality&&slug&&prepFlag?prepForSlug(slug):null;
   const [view,setView]=useState('welcome');
   const [firstName,setFirstName]=useState(''),[surname,setSurname]=useState(''),[email,setEmail]=useState('');
   const [pending,setPending]=useState(null);
@@ -152,6 +158,8 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
     try {const normalized=normalizeScreening(screening,new Date(),{availability:!personality});setValidation('');setProblem(null);setPending({...normalized,first_name:cleanName(firstName),surname:cleanName(surname),email:email.trim().toLowerCase(),consent_acknowledged:true,...(integrityChecks?{integrity_statement_version:INTEGRITY_STATEMENT_VERSION}:{}),...(personality?{personality_notice_version:PERSONALITY_NOTICE_VERSION}:{})});}
     catch(e){setValidation(e.message);}
   }
+  if(prep&&view==='prep')return <AssessmentFrame client={client}><PrepRecap prep={prep} sectionTitles={sections} onContinue={()=>setView('prep-practice')} onBack={()=>setView('welcome')}/></AssessmentFrame>;
+  if(prep&&view==='prep-practice')return <AssessmentFrame client={client}><PrepPractice prep={prep} onContinue={()=>setView('form')} onBack={()=>setView('prep')}/></AssessmentFrame>;
   if(view==='practice')return <AssessmentFrame><AssessmentPractice practice={practiceForSlug(slug)} onContinue={()=>setView('form')} onBack={()=>setView('welcome')}/></AssessmentFrame>;
   return <AssessmentFrame client={client}>
     <main className="ca-welcome" id="main-content">
@@ -187,16 +195,19 @@ export function AssessmentWelcome({client='',assessmentTitle='Assessment',durati
       </div>
       <section className="tta-registration ca-registration ca-panel" aria-label={view==='form'?'Candidate details':'Before starting'}>
         {!onStart ? <><p role="status">Choose an assessment to begin.</p><a className="ca-link" href="/assessments">View assessments <span aria-hidden="true">→</span></a></> : view==='welcome' ? <>
+          {prep ? <PrepNotice prep={prep} onPrepare={()=>setView('prep')} onSkip={()=>setView('form')}/> : <>
           <div className="ca-welcome-actions">
             <button className="ca-btn ca-btn--primary" type="button" onClick={()=>setView('form')}>Continue to details</button>
             {!personality && <button className="ca-btn ca-btn--quiet" type="button" onClick={()=>setView('practice')}>Try the practice</button>}
           </div>
           {!personality && <p className="tta-form-note">Practice has three untimed questions. It is not scored or saved.</p>}
+          </>}
           {personality ? <PersonalityPrivacyNotice withConsentLine={false}/> : <AssessmentPrivacyNotice withConsentLine={false} integrityChecks={integrityChecks}/>}
           {error && <p className="tta-error" role="alert">{error}</p>}
         </> : <>
           <h2>Your details</h2>
-          {!personality && <button className="ca-link tta-practice-link" type="button" onClick={()=>setView('practice')}>Try the practice</button>}
+          {!personality && (prep ? <button className="ca-link tta-practice-link" type="button" onClick={()=>setView('prep')}>Recap and practice</button>
+            : <button className="ca-link tta-practice-link" type="button" onClick={()=>setView('practice')}>Try the practice</button>)}
           <form onSubmit={handleSubmit} noValidate>
             <label htmlFor="tta-first-name">First name</label><input id="tta-first-name" value={firstName} onChange={e=>setFirstName(e.target.value)} autoComplete="given-name" maxLength={100} required {...invalidProps('tta-first-name')}/>
             <label htmlFor="tta-last-name">Surname</label><input id="tta-last-name" value={surname} onChange={e=>setSurname(e.target.value)} autoComplete="family-name" maxLength={100} required {...invalidProps('tta-last-name')}/>
