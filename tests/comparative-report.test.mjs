@@ -4,7 +4,7 @@ import {
   buildComparison, selectDefault, selectManual, normalizeName, personKey, compareAttempts,
   poolAttempts, ComparisonError, MAX_LIMIT,
 } from '../functions/lib/comparative-report.js';
-import { ageFromIdNumber, encryptId, decryptPrivate } from '../functions/lib/candidate-privacy.js';
+import { encryptId } from '../functions/lib/candidate-privacy.js';
 import { toCSV, toJSON, toMarkdown } from '../src/assessments/comparative-export.js';
 import { gradeBattery, validateBattery } from '../functions/lib/battery.js';
 import { database } from './helpers/assessment-db.mjs';
@@ -300,8 +300,8 @@ test('every required content field is present for the report contract', () => {
   assert.equal(report.cover.confidential_label, 'CONFIDENTIAL / CLIENT ASSESSMENT');
   assert.equal(report.recruiter.executive_recommendation, '');
   const c = report.candidates[0];
-  assert.ok('age' in c);
-  assert.equal(typeof c.age_as_of, 'string');
+  assert.equal('age' in c, false, 'age is never part of the report');
+  assert.equal('id_number_masked' in c.screening, false, 'the masked ID carries birth-date digits');
   for (const key of ['rank', 'attempt_id', 'name', 'status', 'scores', 'time', 'speed_accuracy', 'integrity', 'screening', 'derived', 'recruiter']) {
     assert.ok(c[key] !== undefined, `missing ${key}`);
   }
@@ -425,71 +425,23 @@ test('comparison endpoint returns the model, stamps the audit event, and honours
   const manual = await call('admin/comparison/def-battery?attempts=' + encodeURIComponent(ids.join(',')), undefined, admin);
   assert.equal(manual.status, 200);
   assert.deepEqual(manual.data.report.candidates.map((c) => c.attempt_id), ids);
-  // Unknown id -> 400.
+  // Unknown id -> 400; a malformed id is a clean 400 too, not a server error.
+  assert.equal((await call('admin/comparison/def-battery?attempts=a-1,bad%20id!', undefined, admin)).status, 400);
   assert.equal((await call('admin/comparison/def-battery?attempts=a-1,nope', undefined, admin)).status, 400);
   // Candidates carry their own form's expected answer (A and B differ).
   const forms = new Set(res.data.report.questions[0].candidates.map((c) => c.expected_answer));
   assert.equal(forms.size, 2);
 });
 
-/* ---- age derived from the ID number (owner decision: show age, everywhere) ---- */
+/* ---- age is never derived (candidate privacy notice: the ID links attempts and is masked in reports) ---- */
 
-test('ageFromIdNumber derives whole-year age with the SA ID century rule', () => {
-  const asOf = new Date(Date.UTC(2026, 10, 30)); // 30 Nov 2026
-  assert.equal(ageFromIdNumber('7601015009087', asOf), 50);  // 1976-01-01
-  assert.equal(ageFromIdNumber('0006185009087', asOf), 26);  // 2000-06-18
-  assert.equal(ageFromIdNumber('2611305009087', asOf), 0);   // 2026-11-30 (birthday today)
-  assert.equal(ageFromIdNumber('2612015009087', asOf), null); // 2026-12-01 (birth date is tomorrow: no age yet)
-  assert.equal(ageFromIdNumber('2501025009087', asOf), 1);   // 2025-01-02
-  // 29 February handling and invalid dates.
-  assert.equal(ageFromIdNumber('0002295009087', asOf), 26);   // 2000 was a leap year, 2000-02-29 is valid
-  assert.equal(ageFromIdNumber('0102295009087', asOf), null); // 2001 was not a leap year
-  assert.equal(ageFromIdNumber('9913995009087', asOf), null); // month 13
-  assert.equal(ageFromIdNumber('', asOf), null);
-  assert.equal(ageFromIdNumber('abc', asOf), null);
-});
-
-test('ageFromIdNumber reads masked IDs without ever seeing the other digits', () => {
-  const asOf = new Date(Date.UTC(2026, 10, 30));
-  assert.equal(ageFromIdNumber('760101****1234', asOf), 50);
-});
-
-test('the encrypted ID round-trips, and buildComparison surfaces age without the digits', async () => {
-  const env = { ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
-  const idNumber = '7601015009087';
-  const encrypted = await encryptId(env, idNumber);
-  assert.equal(await decryptPrivate(env, encrypted), idNumber);
-  assert.equal(ageFromIdNumber(await decryptPrivate(env, encrypted), new Date(Date.UTC(2026, 10, 30))), 50);
-});
-
-test('report candidates carry age, age_as_of and age basis; exports show it', () => {
-  const withAge = attempt({ id: 'age-a', id_hash: 'h-age-a', first_name: 'Aged', surname: 'Candidate', age: 34, age_as_of: '2026-11-30' });
-  const noAge = attempt({ id: 'age-b', id_hash: 'h-age-b', first_name: 'No', surname: 'Age', age: null, age_as_of: '2026-11-30' });
-  const report = build([withAge, noAge], { limit: 2 });
-  const byId = new Map(report.candidates.map((c) => [c.attempt_id, c]));
-  assert.equal(byId.get('age-a').age, 34);
-  assert.equal(byId.get('age-a').age_as_of, '2026-11-30');
-  assert.equal(byId.get('age-b').age, null);
-  // The birth date and ID digits appear nowhere in the portable exports.
-  const json = JSON.stringify(report);
-  assert.doesNotMatch(json, /id_number_encrypted|id_number_masked_raw|760101|5009087/);
-  const md = toMarkdown(report);
-  assert.match(md, /\| 1 \| Aged Candidate \| 34 \|/);
-  assert.match(md, /Ages are derived from the encrypted ID number/);
-  assert.match(md, /No Age — not available|Age: Not available/i);
-  const csv = toCSV(report);
-  assert.match(csv.split('\n')[0], /,age,/);
-  // Missing age is a factual data-quality note, not a failure.
-  assert.ok(report.data_quality.some((n) => n.code === 'age_unavailable'));
-});
-
-test('comparison endpoint derives age from the stored encrypted ID and never leaks it', async () => {
+test('comparison endpoint never derives age or exposes ID or birth-date digits', async () => {
   const db = database();
   const at = new Date().toISOString();
   const PII = btoa('1'.repeat(32));
   const env = { ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: PII };
   const vA = validateBattery({ question_payload: structuredClone(FORM_A), scoring_key: structuredClone(FORM_A_KEY) });
-  db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,1200,?,?,?,?)').run('def-age', 'age-v1', 'Synthetic Client', 'Age Synthetic', 'vA', 'published', at, at);
+  db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,1200,?,?,?,?)').run('def-age', 'age-v1', 'Synthetic Client', 'Privacy Synthetic', 'vA', 'published', at, at);
   db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)').run('vA', 'def-age', 'vA', JSON.stringify(vA.question_payload), JSON.stringify(vA.scoring_key), vA.engine, at, at);
   db.sqlite.prepare('INSERT INTO assessment_forms (definition_id,version_id,form_label,active,created_at) VALUES (?,?,?,1,?)').run('def-age', 'vA', 'A', at);
   const answers = ANSWERS_A;
@@ -497,7 +449,7 @@ test('comparison endpoint derives age from the stored encrypted ID and never lea
   const idNumber = '9003155009087'; // 1990-03-15
   const encrypted = await encryptId(env, idNumber);
   db.sqlite.prepare('INSERT INTO candidates (id,first_name,surname,email,privacy_notice_version,consent_recorded_at,created_at,earliest_start_date,own_transport,id_number_encrypted,id_number_masked) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-    .run('c-age', 'Synthetic', 'Aged', 'age@example.invalid', 'v', at, at, '2027-01-04', 'yes', encrypted, '900315****9087');
+    .run('c-age', 'Synthetic', 'Person', 'age@example.invalid', 'v', at, at, '2027-01-04', 'yes', encrypted, '900315****9087');
   db.sqlite.prepare('INSERT INTO invitations (id,definition_id,token_sha256,status,issued_at,expires_at,created_at) VALUES (?,?,?,?,?,?,?)').run('i-age', 'def-age', 'tok'.padEnd(64, '0'), 'redeemed', at, at, at);
   db.sqlite.prepare('INSERT INTO attempts (id,invitation_id,candidate_id,definition_id,version_id,session_token_sha256,status,started_at_ms,expires_at_ms,closed_at_ms,mcq_answers_json,structured_answers_json,workbook_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .run('a-age', 'i-age', 'c-age', 'def-age', 'vA', 'sess'.padEnd(64, '0'), 'completed', 1000, 1201000, 61000, JSON.stringify(answers.mcq), JSON.stringify(answers.structured), JSON.stringify(answers.workbook), at, at);
@@ -510,10 +462,10 @@ test('comparison endpoint derives age from the stored encrypted ID and never lea
   const res = await call('admin/comparison/def-age', undefined, admin);
   assert.equal(res.status, 200, JSON.stringify(res.data));
   const candidate = res.data.report.candidates[0];
-  assert.equal(candidate.age, ageFromIdNumber(idNumber));
-  assert.equal(candidate.age_as_of, new Date().toISOString().slice(0, 10));
-  assert.equal(candidate.age_basis ?? undefined, undefined, 'age basis is not sent to the client');
+  assert.equal('age' in candidate, false);
+  assert.equal('age' in res.data.pool[0], false);
   const asText = JSON.stringify(res.data);
-  assert.doesNotMatch(asText, /9003155009087/);
-  assert.doesNotMatch(asText, /id_number_encrypted/);
+  assert.doesNotMatch(asText, /9003155009087|900315/, 'neither the ID nor its birth-date digits leave the server');
+  assert.doesNotMatch(asText, /id_number_encrypted|id_number_masked|"age"/);
+  for (const text of [toJSON(res.data.report), toCSV(res.data.report), toMarkdown(res.data.report)]) assert.doesNotMatch(text, /900315|\bAge\b/);
 });

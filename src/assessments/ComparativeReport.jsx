@@ -12,6 +12,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { toCSV, toJSON, toMarkdown } from './comparative-export.js';
 import { formatDuration } from '../../functions/lib/speed-accuracy.js';
 
+// Screening values are stored as codes; show the words the candidate chose.
+const SCREENING_LABELS = { own_vehicle: 'Own vehicle', lift: 'Lift from someone', public_transport: 'Public transport', other: 'Other', yes: 'Yes', no: 'No' };
+const label = (value) => SCREENING_LABELS[value] || value;
+
 const RECOMMENDATION_OPTIONS = ['Interview', 'Interview with verification', 'Reserve', 'Do not prioritise', 'Withdrawn', 'Not set'];
 
 const api = async (path) => {
@@ -124,11 +128,10 @@ export function ComparativeReport({ definitions }) {
       <p className="tta-admin-muted">Pick any finished attempts from the pool (at most 12) and set their order. Scores are never reordered for you.</p>
       {pool.length === 0 ? <p className="tta-admin-muted">Build the report once to load the pool of finished attempts.</p> : <>
         <div className="tta-admin-table-scroll"><table className="tta-admin-table tta-comp-pool">
-          <thead><tr><th>Select</th><th>Candidate</th><th>Age</th><th>Attempt</th><th>Form</th><th>Overall</th><th>Earliest start</th></tr></thead>
+          <thead><tr><th>Select</th><th>Candidate</th><th>Attempt</th><th>Form</th><th>Overall</th><th>Earliest start</th></tr></thead>
           <tbody>{pool.map((p) => <tr key={p.id}>
             <td><input type="checkbox" checked={manualIds.includes(p.id)} onChange={() => toggleManual(p.id)} disabled={!manualIds.includes(p.id) && manualIds.length >= 12} aria-label={`Include ${p.name}`} /></td>
             <td><strong>{p.name}</strong></td>
-            <td>{p.age ?? '—'}</td>
             <td>{p.attempt_number}</td>
             <td>{p.form_label || '—'}</td>
             <td>{p.overall_score ?? '—'}</td>
@@ -174,15 +177,14 @@ export function ComparativeReport({ definitions }) {
       <section aria-labelledby="tta-comp-shortlist">
         <h3 id="tta-comp-shortlist">02 Recommended shortlist</h3>
         <div className="tta-admin-table-scroll"><table className="tta-admin-table">
-          <thead><tr><th>Rank</th><th>Candidate</th><th>Age</th><th>Overall</th><th>Knowledge / practical</th><th>Availability</th><th>Own transport</th></tr></thead>
+          <thead><tr><th>Rank</th><th>Candidate</th><th>Overall</th><th>Knowledge / practical</th><th>Availability</th><th>Own transport</th></tr></thead>
           <tbody>{[...report.candidates].sort((a, b) => a.rank - b.rank).map((c) => <tr key={c.attempt_id}>
             <td>{c.rank}</td>
             <td><strong>{c.name}</strong></td>
-            <td>{c.age ?? '—'}</td>
             <td>{c.scores.overall}/100</td>
             <td>{c.scores.knowledge}/40 | {c.scores.practical}/60</td>
             <td>{c.screening.earliest_start_date || 'Not recorded'}</td>
-            <td>{c.screening.own_transport || 'Not recorded'}</td>
+            <td>{label(c.screening.own_transport) || 'Not recorded'}</td>
           </tr>)}</tbody>
         </table></div>
       </section>
@@ -190,19 +192,18 @@ export function ComparativeReport({ definitions }) {
       {/* ---- Candidate profiles ---- */}
       <section aria-labelledby="tta-comp-profiles">
         <h3 id="tta-comp-profiles">03 Candidate profiles</h3>
-        <p className="tta-admin-muted">Career history and systems are not in the database — type the CV summary. Screening facts come from the database. Age is derived from the encrypted ID number at the report date ({report.recruiter.report_date || report.generated_at?.slice(0, 10)}); the birth date and ID number never leave the server, and age is not used in selection.</p>
+        <p className="tta-admin-muted">Career history and systems are not in the database — type the CV summary. Screening facts come from the database.</p>
         {report.candidates.map((c) => <fieldset key={c.attempt_id} className="tta-comp-candidate">
-          <legend>{c.rank}. {c.name} — {c.scores.overall}/100{c.age !== null && c.age !== undefined ? ` · age ${c.age}` : ''}</legend>
+          <legend>{c.rank}. {c.name} — {c.scores.overall}/100</legend>
           <div className="tta-admin-form tta-comp-form">
             <label>CV profile summary<textarea rows={4} value={c.recruiter.cv_summary} onChange={(e) => patchCandidate(c.attempt_id, (x) => { x.recruiter.cv_summary = e.target.value; })} placeholder="Residence, career history, systems, experience — from the CV." /></label>
             <label>Location as stated by the candidate<input value={c.recruiter.location} onChange={(e) => patchCandidate(c.attempt_id, (x) => { x.recruiter.location = e.target.value; })} placeholder="e.g. Kraaifontein" /></label>
           </div>
           <dl className="tta-admin-score-breakdown tta-comp-facts">
-            <div><dt>Age{c.age_as_of ? ` (as of ${c.age_as_of})` : ''}</dt><dd>{c.age ?? 'Not available'}</dd></div>
             <div><dt>Earliest start</dt><dd>{c.screening.earliest_start_date || 'Not recorded'}</dd></div>
             <div><dt>First day confirmed</dt><dd>{c.screening.first_day_confirmed ? 'Yes' : 'No / not recorded'}</dd></div>
-            <div><dt>Travel mode</dt><dd>{c.screening.travel_mode || 'Not recorded'}</dd></div>
-            <div><dt>Own transport</dt><dd>{c.screening.own_transport || 'Not recorded'}</dd></div>
+            <div><dt>Travel mode</dt><dd>{label(c.screening.travel_mode) || 'Not recorded'}</dd></div>
+            <div><dt>Own transport</dt><dd>{label(c.screening.own_transport) || 'Not recorded'}</dd></div>
             {c.screening.travel_description && <div><dt>Route</dt><dd>{c.screening.travel_description}</dd></div>}
           </dl>
         </fieldset>)}
@@ -297,9 +298,9 @@ export function ComparativeReport({ definitions }) {
       <section aria-labelledby="tta-comp-full">
         <h3 id="tta-comp-full">08 Full comparison and selection method</h3>
         <div className="tta-admin-table-scroll"><table className="tta-admin-table">
-          <thead><tr><th>Rank</th><th>Candidate</th><th>Age</th><th>Overall</th><th>Knowledge</th><th>Practical</th><th>Recommendation</th></tr></thead>
+          <thead><tr><th>Rank</th><th>Candidate</th><th>Overall</th><th>Knowledge</th><th>Practical</th><th>Recommendation</th></tr></thead>
           <tbody>{[...report.candidates].sort((a, b) => a.rank - b.rank).map((c) => <tr key={c.attempt_id}>
-            <td>{c.rank}</td><td><strong>{c.name}</strong></td><td>{c.age ?? '—'}</td><td>{c.scores.overall}</td><td>{c.scores.knowledge}/40</td><td>{c.scores.practical}/60</td><td>{c.recruiter.recommendation}</td>
+            <td>{c.rank}</td><td><strong>{c.name}</strong></td><td>{c.scores.overall}</td><td>{c.scores.knowledge}/40</td><td>{c.scores.practical}/60</td><td>{c.recruiter.recommendation}</td>
           </tr>)}</tbody>
         </table></div>
         <dl className="tta-admin-score-breakdown tta-comp-facts">

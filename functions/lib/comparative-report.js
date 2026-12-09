@@ -335,11 +335,6 @@ export function buildComparison({ definition, attempts, limit = DEFAULT_LIMIT, a
       first_name: a.first_name || '',
       surname: a.surname || '',
       name: fullName(a),
-      // [DB] age is computed server-side from the encrypted ID number at the report date and passed in;
-      // the birth date and the ID number itself are never part of this model.
-      age: asNumber(a.age, null),
-      age_as_of: typeof a.age_as_of === 'string' ? a.age_as_of
-        : (generatedAt ? String(generatedAt).slice(0, 10) : null),
       scores: {
         // [DB] stored exactly as recorded; a regrade difference is reported, never applied.
         overall: asNumber(a.overall_score, null),
@@ -361,7 +356,8 @@ export function buildComparison({ definition, attempts, limit = DEFAULT_LIMIT, a
       speed_accuracy: speed,
       integrity,
       integrity_recorded: hasIntegrity,
-      screening: publicScreening(a),
+      // The masked ID keeps the birth-date digits, so it stays out of a report that leaves the admin portal.
+      screening: (({ id_number_masked, ...screening }) => screening)(publicScreening(a)),
       decision: a.decision ? { decision: a.decision.decision || null, reason: a.decision.reason || null, decided_by: a.decision.decided_by || null, created_at: a.decision.created_at || null } : null,
       regrade: p.graded ? {
         overall_score: p.graded.overall_score,
@@ -477,11 +473,6 @@ export function buildComparison({ definition, attempts, limit = DEFAULT_LIMIT, a
   const sharedNames = [...byNormalized.entries()].filter(([, people]) => people.size > 1).map(([name]) => name);
   if (sharedNames.length) {
     note('shared_name', 'Different people in this pool share a normalised name (lower case, accents and punctuation removed): ' + sharedNames.join('; ') + '. Selection by keyed ID hash is unaffected; name fallback rows were collapsed only when no hash exists.');
-  }
-
-  const ageMissing = candidates.filter((c) => c.age === null || c.age === undefined).map((c) => c.name);
-  if (ageMissing.length && shown.length) {
-    note('age_unavailable', `Age could not be derived for ${ageMissing.join(', ')} (no stored ID number to decrypt, or it was not a plausible date). No age is shown for them; the rest of the report is unaffected.`, ageMissing);
   }
 
   const timedOut = shown.filter((a) => a.status === 'timed_out').map(fullName);

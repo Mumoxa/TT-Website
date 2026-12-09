@@ -26,7 +26,7 @@ export function toJSON(model) {
 
 /* ---- CSV: long format, one row per candidate x question, for spreadsheets and analysis. */
 export function toCSV(model) {
-  const header = ['rank', 'candidate', 'age', 'attempt_id', 'form_label', 'version_label', 'overall_score', 'knowledge_score', 'practical_score',
+  const header = ['rank', 'candidate', 'attempt_id', 'form_label', 'version_label', 'overall_score', 'knowledge_score', 'practical_score',
     'question_position', 'question_section', 'category', 'type', 'points', 'recorded_answer', 'expected_answer', 'result', 'awarded', 'line_code', 'expected_code'];
   const lines = [row(header)];
   for (const candidate of model.candidates || []) {
@@ -34,7 +34,7 @@ export function toCSV(model) {
       const entry = (question.candidates || []).find((c) => c.attempt_id === candidate.attempt_id);
       if (!entry) continue;
       lines.push(row([
-        candidate.rank, candidate.name, candidate.age ?? '', candidate.attempt_id, candidate.form_label, candidate.version_label,
+        candidate.rank, candidate.name, candidate.attempt_id, candidate.form_label, candidate.version_label,
         candidate.scores.overall, candidate.scores.knowledge, candidate.scores.practical,
         question.position, question.section, question.category, question.type, question.points,
         entry.recorded_answer, entry.expected_answer, entry.result, entry.awarded,
@@ -61,9 +61,6 @@ export function toMarkdown(model) {
   out.push('# Comparative assessment — ' + role);
   out.push('');
   out.push(`${model.cover?.confidential_label || 'CONFIDENTIAL / CLIENT ASSESSMENT'} · ${esc(model.assessment?.client_name || 'Client')} · ${esc(date)}`);
-  if ((model.candidates || []).some((c) => c.age !== null && c.age !== undefined)) {
-    out.push('Ages are derived from the encrypted ID number at the report date; the birth date and ID number are never shown, and age is not used in selection.');
-  }
   out.push('');
 
   out.push('## 01 Executive recommendation');
@@ -72,9 +69,9 @@ export function toMarkdown(model) {
 
   out.push('## 02 Recommended shortlist');
   out.push(mdTable(
-    ['Rank', 'Candidate', 'Age', 'Overall', 'Knowledge / practical', 'Availability'],
+    ['Rank', 'Candidate', 'Overall', 'Knowledge / practical', 'Availability'],
     [...(model.candidates || [])].sort((a, b) => (a.rank || 0) - (b.rank || 0)).map((c) => [
-      c.rank, `${c.name}`, c.age ?? '—', `${c.scores.overall}/100`,
+      c.rank, `${c.name}`, `${c.scores.overall}/100`,
       `${c.scores.knowledge}/40 | ${c.scores.practical}/60`,
       c.screening?.earliest_start_date || 'Not recorded',
     ]),
@@ -85,7 +82,7 @@ export function toMarkdown(model) {
   for (const c of model.candidates || []) {
     out.push(`### ${c.rank}. ${c.name} — ${c.scores.overall}/100`);
     out.push(c.recruiter?.cv_summary ? c.recruiter.cv_summary : '_CV profile summary to be typed by the recruiter._');
-    out.push(`Age: ${c.age ?? 'Not available'}${c.age_as_of ? ` (as of ${c.age_as_of})` : ''}. Location: ${c.recruiter?.location || 'Not recorded'}. Earliest start: ${c.screening?.earliest_start_date || 'Not recorded'}. Own transport: ${c.screening?.own_transport || 'Not recorded'}.`);
+    out.push(`Location: ${c.recruiter?.location || 'Not recorded'}. Earliest start: ${c.screening?.earliest_start_date || 'Not recorded'}. Own transport: ${c.screening?.own_transport || 'Not recorded'}.`);
     out.push('');
   }
 
@@ -132,9 +129,9 @@ export function toMarkdown(model) {
 
   out.push('## 08 Full candidate comparison');
   out.push(mdTable(
-    ['Rank', 'Candidate', 'Age', 'Overall', 'Knowledge', 'Practical', 'Recommendation'],
+    ['Rank', 'Candidate', 'Overall', 'Knowledge', 'Practical', 'Recommendation'],
     [...(model.candidates || [])].sort((a, b) => (a.rank || 0) - (b.rank || 0)).map((c) => [
-      c.rank, c.name, c.age ?? '—', c.scores.overall, `${c.scores.knowledge}/40`, `${c.scores.practical}/60`, c.recruiter?.recommendation || 'Not set',
+      c.rank, c.name, c.scores.overall, `${c.scores.knowledge}/40`, `${c.scores.practical}/60`, c.recruiter?.recommendation || 'Not set',
     ]),
   ));
   out.push('');

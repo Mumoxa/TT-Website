@@ -9,7 +9,7 @@
  * The public GitHub repository must not contain real candidate test keys.
  */
 import {normalizeScreening, ScreeningValidationError} from '../../../src/assessments/screening.js';
-import {identityHash,encryptId,maskId,publicScreening,PrivacyConfigurationError,decryptPrivate,ageFromIdNumber} from '../../lib/candidate-privacy.js';
+import {identityHash,encryptId,maskId,publicScreening,PrivacyConfigurationError} from '../../lib/candidate-privacy.js';
 import {assertPracticeIsolation} from '../../lib/practice-isolation.js';
 import {practiceForSlug} from '../../../src/assessments/practice-tables.js';
 import {candidateResult} from '../../lib/candidate-results.js';
@@ -642,7 +642,7 @@ async function adminComparison(db, definitionId, searchParams, env) {
   const rawAttempts = await db.prepare(
     'SELECT a.id, a.status, a.started_at_ms, a.expires_at_ms, a.closed_at_ms, ' +
     'a.integrity_json, a.integrity_statement_version, ' +
-    'c.first_name, c.surname, c.earliest_start_date, c.first_day_confirmed, c.travel_mode, c.travel_description, c.own_transport, c.assignment_available, c.assignment_note, c.contact_number, c.id_number_masked, c.id_number_encrypted, ' +
+    'c.first_name, c.surname, c.earliest_start_date, c.first_day_confirmed, c.travel_mode, c.travel_description, c.own_transport, c.assignment_available, c.assignment_note, c.contact_number, ' +
     'd.client_name, d.title, d.duration_seconds, d.status AS definition_status, ' +
     'v.version_label, v.question_payload_json, v.scoring_key_json, a.mcq_answers_json, a.structured_answers_json, a.workbook_json, ' +
     'r.overall_score, r.knowledge_score, r.reconciliation_score, r.breakdown_json, r.critical_flags_json, r.interpretation, r.graded_at, ' +
@@ -655,30 +655,13 @@ async function adminComparison(db, definitionId, searchParams, env) {
     "JOIN results r ON r.attempt_id=a.id LEFT JOIN assessment_decisions dec ON dec.attempt_id=a.id " +
     "WHERE a.definition_id=? AND a.status IN ('completed','timed_out') ORDER BY a.started_at_ms ASC"
   ).bind(definitionId).all();
-  const asOf = new Date();
-  const ageAsOf = asOf.toISOString().slice(0, 10);
   const attempts = [];
   for (const a of resultRows(rawAttempts)) {
-    // Age is derived from the encrypted ID at the report date, then the ID and masked ID are removed from
-    // memory before anything else runs. The model only ever carries the whole-year age, never the digits.
-    let age = null;
-    let ageBasis = null;
-    if (a.id_number_encrypted) {
-      try {
-        const idNumber = await decryptPrivate(env, a.id_number_encrypted);
-        age = ageFromIdNumber(idNumber, asOf);
-        ageBasis = 'id_number';
-      } catch { /* fall through to the masked prefix */ }
-    }
-    if (age === null && a.id_number_masked) { age = ageFromIdNumber(a.id_number_masked, asOf); ageBasis = 'masked_id'; }
-    // Keep the masked values only as far as the builder's screening mask needs them; raw contact and the
-    // decrypted ID are never spread into the model. The encrypted ID is dropped outright.
+    // The encrypted ID is dropped outright. Age is deliberately not derived: the candidate privacy notice
+    // says the ID number links attempts and is masked in reports, and age has no place in a technical screen.
     const { id_number_encrypted, ...rest } = a;
     attempts.push({
       ...rest,
-      age,
-      age_basis: age === null ? null : ageBasis,
-      age_as_of: ageAsOf,
       decision: a.decision_value ? { decision: a.decision_value, reason: a.decision_reason, decided_by: a.decision_by, created_at: a.decision_at } : null,
     });
   }
@@ -697,14 +680,14 @@ async function adminComparison(db, definitionId, searchParams, env) {
 
   const rawLimit = searchParams.get('limit');
   const limit = /^\d{1,2}$/.test(rawLimit || '') ? Number(rawLimit) : DEFAULT_LIMIT;
-  const rawAttemptsParam = searchParams.get('attempts');
-  let attemptIds;
-  if (rawAttemptsParam) {
-    const seen = new Set();
-    attemptIds = rawAttemptsParam.split(',').map((s) => s.trim()).filter(Boolean)
-      .filter((s) => { if (!/^[A-Za-z0-9_-]{1,64}$/.test(s)) throw new ComparisonError('Invalid attempt id in the selection.'); if (seen.has(s)) return false; seen.add(s); return true; });
-  }
   try {
+    const rawAttemptsParam = searchParams.get('attempts');
+    let attemptIds;
+    if (rawAttemptsParam) {
+      const seen = new Set();
+      attemptIds = rawAttemptsParam.split(',').map((s) => s.trim()).filter(Boolean)
+        .filter((s) => { if (!/^[A-Za-z0-9_-]{1,64}$/.test(s)) throw new ComparisonError('Invalid attempt id in the selection.'); if (seen.has(s)) return false; seen.add(s); return true; });
+    }
     const report = buildComparison({ definition, attempts, limit, attemptIds, generatedAt: nowIso() });
     // Summary row for every attempt in the pool, so the recruiter can build a manual selection without a
     // second endpoint. Deliberately slim: name, scores and availability only; no answers, no keys.
@@ -719,8 +702,6 @@ async function adminComparison(db, definitionId, searchParams, env) {
       knowledge_score: a.knowledge_score,
       practical_score: a.reconciliation_score,
       earliest_start_date: a.earliest_start_date || null,
-      age: a.age ?? null,
-      age_as_of: a.age_as_of || null,
     }));
     await audit(db, 'admin', 'assessment-admin', null, 'assessment.comparison_viewed');
     return apiJson({ ok: true, report, pool });
