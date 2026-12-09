@@ -1,6 +1,16 @@
 import {apiJson} from './assessment-core.js';
 import {integrityOn} from '../../src/assessments/integrity.js';
 import {PERSONALITY_SLUG, PERSONALITY_FLOW_READY, PERSONALITY_SECONDS} from './hpi-personality.js';
+import {assertPrepIsolation} from './practice-isolation.js';
+import {prepForSlug} from '../../src/assessments/prep/index.js';
+
+// The release gate for preparation content: true only when this version's own content and key
+// cannot overlap the slug's prep. Any failure hides prep (the candidate sees today's flow) and is
+// logged without content. The key is read here and never returned.
+function prepAvailable(slug, payload, keyJson, prep) {
+  try { return assertPrepIsolation(payload, JSON.parse(keyJson || '{}'), prep) === true; }
+  catch { console.warn('assessment prep hidden', slug); return false; }
+}
 
 // Public metadata only. Never spread a database row or a private version payload.
 // A valid slug returns that one published assessment, whatever its position in the listing. Without
@@ -8,7 +18,7 @@ import {PERSONALITY_SLUG, PERSONALITY_FLOW_READY, PERSONALITY_SECONDS} from './h
 export async function assessmentCatalog(db, slug = null, env = {}) {
   const exact = typeof slug === 'string' && /^[a-z0-9-]{3,60}$/.test(slug);
   const statement = db.prepare(
-    'SELECT d.slug, d.title, d.client_name, d.duration_seconds, v.question_payload_json, ' +
+    'SELECT d.slug, d.title, d.client_name, d.duration_seconds, v.question_payload_json, v.scoring_key_json, ' +
     '(SELECT count(*) FROM assessment_forms f WHERE f.definition_id=d.id AND f.active=1) AS active_forms ' +
     'FROM assessment_definitions d JOIN assessment_versions v ON v.id=d.current_version_id ' +
     "WHERE d.status='published' AND v.published_at IS NOT NULL" +
@@ -26,6 +36,7 @@ export async function assessmentCatalog(db, slug = null, env = {}) {
       item_count: 50 + (Array.isArray(payload.reasoning) ? payload.reasoning.length : 0),
     };
     const sections = payload.format === 'battery-v2' && Array.isArray(payload.sections) ? payload.sections : null;
+    const prep = sections ? prepForSlug(row.slug) : null;
     return {
       slug: row.slug,
       title: row.title,
@@ -38,6 +49,8 @@ export async function assessmentCatalog(db, slug = null, env = {}) {
       ...(integrityOn(row.slug) ? { integrity_checks: true } : {}),
       item_count: sections ? sections.reduce((total, section) => total + (Array.isArray(section.items) ? section.items.length : 0), 0) : payload.questions.length + 1,
       // Candidate-facing instruction text, shown before the timer starts. Contains no answers.
+      // Whether the recap and scenario practice may be shown (a boolean only; never prep or key content).
+      ...(prep ? { prep_available: prepAvailable(row.slug, payload, row.scoring_key_json, prep) } : {}),
       ...(sections && typeof payload.instructions === 'string' && payload.instructions.trim() ? { instructions: payload.instructions.trim().slice(0, 1500) } : {}),
     };
   }));
