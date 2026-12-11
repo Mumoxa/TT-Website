@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Arrow, CTA, Icon } from './Primitives.jsx';
-import { usePinnedSteps } from './scene/stage.jsx';
 
 const navigation = [
   ['Capabilities', 'services'],
@@ -62,9 +61,9 @@ export function LandingHeader({ logo }) {
   );
 }
 
-export function ExecutiveHero() {
+export function ExecutiveHero({ visual = null }) {
   return (
-    <section className="ex-hero" data-stage="hero" aria-labelledby="hero-heading">
+    <section className="ex-hero" aria-labelledby="hero-heading">
       <div className="ex-shell">
         <div className="ex-hero-meta"><p className="ex-kicker">Talent Tree Consulting</p><span>Independent thinking. Direct search.</span></div>
         <h1 id="hero-heading">We Don't Post Job Ads.<br />We Headhunt<br className="ex-mobile-break" /> <em>the Unreachable.</em></h1>
@@ -77,6 +76,7 @@ export function ExecutiveHero() {
         </div>
         <div className="ex-hero-foot"><span>Niche skills · Executive search · South Africa</span><a href="#clients">Explore our track record <Arrow /></a></div>
       </div>
+      {visual}
     </section>
   );
 }
@@ -119,7 +119,7 @@ export function ValueMetrics({ stats }) {
     [String(stats[2].value), 'Public Job Advertisements'],
   ];
   return (
-    <section className="ex-metrics" data-stage="band" aria-label="Talent Tree in numbers">
+    <section className="ex-metrics" aria-label="Talent Tree in numbers">
       <div className="ex-shell ex-metrics-grid">
         {metrics.map(([value, label]) => <div className="ex-metric" key={label}><Odometer value={value} /><span>{label}</span></div>)}
       </div>
@@ -153,15 +153,10 @@ export function PartnerBento({ onExplore }) {
   );
 }
 
-export const focusAreas = ['Direct headhunting for scarce skills', 'Discreet, relationship-led leadership search', 'Talent intelligence & salary benchmarking', 'Coordinated multi-role deployment'];
+const focusAreas = ['Direct headhunting for scarce skills', 'Discreet, relationship-led leadership search', 'Talent intelligence & salary benchmarking', 'Coordinated multi-role deployment'];
 
-export function CapabilitiesSwitcher({ services, stage = false }) {
-  const sectionRef = useRef(null);
-  const [chosenService, setChosenService] = useState(0);
-  const [pinnedService, goToService] = usePinnedSteps(sectionRef, services.length, stage);
-  /* In stage mode scroll position is the selection; choosing a tab scrolls to its step. */
-  const activeService = stage ? pinnedService : chosenService;
-  const setActiveService = (index) => (stage ? goToService(index) : setChosenService(index));
+export function CapabilitiesSwitcher({ services }) {
+  const [activeService, setActiveService] = useState(0);
   const tabs = useRef([]);
   const onKeyDown = (event, index) => {
     let next;
@@ -175,8 +170,7 @@ export function CapabilitiesSwitcher({ services, stage = false }) {
     tabs.current[next]?.focus();
   };
   return (
-    <section ref={sectionRef} className={`ex-capabilities${stage ? ' is-pinned' : ''}`} id="services" data-stage-steps="cap0,cap1,cap2,cap3" style={{ '--steps': services.length }} aria-labelledby="services-heading">
-      <div className="ex-pin">
+    <section className="ex-capabilities" id="services" aria-labelledby="services-heading">
       <div className="ex-shell">
         <div className="ex-heading-row"><div><p className="ex-kicker">Capabilities</p><h2 id="services-heading">The right search.<br /><em>For the right hire.</em></h2></div><p>Four ways we put scarce skills in your business. Select a capability to see how the mandate runs.</p></div>
         <div className="ex-capability-grid">
@@ -197,7 +191,6 @@ export function CapabilitiesSwitcher({ services, stage = false }) {
             ))}
           </div>
         </div>
-      </div>
       </div>
     </section>
   );
@@ -226,7 +219,7 @@ export function CorePillars({ differentiators }) {
 
 export function DirectContact() {
   return (
-    <section className="ex-contact" id="contact" data-stage="stars" aria-labelledby="contact-heading">
+    <section className="ex-contact" id="contact" aria-labelledby="contact-heading">
       <div className="ex-shell">
         <div className="ex-contact-top"><p className="ex-kicker">Your next appointment starts here</p><Icon name="mail" /></div>
         <h2 id="contact-heading">Initiate a<br /><em>Confidential Discussion.</em></h2>
@@ -238,7 +231,7 @@ export function DirectContact() {
 
 export function LandingFooter({ logo }) {
   return (
-    <footer className="ex-footer" data-stage="roots">
+    <footer className="ex-footer">
       <div className="ex-shell">
         <div className="ex-footer-top">{logo}<p>Talent Tree Consulting · Established 2013 · South Africa · Niche-skills recruitment and executive search</p><nav aria-label="Company information"><a href="/profile">Company profile</a><a href="/profile/finance">Finance profile</a><a href="/downloads">Terms of business</a><a href="/staff" rel="nofollow">Staff sign-in</a></nav></div>
         <p className="ex-footer-wordmark" aria-hidden="true">Talent Tree</p>

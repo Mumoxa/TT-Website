@@ -138,36 +138,28 @@ and skip link.
 - `@media print` flattens the dark bands to paper, opens every collapsed
   panel and hides the controls, so the page doubles as the PDF profile.
 
-## Home-page scroll stage
+## Home page: hero tree and its tiles
 
-The home page (`/`) only, from 900px wide and when the visitor has not asked for
-reduced motion, runs a single scroll-driven WebGL scene behind its dark bands
-(hero, numbers, capabilities, method, contact, footer). Code: `src/landing/scene/`
-(`TreeScene.js` is lazy-loaded with `three`; it is never in the main bundle and
-never downloaded on any other route).
+Home page (`/`) only. Shaped by the taste skill's rules for a service firm
+(github.com/Leonxlnx/taste-skill): one hero entrance, at most two moments, hover
+lifts of 2px, no tilt, nothing that moves because the page scrolled outside its
+own section.
 
-- One persistent scene of ~900 azure points. It grows into a circuit tree (the
-  idea in the logo), then reshapes per section: market field → a single
-  specialist, a leadership arc, a mapped sphere, a team of six; then the method
-  as a funnel — the brief, the market, the shortlist, the hire; then a
-  constellation behind contact and a small tree behind the footer wordmark.
-- Capabilities and method are pinned: scroll steps through 01–04. The tabs and
-  step buttons stay real controls; choosing one scrolls to its step. The method
-  shows giant outline numerals 1–4 that fill as steps complete.
-- Nine glass icon tiles orbit the scene (`src/landing/scene/tiles.js`): the four
-  capabilities, four partner sectors and "Brief a mandate". Hover lifts and lights a
-  tile and names it; click jumps to that capability step, opens the mandate book at
-  that mandate, or goes to contact. Tiles only react over open dark stage and never
-  over page controls, and every destination is also reachable through normal links,
-  tabs and buttons (tiles are a pointer shortcut, not the only route).
-- A glowing glass card follows the scene's focus during the pinned steps and
-  previews the current capability or method step (existing copy, aria-hidden).
-- Light bands stay opaque paper/white and slide over the stage.
-- Colour stays within the accent family (azure → pale/cyan/sky tints); type,
-  tokens and buttons are unchanged.
-- Fallbacks: narrow screens, reduced motion, or no WebGL → the same dark bands
-  with a static ink gradient; capabilities and method are ordinary tab/step
-  controls; numbers render without rolling.
+- **Hero (from 900px wide):** two columns — copy and both actions on the left,
+  a circuit tree (the idea in the logo) on the right. WebGL, lazy-loaded
+  (`src/landing/hero/HeroTree.js`), confined to the hero, sized to the exact
+  device-pixel box so it stays sharp at 125%/150% Windows scaling. It grows once
+  on load and rests: no spin, drift or scroll motion; the loop sleeps when idle.
+- **Tiles:** nine real `<button>`s with SVG icons (`HeroStage.jsx`) on the tree's
+  branch tips, placed clear of every line of copy and inside the content edges;
+  as many as fit, in priority order (capabilities, Brief a mandate, sectors).
+  Hover/focus: lift 2px, azure edge and glow, name label, a light pulse up the
+  branch. Click: the capability tab, the mandate in the mandate book, or contact.
+- **Moments:** the method ("Brief to signed offer") is the one pinned section
+  (numerals fill 1–4 on the left, the step on a glass panel on the right), and the
+  numbers band rolls once. Capabilities are ordinary tabs.
+- **Fallbacks:** below 900px no tree or tiles (the hero is copy and actions);
+  reduced motion keeps the tree and tiles still and unpins the method.
 
 ## Motion
 
