@@ -9,7 +9,8 @@
  * The public GitHub repository must not contain real candidate test keys.
  */
 import {normalizeScreening, ScreeningValidationError} from '../../../src/assessments/screening.js';
-import {identityHash,encryptId,maskId,publicScreening,PrivacyConfigurationError} from '../../lib/candidate-privacy.js';
+import {identityHash,encryptId,maskId,publicScreening,PrivacyConfigurationError,decryptPrivate} from '../../lib/candidate-privacy.js';
+import { buildOverview } from '../../lib/candidate-overview.js';
 import {assertPracticeIsolation,assertPrepIsolation} from '../../lib/practice-isolation.js';
 import {prepForSlug} from '../../../src/assessments/prep/index.js';
 import {practiceForSlug} from '../../../src/assessments/practice-tables.js';
@@ -475,6 +476,40 @@ async function finalizeAttempts(db) {
   for(const a of resultRows(missing))await gradeAndStore(db,a.id);
 }
 
+/* Candidate overview: every attempt grouped by person across assessments (functions/lib/candidate-overview.js).
+   A person is matched by their ID number, decrypted here and turned into a keyed hash; the ID itself never leaves
+   the server. Rows without a stored ID fall back to the email address. Read-only; one audit event. */
+async function adminPeople(db, env) {
+  if (typeof env.ASSESSMENT_ID_HASH_KEY !== 'string' || env.ASSESSMENT_ID_HASH_KEY.length < 32) return failure('Identity matching is not configured.', 503);
+  await finalizeAttempts(db);
+  const rows = resultRows(await db.prepare(
+    'SELECT a.id AS attempt_id, a.status, a.started_at_ms, a.closed_at_ms, a.definition_id, d.slug, d.title, d.client_name, ' +
+    'c.first_name, c.surname, c.email, c.id_number_encrypted, ' +
+    'COALESCE((SELECT h.attempt_number FROM assessment_identity_attempts h WHERE h.candidate_id=c.id),1) AS attempt_number, ' +
+    '(SELECT f.form_label FROM assessment_forms f WHERE f.version_id=a.version_id LIMIT 1) AS form_label, ' +
+    'r.overall_score, r.knowledge_score, r.reconciliation_score, r.critical_flags_json, ' +
+    'dd.decision, dd.reason AS decision_reason, dd.decided_by, dd.created_at AS decision_at ' +
+    'FROM attempts a JOIN candidates c ON c.id=a.candidate_id JOIN assessment_definitions d ON d.id=a.definition_id ' +
+    'LEFT JOIN results r ON r.attempt_id=a.id LEFT JOIN assessment_decisions dd ON dd.attempt_id=a.id ' +
+    'ORDER BY a.started_at_ms DESC LIMIT 5000'
+  ).all());
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(env.ASSESSMENT_ID_HASH_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const keyed = async (text) => [...new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(text)))].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+  for (const r of rows) {
+    let material = null, basis = 'email';
+    if (r.id_number_encrypted) {
+      try { material = 'person-id-v1:' + await decryptPrivate(env, r.id_number_encrypted); basis = 'id'; } catch { material = null; }
+    }
+    if (!material) material = 'person-email-v1:' + String(r.email || '').trim().toLowerCase();
+    r.person_key = await keyed(material);
+    r.key_basis = basis;
+    delete r.id_number_encrypted;
+  }
+  await audit(db, 'admin', 'assessment-admin', null, 'assessment.people_viewed');
+  return apiJson({ ok: true, ...buildOverview(rows, { generatedAt: nowIso() }) });
+}
+
 async function adminList(db) {
   // Lazy-finalise expired attempts, including abandoned browser tabs.
   await finalizeAttempts(db);
@@ -796,6 +831,7 @@ export async function onRequest(context) {
         return list;
       }
       if (operation === 'admin/forms' && request.method === 'GET') return await adminFormComparison(db);
+      if (operation === 'admin/people' && request.method === 'GET') return await adminPeople(db, env);
       if (segments[1] === 'comparison' && segments[2] && segments.length === 3 && request.method === 'GET') {
         return await adminComparison(db, segments[2], new URL(request.url).searchParams, env);
       }

@@ -262,3 +262,212 @@
 .tta-admin-login .tta-staff-links button { background: transparent; border: 0; color: var(--accent); padding: 6px 0; font-weight: 600; text-decoration: underline; }
 .tta-admin-login .tta-staff-links button:hover { background: transparent; color: var(--accent-deep, var(--accent)); }
 .tta-admin-login .tta-admin-outline { background: var(--paper-soft); color: var(--ink); border: 1px solid var(--line-strong); }
+
+/* ==========================================================================================================
+   Admin design system v2 (2026-12-11). Principles from Taste Skill's system rules, applied to a data tool:
+   one spacing scale (4-64), one type scale (13 labels, 14 table meta, 15 table text, 16 reading text), sentence
+   case labels (no tracked capitals), one accent (azure) for the primary action, links and focus, a neutral
+   interface, 44px controls, one radius family (sharp: 4/6/8), hairlines instead of boxed cells, visible focus,
+   no sideways scroll on a phone. This layer comes last and overrides the older rules above.
+   ========================================================================================================== */
+.tta-admin-page {
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --a-bg: #f5f6f7; --a-surface: #ffffff; --a-sunken: #f8f9fa;
+  --a-ink: #10222d; --a-ink-2: #2d4250; --a-muted: #546b78; --a-line: #e3e8eb; --a-line-2: #cfd8dd;
+  --a-accent: #006da3; --a-accent-hover: #00567e; --a-accent-soft: #e8f2f8;
+  --a-good: #136c3c; --a-good-soft: #e9f5ee; --a-warn: #8a5300; --a-warn-soft: #fdf3e3; --a-bad: #b42318; --a-bad-soft: #fdecea;
+  --a-r1: 4px; --a-r2: 6px; --a-r3: 8px;
+  --a-ctl: 44px;
+  background: var(--a-bg); color: var(--a-ink);
+  font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+}
+.tta-admin-page :where(h1, h2, h3) { color: var(--a-ink); text-wrap: balance; }
+.tta-admin-shell { width: min(1200px, calc(100% - 2 * var(--s6))); }
+
+/* Header: compact, quiet. */
+.tta-admin-topbar { background: var(--a-surface); border-bottom: 1px solid var(--a-line); color: var(--a-ink); }
+.tta-admin-head-inner { min-height: 64px; }
+.tta-admin-brand img { width: 40px; height: 40px; }
+.tta-admin-brand strong { font: 600 1.05rem/1.1 var(--sans); letter-spacing: 0; color: var(--a-ink); }
+.tta-admin-brand small, .tta-admin-private { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--a-muted); }
+.tta-admin-private a { color: var(--a-accent); }
+
+/* Page title and section tabs. */
+.tta-admin-main { padding-block: var(--s6) var(--s8); }
+.tta-admin-intro { align-items: center; padding-bottom: var(--s5); gap: var(--s4); }
+.tta-admin-intro h1 { font: 600 28px/1.2 var(--sans); letter-spacing: -0.01em; margin: 0 0 var(--s1); }
+.tta-admin-intro p { margin: 0; font-size: 15px; color: var(--a-muted); }
+.tta-admin-kicker { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--a-muted); }
+.tta-admin-nav { gap: var(--s1); margin-bottom: var(--s5); border-bottom: 1px solid var(--a-line-2); }
+.tta-admin-nav button { min-height: var(--ctl, 44px); padding: 0 var(--s4); margin-bottom: -1px; font: 500 15px/1 var(--sans); color: var(--a-muted); border-bottom: 2px solid transparent; border-radius: var(--a-r2) var(--a-r2) 0 0; transition: color .15s, background-color .15s; }
+.tta-admin-nav button:hover { color: var(--a-ink); background: var(--a-surface); }
+.tta-admin-nav button.active { color: var(--a-ink); font-weight: 600; border-bottom-color: var(--a-accent); background: transparent; }
+
+/* Surfaces. */
+.tta-admin-panel, .tta-panel { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: var(--a-r3); padding: var(--s5); margin: 0 0 var(--s5); box-shadow: none; }
+.tta-admin-panel h2, .tta-panel h2 { font: 600 19px/1.3 var(--sans); letter-spacing: 0; margin: 0 0 var(--s2); }
+.tta-admin-panel h3, .tta-card h3 { font: 600 16px/1.35 var(--sans); margin: 0; }
+.tta-admin-panel > p, .tta-panel p { max-width: 72ch; }
+.tta-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s4); }
+.tta-panel-head h2 { margin-bottom: var(--s1); }
+.tta-panel-head p { margin: 0; }
+.tta-stack { display: grid; gap: var(--s5); }
+.tta-stack > .tta-panel { margin: 0; }
+.tta-card { border: 1px solid var(--a-line); border-radius: var(--a-r3); background: var(--a-surface); padding: var(--s5); }
+.tta-card-head { display: flex; justify-content: space-between; gap: var(--s5); align-items: flex-start; margin-bottom: var(--s4); }
+.tta-card-score { display: grid; justify-items: end; gap: var(--s1); text-align: right; }
+.tta-big { font: 600 36px/1 var(--sans); letter-spacing: -0.02em; }
+
+/* Text helpers. */
+.tta-muted { color: var(--a-muted); }
+.tta-small { font-size: 14px; }
+.tta-num { font-variant-numeric: tabular-nums; }
+.tta-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tta-note { margin: 0; padding: var(--s3) var(--s4); background: var(--a-sunken); border-left: 3px solid var(--a-line-2); border-radius: var(--a-r1); font-size: 14px; color: var(--a-ink-2); max-width: 80ch; }
+.tta-empty { color: var(--a-muted); padding: var(--s5) 0; margin: 0; }
+.tta-admin-muted { color: var(--a-muted); font-size: 14px; }
+.tta-admin-page :is(.tta-report-summary-label, .tta-handoff-text h3, .tta-marking-form label, .tta-handoff-evidence summary) { letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 600; }
+.tta-admin-score-breakdown dt { font-size: 13px; text-transform: none; color: var(--a-muted); }
+
+/* Buttons: one primary (filled accent), one secondary (outlined), one quiet link-style. */
+.tta-btn, .tta-admin-form button, .tta-admin-login button, .tta-admin-action-row button:not(.tta-admin-outline), .tta-admin-generated button, .tta-comp-controls > button, .tta-admin-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--a-ctl); padding: 0 var(--s5); border-radius: var(--a-r2);
+  font: 600 15px/1 var(--sans); letter-spacing: 0; text-decoration: none; cursor: pointer;
+  background: var(--a-accent); color: #fff; border: 1px solid var(--a-accent);
+  transition: background-color .15s, border-color .15s, transform .08s;
+}
+.tta-btn:hover, .tta-admin-form button:hover, .tta-admin-login button:hover, .tta-comp-controls > button:hover, .tta-admin-cta:hover { background: var(--a-accent-hover); border-color: var(--a-accent-hover); }
+.tta-btn:active, .tta-admin-outline:active { transform: translateY(1px); }
+.tta-btn--secondary, .tta-admin-outline, .tta-comp-controls > button.tta-admin-outline, .tta-admin-login .tta-admin-outline {
+  background: var(--a-surface); color: var(--a-ink); border: 1px solid var(--a-line-2);
+  min-height: var(--a-ctl); padding: 0 var(--s4); border-radius: var(--a-r2); font: 600 15px/1 var(--sans); cursor: pointer;
+}
+.tta-btn--secondary:hover, .tta-admin-outline:hover { background: var(--a-sunken); border-color: var(--a-muted); color: var(--a-ink); }
+.tta-btn--quiet { background: transparent; border-color: transparent; color: var(--a-accent); padding: 0 var(--s2); }
+.tta-btn--quiet:hover { background: var(--a-accent-soft); border-color: transparent; color: var(--a-accent-hover); }
+.tta-btn--sm { min-height: 36px; padding: 0 var(--s3); font-size: 14px; }
+:is(.tta-btn, .tta-admin-outline, .tta-admin-form button):disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.tta-link, .tta-admin-textbutton { background: none; border: 0; padding: 0; color: var(--a-accent); font: 600 15px/1.4 var(--sans); text-align: left; cursor: pointer; text-decoration: none; }
+.tta-link:hover, .tta-admin-textbutton:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tta-back { margin-bottom: var(--s4); }
+
+/* Fields. */
+.tta-toolbar { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); align-items: flex-end; margin-bottom: var(--s3); }
+.tta-field { display: grid; gap: var(--s1); min-width: 180px; }
+.tta-field--grow { flex: 1 1 260px; }
+.tta-field > span, .tta-admin-form label, .tta-comp-controls label { font: 500 13px/1.3 var(--sans); color: var(--a-ink-2); letter-spacing: 0; text-transform: none; }
+.tta-field :is(input, select), .tta-admin-form :is(input, select, textarea), .tta-admin-login input, .tta-comp select, .tta-comp input:not([type=checkbox]):not([type=radio]), .tta-comp textarea {
+  min-height: var(--a-ctl); padding: 0 var(--s3); border: 1px solid var(--a-line-2); border-radius: var(--a-r2);
+  background: var(--a-surface); color: var(--a-ink); -webkit-text-fill-color: var(--a-ink); font: 400 15px/1.4 var(--sans); width: 100%;
+}
+.tta-admin-form textarea, .tta-comp textarea { padding: var(--s3); min-height: 96px; line-height: 1.55; }
+.tta-field :is(input, select):hover, .tta-admin-form :is(input, select, textarea):hover { border-color: var(--a-muted); }
+
+/* Tables: hairline rows, no boxed cells, sentence-case headers, right-aligned numbers. */
+.tta-table-wrap, .tta-admin-table-scroll { overflow-x: auto; margin: 0 calc(-1 * var(--s5)); padding: 0 var(--s5); }
+.tta-table, .tta-admin-table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--sans); }
+.tta-admin-table { min-width: 0; }
+.tta-table th, .tta-admin-table th {
+  background: transparent; text-align: left; vertical-align: bottom; padding: var(--s2) var(--s3);
+  font: 600 13px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--a-muted);
+  border: 0; border-bottom: 1px solid var(--a-line-2); white-space: nowrap;
+}
+.tta-table td, .tta-admin-table td { padding: var(--s3); border: 0; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
+.tta-table tbody tr:hover, .tta-admin-table tbody tr:hover { background: var(--a-sunken); }
+.tta-table td small, .tta-admin-table td small { display: block; color: var(--a-muted); font-size: 14px; opacity: 1; margin-top: 2px; }
+.tta-table .is-num, .tta-admin-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tta-table .is-action, .tta-admin-table .is-action { text-align: right; width: 1%; white-space: nowrap; }
+.tta-table--compact td { padding: var(--s2) var(--s3); }
+.tta-table tr.is-best td { background: var(--a-accent-soft); }
+.tta-results-table th:first-child { width: auto; }
+
+/* Chips, ranks, tags, stats, leaders. */
+.tta-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tta-chips li { display: inline-flex; align-items: baseline; gap: var(--s2); padding: var(--s1) var(--s2); border: 1px solid var(--a-line); border-radius: var(--a-r2); background: var(--a-sunken); font-size: 14px; }
+.tta-chips li.is-first { border-color: var(--a-accent); background: var(--a-accent-soft); }
+.tta-chips .tta-num { font-weight: 700; }
+.tta-chip-name { color: var(--a-ink-2); }
+.tta-chip-rank { color: var(--a-muted); font-size: 13px; }
+.tta-rank { display: inline-block; padding: 2px var(--s2); border-radius: var(--a-r1); background: var(--a-sunken); border: 1px solid var(--a-line); font-size: 13px; font-weight: 600; color: var(--a-ink-2); }
+.tta-rank.is-first { background: var(--a-accent-soft); border-color: var(--a-accent); color: var(--a-accent-hover); }
+.tta-tag { display: inline-block; margin-left: var(--s2); padding: 1px 6px; border-radius: var(--a-r1); background: var(--a-accent-soft); color: var(--a-accent-hover); font-size: 13px; font-weight: 600; }
+.tta-tag.is-warn { background: var(--a-warn-soft); color: var(--a-warn); }
+.tta-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); margin: 0; }
+.tta-stats > div { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: var(--a-r3); padding: var(--s4); display: grid; gap: var(--s1); }
+.tta-stats dt { font-size: 13px; color: var(--a-muted); }
+.tta-stats dd { margin: 0; font: 600 26px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.tta-leaders { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s3); }
+.tta-leaders li { display: grid; gap: var(--s1); padding: var(--s4); border: 1px solid var(--a-line); border-radius: var(--a-r3); }
+.tta-person-head h2 { font: 600 26px/1.2 var(--sans); margin: 0 0 var(--s1); }
+.tta-person-head p { margin: 0; }
+.tta-person .tta-stats { margin: var(--s5) 0 var(--s4); }
+.tta-person .tta-note { margin-bottom: var(--s5); }
+
+/* Messages. */
+.tta-admin-error, .tta-admin-success, .tta-alert { padding: var(--s3) var(--s4); margin: 0 0 var(--s4); border-radius: var(--a-r2); font-size: 15px; border: 1px solid; }
+.tta-admin-error, .tta-alert.is-error { background: var(--a-bad-soft); border-color: #f1c4bf; color: var(--a-bad); border-left: 3px solid var(--a-bad); }
+.tta-admin-success { background: var(--a-good-soft); border-color: #bfe0cc; color: var(--a-good); border-left: 3px solid var(--a-good); }
+.tta-admin-flags span { background: var(--a-warn-soft); color: var(--a-warn); border: 1px solid #efd3a6; border-radius: var(--a-r1); font-size: 13px; }
+
+/* Score tiles in the single-attempt report. */
+.tta-admin-score-row > div { border-color: var(--a-line); border-radius: var(--a-r3); background: var(--a-surface); }
+.tta-admin-score-row small { font-size: 13px; color: var(--a-muted); }
+.tta-admin-score-row strong { font: 600 clamp(24px, 2.4vw, 32px)/1 var(--sans); }
+.tta-admin-report-heading { border-radius: var(--a-r3); border-top-width: 3px; background: var(--a-surface); }
+.tta-admin-report-heading h1 { font-family: var(--sans); font-weight: 600; font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.01em; }
+
+/* Sign-in card (also /staff). */
+.tta-admin-login { background: var(--a-surface); border: 1px solid var(--a-line); border-top: 3px solid var(--a-accent); border-radius: var(--a-r3); padding: var(--s6); }
+.tta-admin-login h1 { font: 600 28px/1.2 var(--sans); letter-spacing: -0.01em; }
+.tta-admin-login form { gap: var(--s3); }
+.tta-staff-tools a { border-radius: var(--a-r3); border-color: var(--a-line-2); transition: border-color .15s, transform .15s; }
+.tta-staff-tools a:hover { transform: translateY(-2px); }
+
+/* Focus: one ring everywhere. */
+.tta-admin-page :is(a, button, input, select, summary, textarea, [tabindex]):focus-visible { outline: 2px solid var(--a-accent); outline-offset: 2px; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) { .tta-admin-page * { transition: none !important; transform: none !important; } }
+
+/* Phone: stack table rows into labelled cards; no sideways scroll; full-width controls. */
+@media (max-width: 640px) {
+  .tta-admin-shell { width: calc(100% - 2 * var(--s4)); }
+  .tta-admin-main { padding-top: var(--s5); }
+  .tta-admin-intro { flex-direction: row; align-items: flex-start; }
+  .tta-admin-intro h1 { font-size: 24px; }
+  .tta-admin-nav { gap: 0; }
+  .tta-admin-nav button { padding: 0 var(--s3); font-size: 14px; }
+  .tta-admin-panel, .tta-panel, .tta-card { padding: var(--s4); }
+  .tta-table-wrap, .tta-admin-table-scroll { margin: 0; padding: 0; overflow: visible; }
+  .tta-field, .tta-field--grow { flex: 1 1 100%; min-width: 0; }
+  .tta-panel-head, .tta-card-head { flex-direction: column; }
+  .tta-card-score { justify-items: start; text-align: left; }
+  .tta-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tta-table, .tta-table tbody, .tta-table tr, .tta-table td { display: block; width: 100%; }
+  .tta-table tr { padding: var(--s3) 0; border-bottom: 1px solid var(--a-line-2); }
+  .tta-table td { border: 0; padding: var(--s1) 0; text-align: left !important; display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); align-items: baseline; }
+  .tta-table td[data-label]::before { content: attr(data-label); font-size: 13px; color: var(--a-muted); }
+  .tta-table td:not([data-label]) { display: block; }
+  .tta-table td.is-action { width: auto; padding-top: var(--s2); }
+  .tta-table td.is-action .tta-btn { width: 100%; }
+  .tta-results-table td:nth-child(4) { grid-column: auto; }
+  .tta-results-table td:first-child, .tta-results-table td:nth-child(2), .tta-results-table td:last-child { grid-column: 1 / -1; }
+  .tta-results-table td:last-child .tta-btn { width: 100%; }
+  .tta-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tta-stats dd { font-size: 22px; }
+  .tta-mobile-label { font-size: 13px !important; color: var(--a-muted); }
+  .tta-admin-login { padding: var(--s5); }
+}
+@media print { .tta-admin-page { background: #fff; } .tta-btn, .tta-admin-nav, .tta-toolbar { display: none !important; } }
+/* Dropdowns show their arrow; the last stacked row on a phone has no second rule. */
+.tta-admin-page select { appearance: none; -webkit-appearance: none; padding-right: 40px !important; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23546b78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; }
+@media (max-width: 640px) { .tta-table tbody tr:last-child { border-bottom: 0; } }
+@media (max-width: 560px) {
+  .tta-results-table td.is-action, .tta-results-table td.is-num { width: auto; text-align: left; white-space: normal; }
+  .tta-results-table td.is-action .tta-btn { width: 100%; }
+  .tta-results-table tr { padding: var(--s4) 0; gap: var(--s2) var(--s4); }
+  .tta-results-table tbody tr:hover { background: transparent; }
+  .tta-results-table td { border-bottom: 0 !important; }
+}
