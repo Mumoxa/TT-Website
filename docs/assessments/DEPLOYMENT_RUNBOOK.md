@@ -223,3 +223,17 @@ starts, saves and submits are refused, while saved answers are kept.
   wording is marked draft pending POPIA review.
 - Retention follows the AP/AR retained-results policy (no fixed deletion period).
 - A screen-reader pass has not been done.
+
+## Staff sign-in (added 2026-12-11)
+
+Status: implemented and tested locally (unit tests and a browser run with a stubbed email provider). **Not yet verified on a Cloudflare deployment or with a real inbox.**
+
+- Page: `/staff`, linked as "Staff sign-in" in the home page footer. Both `/admin/assessments` and `/admin/offers` send unsigned visitors there.
+- Who: only addresses ending exactly in `@talenttree.co.za`. A 6-digit code is emailed through Resend; it expires in 10 minutes, works once, only in the browser that asked for it, and locks after 5 wrong tries. Code requests are limited to 5 per address and 10 per network source per 15 minutes.
+- Session: 8 hours, one session for both tools; "Sign out" on `/staff` revokes it.
+- Encryption: the pending sign-in and the session are AES-256-GCM encrypted cookies (HttpOnly, Secure, SameSite=Strict). The code is kept only as an HMAC inside the encrypted cookie. Keys are derived (HKDF) from `STAFF_AUTH_SECRET`, or from `ASSESSMENT_ADMIN_KEY` if that is not set. Changing either signs everyone out. The code itself is plain text inside the email, as with any emailed code.
+- Storage: single use, wrong tries, throttling and sign-outs are rows in the existing `audit_events` table with hashed identifiers only (no address, no code). **No migration.**
+- Configuration it needs on the Pages project (production and preview): `RESEND_API_KEY` and `ASSESSMENT_FROM_EMAIL` (the same ones the result emails use), plus `ASSESSMENT_DB`. Optional: `STAFF_AUTH_SECRET` (a long random value) to keep staff sessions independent of the admin key.
+- Shared admin keys: **switched off**. `ASSESSMENT_ADMIN_KEY` and `ADMIN_KEY` sign-in work again only when the variable `ALLOW_ADMIN_KEY_LOGIN` is `true` (emergency use, for example if email delivery fails). Leave it unset normally. Production reads variables from the Pages project settings, so set it there and redeploy.
+- Before relying on it: on the preview deployment of the pull request, request a code for a real @talenttree.co.za mailbox, sign in, open both tools, sign out. Repeat once on production after merging.
+- Known limits: anyone who controls any @talenttree.co.za mailbox (including shared ones such as hello@) can sign in; admin actions are still audited as `assessment-admin`, not per person.

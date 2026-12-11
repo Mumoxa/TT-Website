@@ -246,3 +246,19 @@
 @media print {
   .tta-admin-topbar, .tta-admin-nav, .tta-comp-controls, .tta-comp-manual, .no-print { display: none !important; }
 }
+
+/* Staff sign-in (/staff) and the sign-in prompts in the admin tools. */
+.tta-admin-private a { color: inherit; text-decoration: underline; }
+.tta-admin-cta { display: inline-block; margin: 6px 0 4px; padding: 12px 18px; background: var(--ink-deep); color: var(--white); font-weight: 600; text-decoration: none; border: 1px solid var(--ink-deep); }
+.tta-admin-cta:hover, .tta-admin-cta:focus-visible { background: var(--accent); border-color: var(--accent); }
+.tta-staff-key { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.tta-staff-code { font: 700 1.6rem/1 ui-monospace, Consolas, monospace !important; letter-spacing: 0.4em; text-align: center; }
+.tta-staff-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.tta-staff-tools { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 10px; }
+.tta-staff-tools a { display: grid; gap: 4px; padding: 15px 16px; border: 1px solid var(--line-strong); background: var(--white); color: var(--ink); text-decoration: none; }
+.tta-staff-tools a:hover, .tta-staff-tools a:focus-visible { border-color: var(--accent); outline: none; }
+.tta-staff-tools span { color: var(--muted); font-size: 0.82rem; }
+.tta-admin-login :is(input, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tta-admin-login .tta-staff-links button { background: transparent; border: 0; color: var(--accent); padding: 6px 0; font-weight: 600; text-decoration: underline; }
+.tta-admin-login .tta-staff-links button:hover { background: transparent; color: var(--accent-deep, var(--accent)); }
+.tta-admin-login .tta-admin-outline { background: var(--paper-soft); color: var(--ink); border: 1px solid var(--line-strong); }

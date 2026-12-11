@@ -13,7 +13,7 @@ async function setup() {
   const now = new Date().toISOString();
   db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,600,?,?,?,?)').run('definition','synthetic','Demo','Synthetic test','version','published',now,now);
   db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)').run('version','definition','v1',JSON.stringify(SYNTHETIC.question_payload),JSON.stringify(SYNTHETIC.scoring_key),'v1',now,now);
-  const env = { ASSESSMENT_ID_HASH_KEY:'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY:btoa('0'.repeat(32)), ASSESSMENT_DB: db, ADMIN_KEY: 'synthetic-local-key', ASSESSMENT_ADMIN_KEY: 'independent-assessment-key' };
+  const env = { ASSESSMENT_ID_HASH_KEY:'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY:btoa('0'.repeat(32)), ASSESSMENT_DB: db, ADMIN_KEY: 'synthetic-local-key', ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'independent-assessment-key' };
   async function call(path, body, cookie, extra = {}) {
     const headers = { Origin: origin, 'CF-Connecting-IP': '192.0.2.1', ...extra };
     if (cookie) headers.Cookie = cookie;

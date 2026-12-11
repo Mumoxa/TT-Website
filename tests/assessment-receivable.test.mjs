@@ -136,7 +136,7 @@ async function setup(slug = 'ar-clerk-v1') {
     .run('ar', slug, 'Talent Tree', 'Accounts Receivable Clerk Assessment', 'arv1', 'published', at, at);
   db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)')
     .run('arv1', 'ar', 'v1', JSON.stringify(AR_SHAPE), JSON.stringify(AR_SHAPE_KEY), 'battery-v2', at, at);
-  const env = { ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
+  const env = { ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
   async function call(path, data, cookie, admin = false) {
     const response = await onRequest({ env, request: new Request(origin + '/api/assessment/' + path, {
       method: data === undefined ? 'GET' : 'POST',
@@ -486,7 +486,7 @@ test('candidate prose is trimmed but keeps the lines the candidate wrote', () =>
 
 async function emptyHarness() {
   const db = database();
-  const env = { ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
+  const env = { ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
   async function call(path, data, cookie, admin = false) {
     const response = await onRequest({ env, request: new Request(origin + '/api/assessment/' + path, {
       method: data === undefined ? 'GET' : 'POST',

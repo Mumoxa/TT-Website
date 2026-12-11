@@ -94,6 +94,7 @@ function Field({ label, children, hint }) {
 
 export default function AdminApp() {
   const [state, setState] = useState('checking'); // checking | login | ready | error
+  const [keyLogin, setKeyLogin] = useState(false); // emergency key form, only when the server allows it
   const [configMessage, setConfigMessage] = useState('');
   const [authError, setAuthError] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
@@ -134,9 +135,10 @@ export default function AdminApp() {
   useEffect(() => {
     (async () => {
       try {
+        fetch('/api/staff/session', { cache: 'no-store' }).then((r) => r.json()).then((v) => setKeyLogin(Boolean(v.key_login_enabled))).catch(() => {});
         const res = await fetch('/api/admin/session');
         if (res.status === 503) {
-          setConfigMessage('This deployment has not been given the internal ADMIN_KEY yet.');
+          setConfigMessage('Staff sign-in is not configured on this deployment yet.');
           setState('error');
           return;
         }
@@ -307,8 +309,10 @@ export default function AdminApp() {
         <Header />
         <div className="adm-card adm-card--narrow">
           <h1 className="adm-title">Offer delivery — internal</h1>
-          <p className="adm-hint">Enter the Talent Tree internal access key to continue.</p>
-          <form onSubmit={submitLogin} className="adm-stack">
+          <p className="adm-hint">Sign in with your Talent Tree email address. We email you a one-time code.</p>
+          <a className="button adm-cta" href="/staff?next=/admin/offers"><span>Staff sign-in</span></a>
+          {keyLogin && <form onSubmit={submitLogin} className="adm-stack">
+            <p className="adm-hint">Emergency key sign-in is switched on for this deployment.</p>
             <Field label="Access key">
               <input
                 type="password"
@@ -325,9 +329,9 @@ export default function AdminApp() {
               </p>
             )}
             <button type="submit" className="button adm-cta" disabled={authBusy || !authKey}>
-              <span>{authBusy ? 'Checking…' : 'Unlock'}</span>
+              <span>{authBusy ? 'Checking…' : 'Unlock with key'}</span>
             </button>
-          </form>
+          </form>}
         </div>
       </div>
     );

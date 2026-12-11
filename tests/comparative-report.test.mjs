@@ -376,7 +376,7 @@ async function batteryFixture(db) {
 
 function routeSetup() {
   const db = database();
-  const env = { ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
+  const env = { ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32)) };
   const call = async (path, data, cookie, extra = {}) => {
     const response = await onRequest({ env, waitUntil() {}, request: new Request(origin + '/api/assessment/' + path, {
       method: data === undefined ? 'GET' : 'POST',
@@ -439,7 +439,7 @@ test('comparison endpoint never derives age or exposes ID or birth-date digits',
   const db = database();
   const at = new Date().toISOString();
   const PII = btoa('1'.repeat(32));
-  const env = { ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: PII };
+  const env = { ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: PII };
   const vA = validateBattery({ question_payload: structuredClone(FORM_A), scoring_key: structuredClone(FORM_A_KEY) });
   db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,1200,?,?,?,?)').run('def-age', 'age-v1', 'Synthetic Client', 'Privacy Synthetic', 'vA', 'published', at, at);
   db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)').run('vA', 'def-age', 'vA', JSON.stringify(vA.question_payload), JSON.stringify(vA.scoring_key), vA.engine, at, at);

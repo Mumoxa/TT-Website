@@ -9,7 +9,7 @@ async function setup() {
  const db=database(),at=new Date().toISOString();
  db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,600,?,?,?,?)').run('open','ap-clerk-v1','Talent Tree','Accounts Payable Clerk Assessment','version','published',at,at);
  db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)').run('version','open','v1',JSON.stringify(SYNTHETIC.question_payload),JSON.stringify(SYNTHETIC.scoring_key),'test',at,at);
- const env={ASSESSMENT_DB:db,ASSESSMENT_ADMIN_KEY:'synthetic-admin',ASSESSMENT_ID_HASH_KEY:'synthetic-key-with-at-least32-characters-for-tests',ASSESSMENT_PII_KEY:btoa('0'.repeat(32))};
+ const env={ASSESSMENT_DB:db,ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY:'synthetic-admin',ASSESSMENT_ID_HASH_KEY:'synthetic-key-with-at-least32-characters-for-tests',ASSESSMENT_PII_KEY:btoa('0'.repeat(32))};
  async function call(path,data,cookie){const response=await onRequest({env,request:new Request(origin+'/api/assessment/'+path,{method:data===undefined?'GET':'POST',headers:{Origin:origin,...(cookie?{Cookie:cookie}:{}),'CF-Connecting-IP':'192.0.2.5'},body:data===undefined?undefined:JSON.stringify(data)})});return {status:response.status,data:await response.json(),cookie:response.headers.get('set-cookie')?.split(';')[0]};}
  const fields={assessment_slug:'ap-clerk-v1',first_name:'Synthetic',surname:'Candidate',email:'open@example.invalid',consent_acknowledged:true,...screeningFixture()};
  return {db,env,call,fields};
