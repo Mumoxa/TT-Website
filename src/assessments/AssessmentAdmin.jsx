@@ -6,6 +6,7 @@ import { ReconciliationSpreadsheet } from './Spreadsheet.jsx';
 import { Workbook } from './Workbook.jsx';
 import { PersonalityDossier } from './PersonalityDossier.jsx';
 import { ComparativeReport } from './ComparativeReport.jsx';
+import CandidateOverview, { emptyOverviewState } from './CandidateOverview.jsx';
 import './admin-assessments.css';
 
 async function request(path, { method = 'GET', body, login = false } = {}) {
@@ -215,7 +216,7 @@ function ResultReport({ report, onBack, onRecorded }) {
   const actions = Object.entries(report.responses.structured?.actions || {});
   return <article className="tta-admin-report">
     <div className="tta-admin-action-row no-print">
-      <button onClick={onBack} className="tta-admin-outline">← All results</button>
+      <button type="button" onClick={onBack} className="tta-admin-outline">← Back</button>
       <button onClick={printReport}>Print / Save PDF</button>
     </div>
     <div className="tta-admin-report-heading">
@@ -332,6 +333,8 @@ function Workspace({ onExpired }) {
   const [privacyApproved,setPrivacyApproved]=useState(false);
   const [approvalReference,setApprovalReference]=useState('');
   const [tab, setTab] = useState('results');
+  const [people, setPeople] = useState(emptyOverviewState);
+  const [resultFilter, setResultFilter] = useState('all');
   const [formData, setFormData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -404,8 +407,10 @@ function Workspace({ onExpired }) {
     finally { setBusy(false); }
   }
 
+  const assessmentTitles = [...new Set(records.attempts.map((a) => a.title))].sort();
   const visible = records.attempts.filter((a) =>
-    [a.first_name, a.surname, a.email, a.client_name, a.title].join(' ').toLowerCase().includes(search.toLowerCase()));
+    [a.first_name, a.surname, a.email, a.client_name, a.title].join(' ').toLowerCase().includes(search.toLowerCase())
+    && (resultFilter === 'all' || a.title === resultFilter));
 
   if (activeReport) return <main className="tta-admin-shell">
     <ResultReport report={activeReport}
@@ -413,44 +418,53 @@ function Workspace({ onExpired }) {
       onRecorded={async () => { setActiveReport(await request('report/' + activeReport.attempt.id)); }} />
   </main>;
 
+  const TABS = [
+    ['results', 'Results'],
+    ['candidates', 'Candidates'],
+    ['comparison', 'Comparative report'],
+    ['forms', 'Form comparison'],
+    ['invitations', 'Invitations'],
+    ['publish', 'Setup'],
+  ];
   return <main className="tta-admin-shell tta-admin-main">
     <div className="tta-admin-intro">
-      <div><span className="tta-admin-kicker">Private recruiter reporting</span>
-        <h1>Assessment results</h1>
-        <p>Objective technical and reconciliation results. Candidate records are visible only after secure admin sign-in.</p>
+      <div>
+        <h1>Assessments</h1>
+        <p>Results, candidates and reports. Visible to signed-in Talent Tree staff only.</p>
       </div>
-      <button onClick={() => void load()} className="tta-admin-outline">Refresh results</button>
+      {tab === 'results' && <button type="button" onClick={() => void load()} className="tta-btn tta-btn--secondary">Refresh</button>}
     </div>
-    <div className="tta-admin-nav">
-      {[
-        ['results', 'Results'],
-        ['forms', 'Form comparison'],
-        ['comparison', 'Comparative report'],
-        ['invitations', 'Candidate invitations'],
-        ['publish', 'Assessment setup'],
-      ].map(([key, name]) => <button key={key} className={tab === key ? 'active' : ''}
+    <nav className="tta-admin-nav" aria-label="Assessment sections">
+      {TABS.map(([key, name]) => <button type="button" key={key} className={tab === key ? 'active' : ''} aria-current={tab === key ? 'page' : undefined}
         onClick={() => { setTab(key); setMessage(''); setError(''); if (key === 'forms') { setFormData(null); request('forms').then(setFormData).catch((e) => setError(e.message)); } }}>{name}</button>)}
-    </div>
+    </nav>
     {error && <div role="alert" className="tta-admin-error">{error}</div>}
     {message && <div role="status" className="tta-admin-success">{message}</div>}
     {tab === 'results' && <section className="tta-admin-panel">
-      <div className="tta-admin-filter">
-        <h2>Candidate attempts</h2>
-        <input aria-label="Search assessment results" placeholder="Search candidate, email or client…"
-          value={search} onChange={(e) => setSearch(e.target.value)} />
+      <div className="tta-panel-head"><div><h2>Latest attempts</h2><p className="tta-muted tta-small">The 100 most recent attempts. Candidates shows everyone.</p></div></div>
+      <div className="tta-toolbar">
+        <label className="tta-field tta-field--grow"><span>Search</span>
+          <input type="search" placeholder="Candidate, email or client" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        <label className="tta-field"><span>Assessment</span>
+          <select value={resultFilter} onChange={(e) => setResultFilter(e.target.value)}>
+            <option value="all">All assessments</option>
+            {assessmentTitles.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select></label>
       </div>
       <div className="tta-admin-table-scroll"><table className="tta-admin-table tta-results-table">
-        <thead><tr><th>Candidate</th><th>Attempt</th><th>Status</th><th>Score</th><th>Started</th><th>Report</th></tr></thead>
+        <thead><tr><th scope="col">Candidate</th><th scope="col">Assessment</th><th scope="col">Attempt</th><th scope="col">Status</th><th scope="col" className="is-num">Score</th><th scope="col">Started</th><th scope="col"><span className="tta-sr">Report</span></th></tr></thead>
         <tbody>{visible.length ? visible.map((a) => <tr key={a.id}>
           <td><strong>{a.first_name} {a.surname}</strong><small>{a.email}</small></td>
+          <td><span className="tta-mobile-label" aria-hidden="true">Assessment</span>{a.title}</td>
           <td><span className="tta-mobile-label" aria-hidden="true">Attempt</span>{a.attempt_number||1}{a.form_label ? ' · Form ' + a.form_label : ''}</td>
-          <td><span className="tta-mobile-label" aria-hidden="true">Status</span>{a.status}</td>
-          <td><span className="tta-mobile-label" aria-hidden="true">Score</span>{a.overall_score ?? '—'}</td>
+          <td><span className="tta-mobile-label" aria-hidden="true">Status</span>{({ completed: 'Completed', timed_out: 'Time limit', active: 'In progress', abandoned: 'Not submitted', void: 'Void' })[a.status] || a.status}</td>
+          <td className="is-num"><span className="tta-mobile-label" aria-hidden="true">Score</span>{a.overall_score ?? '—'}</td>
           <td><span className="tta-mobile-label" aria-hidden="true">Started</span>{formattedTime(a.started_at_ms)}</td>
-          <td><button disabled={busy} className="tta-admin-textbutton" onClick={() => openReport(a.id)}>View</button></td>
-        </tr>) : <tr><td colSpan={6}>No candidate attempts found.</td></tr>}</tbody>
+          <td className="is-action"><button type="button" disabled={busy} className="tta-btn tta-btn--secondary tta-btn--sm" onClick={() => openReport(a.id)}>Open report</button></td>
+        </tr>) : <tr><td colSpan={7} className="tta-empty">No attempts match.</td></tr>}</tbody>
       </table></div>
     </section>}
+    {tab === 'candidates' && <CandidateOverview state={people} setState={setPeople} request={request} onOpenReport={openReport} onExpired={onExpired} busy={busy} />}
     {tab === 'forms' && <FormComparison data={formData} />}
     {tab === 'comparison' && <ComparativeReport definitions={records.definitions} />}
     {tab === 'invitations' && <section className="tta-admin-panel">

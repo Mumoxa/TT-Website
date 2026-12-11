@@ -237,3 +237,18 @@ Status: implemented and tested locally (unit tests and a browser run with a stub
 - Shared admin keys: **switched off**. `ASSESSMENT_ADMIN_KEY` and `ADMIN_KEY` sign-in work again only when the variable `ALLOW_ADMIN_KEY_LOGIN` is `true` (emergency use, for example if email delivery fails). Leave it unset normally. Production reads variables from the Pages project settings, so set it there and redeploy.
 - Before relying on it: on the preview deployment of the pull request, request a code for a real @talenttree.co.za mailbox, sign in, open both tools, sign out. Repeat once on production after merging.
 - Known limits: anyone who controls any @talenttree.co.za mailbox (including shared ones such as hello@) can sign in; admin actions are still audited as `assessment-admin`, not per person.
+
+## Candidates view and admin redesign (added 2026-12-11)
+
+- **Candidates tab** in `/admin/assessments` (`GET /api/assessment/admin/people`, `functions/lib/candidate-overview.js`).
+  - What it shows: each person across every assessment they took, their best score and rank in each assessment, every attempt with a link to its report, and who scored best across two or more assessments.
+  - Matching: people are matched by ID number, which is decrypted on the server and turned into a keyed hash; the ID never reaches the browser. Older attempts without a stored ID are matched by email and labelled as such.
+  - Requirements: `ASSESSMENT_ID_HASH_KEY` and `ASSESSMENT_PII_KEY`, the same as candidate registration. No migration. Read-only, with one `assessment.people_viewed` audit event.
+  - Ranking: equal scores share a rank. The "average of best scores" mixes assessments that are not on one scale; the screen says so, and the rank in each assessment is the fairer comparison.
+  - Not included: personality questionnaire results, which are stored separately. Those attempts show as "No score".
+- **Admin design system v2**, the last block in `admin-assessments.css`. Its rules are adapted from Taste Skill's system rules (Leonxlnx/taste-skill, MIT):
+  - one spacing scale and one type scale
+  - sentence-case labels, nothing under 13px
+  - 44px controls and one accent colour
+  - hairline tables that stack into labelled cards on a phone, with no sideways scroll
+  - Taste Skill's own gate was not run: it checks marketing-page rules (hero, photographs, one section per screen) that do not apply to an admin tool.
