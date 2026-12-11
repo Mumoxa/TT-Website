@@ -1,9 +1,83 @@
-# Talent Tree — Frontend Design System
+# Talent Tree: Frontend Design System
 
-The system lives in the token block at the top of `src/styles.css`. Change a
-token there and the whole site (including the CV-Builda tool, which reads the
-same tokens) follows. Nothing below is a second source of truth — it is a map
-of decisions already encoded in the CSS.
+There are two layers.
+
+- **The public layer** (`src/public/public.css` and `src/public/PublicChrome.jsx`)
+  styles the four public pages: `/`, `/profile`, `/profile/finance` and
+  `/downloads`. See "Public pages" below.
+- **The shared system** is the token block at the top of `src/styles.css`. The
+  tools (CV-Builda, specs, offers, assessments, admin, staff) still read it. The
+  sections from "Principles" to "Buttons" describe this layer.
+
+Neither document is a second source of truth. Each is a map of decisions
+already encoded in the CSS.
+
+## Public pages
+
+Everything sits under a `.pub` root class. Inside `.pub` the shared token
+names (`--ink`, `--paper`, `--accent`, `--accent-bright`, `--muted-on-dark`,
+`--serif`, `--sans`, `--ease`) resolve to the public values, so page
+stylesheets keep consuming tokens and the tools are untouched.
+
+- **Colour.** White ground (`#fff`), one dark ink (`#121417`), and the logo's
+  blue (`#0070a8`) as the single flat brand colour, used for full-width bands
+  and small signals. A light grey (`#f2f3f4`) separates bands. There are no
+  gradients, glows, frosted panels or tints of black.
+- **Type.** Schibsted Grotesk for display and interface; Source Serif 4 for
+  reading copy (both self-hosted through `@fontsource`). Sentence case
+  throughout. No tracked capitals, and no italic accent words in headlines.
+- **Shape.** Square corners and no drop shadows. Hierarchy comes from size,
+  weight, rules and position.
+- **Space.** One scale: 4 8 12 16 24 32 48 64 96 144 (`--s1` to `--s10`).
+- **Layout.** A 1320px shell with asymmetric, left-aligned grids. Section
+  heads put the heading left and the prose offset right. Lists are ruled rows
+  or registers (`.pub-register`), never grids of equal cards.
+- **Chrome.** `PubHeader` is a sticky white bar with the page's own section
+  links (`aria-current` follows the scroll) and one call to action. It
+  collapses into a menu at 1100px (`aria-controls="pub-navigation"`, closes
+  on Escape). `PubFooter` is ink, with a solid wordmark, site pages and page
+  links.
+- **Focus.** A two-colour ring (ink outline plus a white halo, inverted on the
+  blue and ink bands) that stays visible on every ground.
+
+### Pages
+
+- **Home (`/`).** The hero line sits left. On the right, from 900px wide, is
+  an SVG circuit tree (`src/landing/hero/HeroStage.jsx`): each branch tip leads
+  to a real `<button>` label that opens a capability tab, a mandate in the
+  register, or contact. Facts are one sentence on the blue band. The mandate
+  book is one disclosure holding a plain register table. The method is the
+  page's one pinned section. Testimonials are typeset quotes in an uneven
+  layout, with no carousel.
+- **Company profile (`/profile`).** A cover with a facts list, then ruled
+  chapters: services accordion, a method tablist, a filterable mandate
+  register (`aria-pressed` filters), reasons, quotes, FAQ, and contact on the
+  blue band. `@media print` flattens the bands so the page prints as the
+  profile.
+- **Finance search (`/profile/finance`).** A comparison table of advertising
+  against search, a pathways tablist with the professional bodies' own logos
+  on white tiles, a six-step method tablist, a filterable client list with
+  appointment disclosures, and a discipline register.
+- **Downloads (`/downloads`).** A download-first page. The Terms of Business
+  appear as a two-row file register (PDF and Word) with real `download` links.
+  A short scope list follows; the full clause text lives only in the
+  documents. The files are static in `public/downloads/` so clients can link
+  them directly. Clause copy lives in `src/downloads/terms.json`, the source
+  for both generated formats (`scripts/build-terms-pdf.py`,
+  `scripts/build-terms-docx.mjs`).
+
+### Motion
+
+Only two moments: the hero tree draws on once (branches, then dots and
+labels), and the home method section pins while its four steps advance.
+Both run only under `prefers-reduced-motion: no-preference`. Everything else
+is a colour or underline change on a real control. There are no scroll
+reveals, hover lifts, marquees or count-ups.
+
+### Sharing
+
+`index.html` carries Open Graph and Twitter card tags. `public/og-image.png`
+is a 1200x630 card set in the site's own type.
 
 ## Principles
 
@@ -86,82 +160,7 @@ Min-height 50px (44px small, 54px drawer CTA), 2px radius, arrow glyph
 slides 4px on hover. All states have visible `:focus-visible` rings that
 switch color per surface.
 
-## Sections
-
-Ghost numerals (01–08) anchor each section top-right at 5% opacity.
-Kicker column + headline column (`0.42fr / 1.28fr`) collapses to a stacked
-kicker at 900px. Light bands alternate `paper-soft / paper`; dark bands
-(hero, numbers, approach, contact, footer) share grain + a single radial
-glow.
-
-The clients section is two tiers on one card language: three flagship cards
-in a 3-up grid, then the wider mandate book in a 2-up grid. `.flagship` and
-`.mandate` share the frame, serif ledger number, outlined relationship tag,
-hover accent rule and bottom-pinned note (grouped selectors — the density
-changes, the vocabulary does not). Mandate cards add a `--muted` uppercase
-meta line (heritage, scale) and `--accent-soft` skill chips; no other colour
-is introduced. Client identities stay anonymised by descriptor.
-
-## Client downloads (`/downloads`)
-
-`src/downloads/downloads.css` is a scoped `td-` extension of the same tokens.
-The page is a download-first client folder styled as a file browser: a dark
-cover with a folder path line, then a light band holding an open "folder
-window" (window chrome, location bar, file rows) listing the Terms of Business
-in two real formats, a short scope band, and a dark contact band. The page is
-deliberately download-forward — the full clause text lives in the documents,
-not as an on-page accordion. The documents are static files in
-`public/downloads/` so clients can link them directly (`...Terms-of-
-Business.pdf` / `.docx`) without opening the SPA. Clause copy lives in
-`src/downloads/terms.json`, the single source of truth for both generated
-formats: the PDF via `scripts/build-terms-pdf.py` and the editable Word copy
-via `scripts/build-terms-docx.mjs`.
-
-## Company profile (`/profile`)
-
-`src/profile/profile.css` is a scoped extension of this system, not a second
-one: every colour, face, radius and duration resolves to the tokens above
-(`tp-` prefix so nothing collides with the marketing site). It reuses the
-site classes for the brand lockup, eyebrow, section kicker, ghost numerals
-and skip link.
-
-- Chapters alternate `paper-soft / paper` with dark `ink-deep` bands for the
-  cover, the mandate method, the fee section and contact — the same
-  light-dark thread the home page uses.
-- The fee calculator is a white card inside a dark band: bars use `--accent`
-  (Talent Tree) against a 28% ink wash (market benchmark), and the saving
-  panel is the one `--accent-soft` moment on the page.
-- Interaction: sticky chapter rail with scrollspy + a 2px `--accent-bright`
-  reading-progress bar, accordions (`aria-expanded`/`aria-controls`), a
-  roving-tabindex stepper (`role="tablist"`), filter chips (`aria-pressed`),
-  clipboard buttons with `role="status"` feedback.
-- `@media print` flattens the dark bands to paper, opens every collapsed
-  panel and hides the controls, so the page doubles as the PDF profile.
-
-## Home page: hero tree and its tiles
-
-Home page (`/`) only. Shaped by the taste skill's rules for a service firm
-(github.com/Leonxlnx/taste-skill): one hero entrance, at most two moments, hover
-lifts of 2px, no tilt, nothing that moves because the page scrolled outside its
-own section.
-
-- **Hero (from 900px wide):** two columns — copy and both actions on the left,
-  a circuit tree (the idea in the logo) on the right. WebGL, lazy-loaded
-  (`src/landing/hero/HeroTree.js`), confined to the hero, sized to the exact
-  device-pixel box so it stays sharp at 125%/150% Windows scaling. It grows once
-  on load and rests: no spin, drift or scroll motion; the loop sleeps when idle.
-- **Tiles:** nine real `<button>`s with SVG icons (`HeroStage.jsx`) on the tree's
-  branch tips, placed clear of every line of copy and inside the content edges;
-  as many as fit, in priority order (capabilities, Brief a mandate, sectors).
-  Hover/focus: lift 2px, azure edge and glow, name label, a light pulse up the
-  branch. Click: the capability tab, the mandate in the mandate book, or contact.
-- **Moments:** the method ("Brief to signed offer") is the one pinned section
-  (numerals fill 1–4 on the left, the step on a glass panel on the right), and the
-  numbers band rolls once. Capabilities are ordinary tabs.
-- **Fallbacks:** below 900px no tree or tiles (the hero is copy and actions);
-  reduced motion keeps the tree and tiles still and unpins the method.
-
-## Motion
+## Motion (shared system)
 
 - One curve: `--ease: cubic-bezier(.22, 1, .36, 1)`; durations 180/320/640ms.
 - Scroll reveals: 16px rise + fade, staggered per list item.

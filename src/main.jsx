@@ -8,9 +8,15 @@ import '@fontsource/fraunces/latin-400.css';
 import '@fontsource/fraunces/latin-400-italic.css';
 import '@fontsource/fraunces/latin-500.css';
 import talentTreeLogo from '../Talent Tree Logo 2026 (1).png';
+import '@fontsource/schibsted-grotesk/latin-400.css';
+import '@fontsource/schibsted-grotesk/latin-500.css';
+import '@fontsource/schibsted-grotesk/latin-600.css';
+import '@fontsource/schibsted-grotesk/latin-700.css';
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/source-serif-4/latin-600.css';
 import './styles.css';
 import './landing.css';
-import { Arrow, CTA, Icon } from './landing/Primitives.jsx';
+import { PubArrow, PubLogo } from './public/PublicChrome.jsx';
 import { LandingHeader, ExecutiveHero, ValueMetrics, PartnerBento, CapabilitiesSwitcher, CorePillars, DirectContact, LandingFooter } from './landing/ExecutiveSections.jsx';
 import { usePinnedSteps, useStageMode, useWideScreen } from './landing/scroll.js';
 import { HeroStage } from './landing/hero/HeroStage.jsx';
@@ -133,7 +139,7 @@ const mandateBook = [
     meta: 'Division of a JSE-listed retail conglomerate',
     lead: 'Trusted by the highly specialised fintech and credit support division of Southern Africa’s largest retail conglomerate for top-tier technical hires. The same standing carries upward: high-profile executive search mandates for the overarching JSE-listed group holding structure.',
     focus: ['Data', 'Cloud AI', 'Analytics', 'Executive search'],
-    note: 'Centralised tech systems, transactional scoring models and strategic data infrastructure behind two of the country’s most prominent consumer lending and retail store card brands — plus future-ready C-suite appointments.',
+    note: 'Centralised tech systems, transactional scoring models and strategic data infrastructure behind two of the country’s most prominent consumer lending and retail store card brands, plus future-ready C-suite appointments.',
   },
   {
     number: '10',
@@ -169,14 +175,14 @@ const mandateBook = [
     meta: 'Newly incorporated · International backing',
     lead: 'Tasked with the hiring agenda at a prominent, newly incorporated corporate investment vehicle backed by international technical partners. We lead critical mandates for its finance and management teams as the business is built around the acquisition.',
     focus: ['Finance', 'Management'],
-    note: 'Supporting a historic JSE-announced R215 million carve-out — nine quarry and ready-mix concrete plants acquired from a major listed mining group to build a newly independent heavy industry giant.',
+    note: 'Supporting a historic JSE-announced R215 million carve-out: nine quarry and ready-mix concrete plants acquired from a major listed mining group to build a newly independent heavy industry giant.',
   },
 ];
 
 const stats = [
   { value: 2013, suffix: '', label: 'Established' },
   { value: 10, suffix: '+', label: 'Years in niche-skills recruitment and executive search' },
-  { value: 0, suffix: '', label: 'Job ads placed — every hire is headhunted' },
+  { value: 0, suffix: '', label: 'Job ads placed: every hire is headhunted' },
   { value: 100, suffix: '%', label: 'Driven by our own network and proprietary databases' },
 ];
 
@@ -184,7 +190,7 @@ const services = [
   {
     title: 'Specialist search',
     summary: 'Direct headhunting for the scarce, in-demand skills your market fights over.',
-    detail: 'We work the brief through our own talent pools and networks — not a job ad. You get a shortlist of people who were not looking, with the context behind why each of them took the call.',
+    detail: 'We work the brief through our own talent pools and networks rather than a job ad. You get a shortlist of people who were not looking, with the context behind why each of them took the call.',
   },
   {
     title: 'Executive search',
@@ -194,7 +200,7 @@ const services = [
   {
     title: 'Market mapping',
     summary: 'A structured picture of where the talent actually sits before you commit.',
-    detail: 'Availability, competing employers, compensation reality and realistic timelines — mapped up front so the hiring decision is made on evidence rather than assumption.',
+    detail: 'Availability, competing employers, compensation reality and realistic timelines, mapped up front so the hiring decision is made on evidence rather than assumption.',
   },
   {
     title: 'Selective team builds',
@@ -204,8 +210,8 @@ const services = [
 ];
 
 const differentiators = [
-  ['01', 'Proprietary databases, built over years', 'We do not rent lists or wait for applications. We have spent years building our own talent databases — and we actively network with them, personally, long before a brief exists.'],
-  ['02', 'Headhunting, not advertising', 'Our approach reaches highly recommended, in-demand professionals who typically are not applying to roles — but who are open to the right conversation, from the right person.'],
+  ['01', 'Proprietary databases, built over years', 'We do not rent lists or wait for applications. We have spent years building our own talent databases, and we network with them personally long before a brief exists.'],
+  ['02', 'Headhunting, not advertising', 'Our approach reaches highly recommended, in-demand professionals who typically are not applying to roles but are open to the right conversation, from the right person.'],
   ['03', 'Storytellers, not CV-forwarders', 'We build interest, spark curiosity and position your opportunity so it creates real pull. The best candidates do not respond to vacancies; they respond to a story that fits where their career is going.'],
   ['04', 'An extension of your HR team', 'We represent your brand in the market with the same professionalism and discretion you would. Every approach, every conversation, every decline is handled as though it came from you.'],
   ['05', 'Ultra-proactive by design', 'We out-phone the competition. Proactive outreach, relentless follow-through and a bias to pick up the phone is why our mandates close when others stall.'],
@@ -213,7 +219,7 @@ const differentiators = [
 ];
 
 const approach = [
-  ['01', 'Define the brief', 'We start with the role, the business need and the decisions the hire has to unlock — not a job spec pasted into a portal.'],
+  ['01', 'Define the brief', 'We start with the role, the business need and the decisions the hire has to unlock, rather than a job spec pasted into a portal.'],
   ['02', 'Map the market', 'We identify exactly where the relevant talent sits, who holds it and what it will take to move them.'],
   ['03', 'Headhunt and position', 'We approach the right people directly, tell your story properly and build genuine interest before a CV ever changes hands.'],
   ['04', 'Close with confidence', 'We stay in the detail through offer, resignation and counter-offer, so the person who said yes is the person who starts.'],
@@ -227,34 +233,26 @@ const testimonials = [
 
 const faqs = [
   ['Why do you not use job ads or bought-in databases?', 'Because the people worth hiring are not answering them. Our model runs on proprietary databases we have built over years and networks we work every day, which is how we reach professionals before they ever start looking.'],
-  ['What kind of hiring does Talent Tree focus on?', 'Niche-skills recruitment and executive search — the roles where the skill is scarce, the market is small and getting it wrong is expensive.'],
+  ['What kind of hiring does Talent Tree focus on?', 'Niche-skills recruitment and executive search: the roles where the skill is scarce, the market is small and getting it wrong is expensive.'],
   ['How do you protect our brand while you are in the market?', 'We work as an extension of your HR team. Approaches are made with the professionalism and discretion you would use yourself, and your opportunity is positioned rather than broadcast.'],
-  ['Can we discuss a role before the brief is final?', 'Yes — and it is usually the better starting point. An early conversation clarifies the role, the market reality and what information is still missing.'],
+  ['Can we discuss a role before the brief is final?', 'Yes, and it is usually the better starting point. An early conversation clarifies the role, the market reality and what information is still missing.'],
   ['Does Talent Tree work from South Africa?', 'Yes. Established in 2013 and operating from South Africa, working with local and international clients.'],
 ];
 
-const marqueeItems = [
-  'JSE-listed retail',
-  'Nasdaq-listed payments',
-  'International automotive',
-  'Blue-chip enterprise',
-  'Scaling startups',
-  'SMME market',
-];
 
-/* Interactive tiles on the hero tree's branch tips (real buttons). Listed in
-   priority order: if the screen has room for fewer, the first ones are kept.
-   Every tile is a shortcut to something already on the page. */
+/* The hero tree's labelled branch tips (real buttons). Top to bottom: the four
+   capabilities, the four sectors, then the brief. Every label is a shortcut
+   to something already on the page. */
 const stageTiles = [
-  { icon: 'search', label: 'Specialist search', action: { capability: 0 } },
-  { icon: 'people', label: 'Executive search', action: { capability: 1 } },
-  { icon: 'map', label: 'Market mapping', action: { capability: 2 } },
-  { icon: 'network', label: 'Selective team builds', action: { capability: 3 } },
-  { icon: 'mail', label: 'Brief a mandate', action: { anchor: 'contact' } },
-  { icon: 'shield', label: 'JSE & global financial institutions', action: { mandate: 'client-mandate-04' } },
-  { icon: 'pulse', label: 'Dual-listed FinTech & IoT', action: { mandate: 'client-mandate-06' } },
-  { icon: 'chart', label: 'Predictive AI & analytics', action: { mandate: 'client-mandate-07' } },
-  { icon: 'star', label: 'Niche executive mandates', action: { mandate: 'client-mandate-09' } },
+  { label: 'Specialist search', action: { capability: 0 } },
+  { label: 'Executive search', action: { capability: 1 } },
+  { label: 'Market mapping', action: { capability: 2 } },
+  { label: 'Selective team builds', action: { capability: 3 } },
+  { label: 'JSE and global financial institutions', action: { mandate: 'client-mandate-04' } },
+  { label: 'Dual-listed fintech and IoT', action: { mandate: 'client-mandate-06' } },
+  { label: 'Predictive AI and analytics', action: { mandate: 'client-mandate-07' } },
+  { label: 'Niche executive mandates', action: { mandate: 'client-mandate-09' } },
+  { label: 'Brief a mandate', action: { anchor: 'contact' } },
 ];
 
 function prefersReducedMotion() {
@@ -263,61 +261,15 @@ function prefersReducedMotion() {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function Reveal({ as: Tag = 'div', children, delay = 0, className = '', ...rest }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <Tag
-      ref={ref}
-      className={`reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-      {...rest}
-    >
-      {children}
-    </Tag>
-  );
-}
-
 function Logo() {
-  return (
-    <a href="#top" className="logo" aria-label="Talent Tree home">
-      <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
-      <span className="brand-lockup" aria-hidden="true">
-        <span className="brand-name">Talent Tree</span>
-        <span className="brand-line">Executive Search</span>
-      </span>
-    </a>
-  );
+  return <PubLogo src={talentTreeLogo} href="#top" sub="Executive search" />;
 }
 
 function FAQItem({ item, index, openFaq, setOpenFaq }) {
   const expanded = openFaq === index;
   const panelId = `faq-panel-${index}`;
   return (
-    <article className={expanded ? 'faq-item is-active' : 'faq-item'}>
+    <div className={expanded ? 'faq-item is-active' : 'faq-item'}>
       <h3>
         <button
           type="button"
@@ -329,16 +281,36 @@ function FAQItem({ item, index, openFaq, setOpenFaq }) {
           <span className="toggle-mark" aria-hidden="true" />
         </button>
       </h3>
-      <div id={panelId} className="faq-panel" hidden={!expanded}>
+      <div id={panelId} className="faq-panel pub-prose" hidden={!expanded}>
         <p>{item[1]}</p>
       </div>
-    </article>
+    </div>
+  );
+}
+
+/* Data keeps the house separator; the page sets it as a comma. */
+const plain = (text) => text.replace(/ · /g, ', ');
+
+/* One row of the mandate register. Flagships and the wider book share it. */
+function MandateRow({ item, standing, lead, note, focus }) {
+  return (
+    <tr id={`client-mandate-${item.number}`} tabIndex={-1} className="mandate">
+      <td className="mandate-no pub-num">{item.number}</td>
+      <td className="mandate-client">
+        <h3 className="pub-label">{item.client}</h3>
+        {item.meta ? <p className="pub-small">{plain(item.meta)}</p> : null}
+        <p className="mandate-lead">{lead}</p>
+        {note ? <p className="pub-small mandate-note">{note}</p> : null}
+      </td>
+      <td className="mandate-standing">{plain(standing)}</td>
+      <td className="mandate-focus">{focus}</td>
+    </tr>
   );
 }
 
 function App() {
-  /* Wide screens get the hero tree with its tiles. With motion allowed too, the
-     method section is the page's one pinned moment: scroll steps through 1-4. */
+  /* Wide screens get the hero tree. With motion allowed too, the method
+     section is the page's one pinned moment: scroll steps through 1-4. */
   const wide = useWideScreen();
   const stage = useStageMode();
   const approachRef = useRef(null);
@@ -346,109 +318,84 @@ function App() {
   const [pinnedStep, goToStep] = usePinnedSteps(approachRef, approach.length, stage);
   const activeStep = stage ? pinnedStep : chosenStep;
   const setActiveStep = (index) => (stage ? goToStep(index) : setChosenStep(index));
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [mandatesOpen, setMandatesOpen] = useState(false);
 
   const exploreMandate = (id) => {
     setMandatesOpen(true);
     requestAnimationFrame(() => {
-      const card = document.getElementById(id);
-      if (!card) return;
-      card.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
-      card.focus({ preventScroll: true });
+      const row = document.getElementById(id);
+      if (!row) return;
+      row.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'center' });
+      row.focus({ preventScroll: true });
     });
   };
 
   const onTileAction = (action) => {
+    const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
     if (action.capability !== undefined) {
-      document.getElementById(`capability-tab-${action.capability}`)?.click();
-      document.getElementById('services')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      const tab = document.getElementById(`capability-tab-${action.capability}`);
+      tab?.click();
+      document.getElementById('services')?.scrollIntoView({ behavior, block: 'start' });
+      /* Keyboard focus follows the view, so Tab continues from the chosen tab. */
+      tab?.focus({ preventScroll: true });
     }
     else if (action.mandate) exploreMandate(action.mandate);
-    else if (action.anchor) document.getElementById(action.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else if (action.anchor) {
+      const target = document.getElementById(action.anchor);
+      target?.scrollIntoView({ behavior, block: 'start' });
+      if (target) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
+    }
   };
 
   return (
-    <div className={`app executive${stage ? ' tt-stage-mode' : ''}`} id="top">
+    <div className={`pub app executive${stage ? ' tt-stage-mode' : ''}`} id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <LandingHeader logo={<Logo />} />
       <main id="main-content">
         <ExecutiveHero visual={<HeroStage enabled={wide} tiles={stageTiles} onTileAction={onTileAction} />} />
         <ValueMetrics stats={stats} />
         <PartnerBento onExplore={exploreMandate} />
-        <section className="section clients" id="mandate-book" aria-labelledby="clients-heading">
-          <span className="section-numeral" aria-hidden="true">01</span>
-          <div className="ex-shell">
+
+        <section className="clients" id="mandate-book" aria-labelledby="clients-heading">
+          <div className="pub-shell">
             <details
               className="ex-mandate-disclosure"
               open={mandatesOpen}
               onToggle={(event) => setMandatesOpen(event.currentTarget.open)}
             >
               <summary>
-                <span>Explore the full mandate book</span>
-                <span>{flagships.length + mandateBook.length} mandates <span className="toggle-mark" aria-hidden="true" /></span>
+                <span className="pub-h3">The full mandate book</span>
+                <span className="pub-label">{flagships.length + mandateBook.length} mandates <span className="toggle-mark" aria-hidden="true" /></span>
               </summary>
               <div className="ex-ledger-content">
-                <div className="section-heading-row">
-                  <Reveal className="section-kicker"><span>01</span> Who we partner with</Reveal>
-                  <Reveal delay={80}>
-                    <h2 id="clients-heading">Sole. Preferred. Dedicated. <em>Earned.</em></h2>
-                    <p>These are not vendor listings. They are the mandates companies hand to one partner — and they take years of delivery to win and a standard to keep.</p>
-                  </Reveal>
+                <div className="mandate-book-head">
+                  <h2 id="clients-heading" className="pub-h2">The mandate book</h2>
+                  <p className="pub-prose">The specialist and executive search mandates we run across financial services, health, fintech, data, logistics, food manufacturing and heavy industry. Client names are confidential, so each client is described rather than named.</p>
                 </div>
 
-                <div className="flagship-list">
-                  {flagships.map((item, index) => (
-                    <Reveal delay={index * 90} key={item.client}>
-                      <article className="flagship">
-                        <div className="flagship-head">
-                          <span className="flagship-number" aria-hidden="true">{item.number}</span>
-                          <span className="flagship-tag">{item.tag}</span>
-                        </div>
-                        <h3>{item.client}</h3>
-                        <p className="flagship-mandate">{item.mandate}</p>
-                        <p className="flagship-note">{item.note}</p>
-                      </article>
-                    </Reveal>
-                  ))}
-                </div>
-
-                <div className="mandate-book">
-                  <Reveal className="mandate-book-head">
-                    <h3>The wider mandate book.</h3>
-                    <p>The specialist and executive search mandates we run across financial services, health, fintech, data, logistics, food manufacturing and heavy industry. Client names stay confidential; the weight of the work does not.</p>
-                  </Reveal>
-
-                  <div className="mandate-grid">
-                    {mandateBook.map((item, index) => (
-                      <Reveal delay={index * 60} key={item.number}>
-                        <article className="mandate" id={`client-mandate-${item.number}`} tabIndex={-1}>
-                          <div className="mandate-head">
-                            <span className="mandate-number" aria-hidden="true">{item.number}</span>
-                            <span className="mandate-tag">{item.tag}</span>
-                          </div>
-                          <h3>{item.client}</h3>
-                          <p className="mandate-meta">{item.meta}</p>
-                          <p className="mandate-lead">{item.lead}</p>
-                          <ul className="mandate-focus">
-                            {item.focus.map((area) => (
-                              <li key={area}>{area}</li>
-                            ))}
-                          </ul>
-                          <p className="mandate-note">{item.note}</p>
-                        </article>
-                      </Reveal>
+                <table className="pub-register mandate-register">
+                  <caption className="visually-hidden">Talent Tree mandates: client, standing and focus</caption>
+                  <thead>
+                    <tr><th scope="col">No.</th><th scope="col">Client</th><th scope="col">Standing</th><th scope="col">Focus</th></tr>
+                  </thead>
+                  <tbody>
+                    {flagships.map((item) => (
+                      <MandateRow key={item.number} item={item} standing={item.tag} lead={item.mandate} note={item.note} focus="Niche skills" />
                     ))}
-                  </div>
-                </div>
+                    {mandateBook.map((item) => (
+                      <MandateRow key={item.number} item={item} standing={item.tag} lead={item.lead} note={item.note} focus={item.focus.join(', ')} />
+                    ))}
+                  </tbody>
+                </table>
 
-                <Reveal className="clients-tail" delay={120}>
-                  <p>Alongside these mandates: an extensive client book across the SMME market, valued blue-chip companies, and scaling startups we grow with from first hire to first hundred.</p>
-                </Reveal>
+                <p className="clients-tail pub-prose">Alongside these mandates we hold an extensive client book across the SMME market, valued blue-chip companies, and scaling startups we grow with from first hire to first hundred.</p>
               </div>
             </details>
-            <div className="ex-market-list" aria-label="Markets we work with">{marqueeItems.map((item) => <span key={item}>{item}</span>)}</div>
+            <p className="ex-market-list pub-small">Markets we work with: JSE-listed retail, Nasdaq-listed payments, international automotive, blue-chip enterprise, scaling startups and the SMME market.</p>
           </div>
         </section>
 
@@ -456,38 +403,33 @@ function App() {
 
         <section
           ref={approachRef}
-          className={`section approach${stage ? ' is-pinned' : ''}`}
+          className={`approach${stage ? ' is-pinned' : ''}`}
           id="approach"
           style={{ '--steps': approach.length }}
           aria-labelledby="approach-heading"
         >
-          <span className="section-numeral" aria-hidden="true">04</span>
           <div className="ex-pin">
-          <div className="ex-shell">
-            <div className="section-heading-row compact">
-              <Reveal className="section-kicker"><span>04</span> How a mandate runs</Reveal>
-              <Reveal delay={80}><h2 id="approach-heading">Brief to signed offer.</h2></Reveal>
-            </div>
-            <div className="method-layout">
-              <ol className="approach-list">
-                {approach.map(([number, title], index) => (
-                  <li key={number}>
-                    <button
-                      type="button"
-                      id={`method-step-${index}`}
-                      className={activeStep === index ? 'method-step is-active' : 'method-step'}
-                      aria-pressed={activeStep === index}
-                      aria-controls={`method-panel-${index}`}
-                      onClick={() => setActiveStep(index)}
-                    >
-                      <span className="step-number">{number}</span>
-                      <span className="step-digit" aria-hidden="true">{index + 1}</span>
-                      <span><small>How a mandate runs</small><strong>{title}</strong></span>
-                      <Arrow />
-                    </button>
-                  </li>
-                ))}
-              </ol>
+            <div className="pub-shell method-layout">
+              <div>
+                <h2 id="approach-heading" className="pub-h2">Brief to signed offer</h2>
+                <ol className="approach-list">
+                  {approach.map(([number, title], index) => (
+                    <li key={number}>
+                      <button
+                        type="button"
+                        id={`method-step-${index}`}
+                        className={activeStep === index ? 'method-step is-active' : 'method-step'}
+                        aria-pressed={activeStep === index}
+                        aria-controls={`method-panel-${index}`}
+                        onClick={() => setActiveStep(index)}
+                      >
+                        <span className="step-digit pub-num" aria-hidden="true">{index + 1}</span>
+                        <span>{title}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
               <div className="method-detail">
                 {approach.map(([number, title, text], index) => (
                   <div
@@ -497,125 +439,79 @@ function App() {
                     aria-labelledby={`method-step-${index}`}
                     hidden={activeStep !== index}
                   >
-                    <span className="method-detail-number" aria-hidden="true">{number}</span>
-                    <p className="eyebrow">Brief to signed offer.</p>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                    <div className="method-progress" aria-label={`Step ${index + 1} of ${approach.length}`}>
-                      {approach.map(([step]) => (
-                        <span className={Number(step) <= index + 1 ? 'is-complete' : ''} key={step} />
-                      ))}
-                    </div>
-                    <CTA>Discuss a brief</CTA>
+                    <h3 className="pub-h2">{title}</h3>
+                    <p className="pub-prose">{text}</p>
+                    <p className="pub-small">Step {index + 1} of {approach.length}</p>
+                    <a className="pub-btn" href="#contact">Discuss a brief <PubArrow /></a>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-          </div>
         </section>
 
         <CorePillars differentiators={differentiators} />
 
-        <section className="section candidates" id="candidates" aria-labelledby="candidates-heading">
-          <span className="section-numeral" aria-hidden="true">05</span>
-          <div className="ex-shell candidates-grid">
-            <Reveal>
-              <div className="section-kicker"><span>05</span> For candidates</div>
-              <h2 id="candidates-heading">Best of breed people deserve a specialist.</h2>
-            </Reveal>
-            <Reveal delay={110}>
-              <p>The professionals we place are not job hunting. They are building careers — and they rely on us as subject-matter experts and true industry specialists to know which move is the right one, and when.</p>
+        <section className="candidates pub-section pub-grey" id="candidates" aria-labelledby="candidates-heading">
+          <div className="pub-shell candidates-grid">
+            <h2 id="candidates-heading" className="pub-display">Best of breed people deserve a specialist.</h2>
+            <div className="pub-prose">
+              <p>The professionals we place are not job hunting. They are building careers, and they rely on us as specialists in their industry to know which move is the right one, and when.</p>
               <p>We know your market, the companies worth your time and the ones that are not. Every conversation is confidential, and nothing moves without your say-so.</p>
-              <CTA href="mailto:hello@talenttree.co.za" quiet>Start a confidential conversation</CTA>
-            </Reveal>
+              <p><a className="pub-btn pub-btn-line" href="mailto:hello@talenttree.co.za">Start a confidential conversation <PubArrow /></a></p>
+            </div>
           </div>
         </section>
 
-        <section className="section about" id="about" aria-labelledby="about-heading">
-          <span className="section-numeral" aria-hidden="true">06</span>
-          <div className="ex-shell about-grid">
-            <Reveal className="about-facts" aria-label="Talent Tree facts">
-              <div className="fact-row">
-                <span>Established</span>
-                <strong>2013</strong>
+        <section className="about pub-section" id="about" aria-labelledby="about-heading">
+          <div className="pub-shell about-grid">
+            <div className="about-copy">
+              <p className="ex-about-position pub-label">Your next hire is already working somewhere else.</p>
+              <h2 id="about-heading" className="pub-h2">Specialists in the markets you are hiring from</h2>
+              <div className="pub-prose">
+                <p>Talent Tree is a specialist recruitment and executive search firm, established in South Africa in 2013 and powered by industry specialists with more than ten years in niche-skills hiring.</p>
+                <p>Talent Tree was built on a simple conviction: the best people are rarely available, and never advertised. So we spent years building our own talent databases and networking them personally, so that when a brief lands we already know who to call.</p>
+                <p>Clients treat us as an extension of their HR team. Candidates treat us as the people who make the next move possible. We build both relationships with discretion, market knowledge and a phone that never stops.</p>
               </div>
-              <div className="fact-row">
-                <span>Operating from</span>
-                <strong>South Africa</strong>
-              </div>
-              <p>Our brand is powered by industry specialists with more than ten years of experience in niche-skills recruitment and executive search.</p>
-            </Reveal>
-            <Reveal className="about-copy" delay={120}>
-              <div className="section-kicker"><span>06</span> About</div>
-              <p className="ex-about-position">Your next hire is already working somewhere else.</p>
-              <h2 id="about-heading">Specialists in the markets you are hiring from.</h2>
-              <p>Talent Tree is a specialist recruitment and executive search firm, established in South Africa in 2013 and powered by industry specialists with more than ten years in niche-skills hiring.</p>
-              <p>Talent Tree was built on a simple conviction: the best people are rarely available, and never advertised. So we spent years building our own talent databases and networking them personally, so that when a brief lands we already know who to call.</p>
-              <p>Clients treat us as an extension of their HR team. Candidates treat us as the people who make the next move possible. Both relationships are built the same way — with discretion, market knowledge and a phone that never stops.</p>
+            </div>
+            <aside className="about-aside" aria-label="Talent Tree facts">
               <blockquote className="pull-quote">
-                <p>Specialist talent is not found on a job board. It is found in relationships built long before the role exists.</p>
+                <p>Specialist talent is found in relationships built long before the role exists.</p>
               </blockquote>
-              <CTA href="#contact" quiet>Start a conversation</CTA>
-            </Reveal>
+              <dl className="about-facts">
+                <div className="fact-row"><dt>Established</dt><dd className="pub-num">2013</dd></div>
+                <div className="fact-row"><dt>Operating from</dt><dd>South Africa</dd></div>
+                <div className="fact-row"><dt>Experience</dt><dd>More than ten years in niche-skills recruitment and executive search</dd></div>
+              </dl>
+              <a className="pub-link pub-label" href="#contact">Start a conversation</a>
+            </aside>
           </div>
         </section>
 
         {/* Quotes written in-house and signed off by Talent Tree for publication. */}
-        <section className="section testimonials" id="testimonials" aria-labelledby="testimonials-heading">
-          <span className="section-numeral" aria-hidden="true">07</span>
-          <div className="ex-shell">
-            <div className="section-heading-row compact">
-              <Reveal className="section-kicker"><span>07</span> What partners say</Reveal>
-              <Reveal delay={80}><h2 id="testimonials-heading">Trusted quietly. Repeatedly.</h2></Reveal>
-            </div>
-            <div className="testimonial-controls">
-              <button type="button" aria-label="Previous testimonial" onClick={() => setActiveTestimonial((index) => (index + testimonials.length - 1) % testimonials.length)}>
-                <span className="arrow-back"><Arrow /></span>
-              </button>
-              <button type="button" aria-label="Next testimonial" onClick={() => setActiveTestimonial((index) => (index + 1) % testimonials.length)}>
-                <Arrow />
-              </button>
-            </div>
-            <div className="testimonial-list" aria-live="polite" aria-atomic="true">
-              {testimonials.map(([quote, person, org], index) => (
-                <blockquote className="testimonial" key={person} hidden={index !== activeTestimonial}>
-                  <span className="quote-mark" aria-hidden="true">“</span>
-                  <p>“{quote}”</p>
-                  <footer>
-                    <span className="testimonial-avatar" aria-hidden="true">{person.split(' ').map((word) => word[0]).slice(0, 2).join('')}</span>
-                    <div><strong>{person}</strong><span>{org}</span></div>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
-            <div className="testimonial-pagination" aria-label="Choose a testimonial">
-              {testimonials.map(([, person], index) => (
-                <button
-                  type="button"
-                  key={person}
-                  aria-label={`Show testimonial ${index + 1}`}
-                  aria-pressed={index === activeTestimonial}
-                  onClick={() => setActiveTestimonial(index)}
-                />
+        <section className="testimonials pub-section" id="testimonials" aria-labelledby="testimonials-heading">
+          <div className="pub-shell">
+            <h2 id="testimonials-heading" className="pub-h2">What clients say</h2>
+            <div className="testimonial-list">
+              {testimonials.map(([quote, person, org]) => (
+                <figure className="testimonial" key={person}>
+                  <blockquote><p>“{quote}”</p></blockquote>
+                  <figcaption><strong>{person}</strong>, {org}</figcaption>
+                </figure>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section faq" id="faq" aria-labelledby="faq-heading">
-          <span className="section-numeral" aria-hidden="true">08</span>
-          <div className="ex-shell faq-grid">
-            <Reveal>
-              <div className="section-kicker"><span>08</span> FAQ</div>
-              <h2 id="faq-heading">Straight answers before you brief us.</h2>
-              <a className="faq-contact" href="mailto:hello@talenttree.co.za"><Icon name="mail" /><span><strong>Start a conversation</strong><span>hello@talenttree.co.za</span></span><Arrow /></a>
-            </Reveal>
+        <section className="faq pub-section pub-grey" id="faq" aria-labelledby="faq-heading">
+          <div className="pub-shell faq-grid">
+            <div>
+              <h2 id="faq-heading" className="pub-h2">Straight answers before you brief us</h2>
+              <p className="faq-contact pub-prose">Something else? Email <a className="pub-link" href="mailto:hello@talenttree.co.za">hello@talenttree.co.za</a>.</p>
+            </div>
             <div className="faq-list">
               {faqs.map((item, index) => (
-                <Reveal delay={index * 70} key={item[0]}>
-                  <FAQItem item={item} index={index} openFaq={openFaq} setOpenFaq={setOpenFaq} />
-                </Reveal>
+                <FAQItem key={item[0]} item={item} index={index} openFaq={openFaq} setOpenFaq={setOpenFaq} />
               ))}
             </div>
           </div>
@@ -623,7 +519,7 @@ function App() {
 
         <DirectContact />
       </main>
-      <LandingFooter logo={<Logo />} />
+      <LandingFooter />
     </div>
   );
 }
