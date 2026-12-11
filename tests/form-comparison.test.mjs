@@ -59,7 +59,7 @@ test('the admin endpoint reports live forms, including ones with no results yet,
     db.sqlite.prepare("INSERT INTO attempts (id,invitation_id,candidate_id,definition_id,version_id,session_token_sha256,status,started_at_ms,expires_at_ms,created_at,updated_at) VALUES (?,?,?,?,?,?,'completed',1,2,?,?)").run('a' + i, 'i' + i, 'c' + i, 'def', 'vA', 'sess' + i, at, at);
     db.sqlite.prepare("INSERT INTO results (id,attempt_id,scoring_version,overall_score,knowledge_score,reconciliation_score,breakdown_json,critical_flags_json,interpretation,graded_at) VALUES (?,?,?,?,?,?,'{}','[]','x',?)").run('r' + i, 'a' + i, 't', 50 + i * 10, 20, 30, at);
   }
-  const env = {ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32))};
+  const env = {ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32))};
   const origin = 'https://assessment.example';
   const call = async (path, data, cookie) => { const r = await onRequest({env, waitUntil() {}, request: new Request(origin + '/api/assessment/' + path, {method: data === undefined ? 'GET' : 'POST', headers: {Origin: origin, 'x-tt-assessment-admin': '1', ...(cookie ? {Cookie: cookie} : {})}, body: data === undefined ? undefined : JSON.stringify(data)})}); return {status: r.status, data: await r.json(), cookie: r.headers.get('set-cookie')?.split(';')[0]}; };
   assert.equal((await call('admin/forms')).status, 401);

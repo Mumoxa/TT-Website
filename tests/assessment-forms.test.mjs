@@ -42,7 +42,7 @@ async function setup(labels = ['A', 'B', 'C']) {
     db.sqlite.prepare('INSERT INTO assessment_versions VALUES (?,?,?,?,?,?,?,?)').run('v-' + label, 'def', 'v' + label, JSON.stringify(SYNTHETIC.question_payload), JSON.stringify(SYNTHETIC.scoring_key), 'test', at, at);
     db.sqlite.prepare('INSERT INTO assessment_forms (definition_id,version_id,form_label,active,created_at) VALUES (?,?,?,1,?)').run('def', 'v-' + label, label, at);
   }
-  const env = {ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32))};
+  const env = {ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32))};
   async function call(path, data, cookie, admin = false) {
     const response = await onRequest({env, request: new Request(origin + '/api/assessment/' + path, {
       method: data === undefined ? 'GET' : 'POST',

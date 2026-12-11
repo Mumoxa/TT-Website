@@ -28,6 +28,7 @@ const DownloadsApp = lazy(() => import('./downloads/DownloadsApp.jsx'));
 const AssessmentCatalog = lazy(() => import('./assessments/AssessmentCatalog.jsx'));
 const CandidateAssessment = lazy(() => import('./assessments/CandidateAssessment.jsx'));
 const AssessmentAdmin = lazy(() => import('./assessments/AssessmentAdmin.jsx'));
+const StaffSignIn = lazy(() => import('./staff/StaffSignIn.jsx'));
 
 function RouteFallback() {
   return (
@@ -642,7 +643,8 @@ function App() {
    /downloads is the public client document library (terms of business PDF).
    /specs is the internal job brief sanitizer.
    /offer/<secure-token> is the confidential employment offer delivery flow.
-   /admin/offers is the internal offer-creation tool (server-side key gate). */
+   /admin/offers is the internal offer-creation tool.
+   /staff is staff sign-in (emailed code); it opens /admin/assessments and /admin/offers. */
 function Root() {
   const path = window.location.pathname.replace(/\/+$/, '');
   /* /profiles/... is a common mistyping of the canonical singular /profile/...
@@ -656,6 +658,8 @@ function Root() {
   if (path === '/assessments') return withFallback(<AssessmentCatalog />);
   if (path.startsWith('/assessments/')) return withFallback(<AssessmentCatalog slug={path.slice('/assessments/'.length)} />);
   if (path === '/assessment' || path.startsWith('/assessment/')) return withFallback(<CandidateAssessment />);
+  // Staff sign-in (emailed code, @talenttree.co.za) for both internal tools.
+  if (path === '/staff') return withFallback(<StaffSignIn />);
   // Must precede existing generic /admin catchall.
   if (path === '/admin/assessments') return withFallback(<AssessmentAdmin />);
   if (path === '/cv-builda') return withFallback(<CvBuilda />);

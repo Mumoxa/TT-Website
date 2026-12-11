@@ -133,7 +133,7 @@ test('switching the flag off stops saves and submits but keeps the saved answers
 test('admin can publish the migration draft only with approvals, and the report shows factor means', async () => {
   const {db,env}=personalityDatabase({publish:false});
   const key='synthetic-admin-key-with-enough-length';
-  const vars={...env,...mail,ASSESSMENT_ADMIN_KEY:key,ENABLE_HPI_PERSONALITY:'true'};
+  const vars={...env,...mail,ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY:key,ENABLE_HPI_PERSONALITY:'true'};
   const admin=async(path,body)=>{
     const login=await onRequest({env:vars,request:new Request(base+'/api/assessment/admin/login',{method:'POST',headers:{Origin:base},body:JSON.stringify({key})})});
     const cookie=(login.headers.get('Set-Cookie')||'').split(';')[0];

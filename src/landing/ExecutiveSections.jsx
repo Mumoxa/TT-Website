@@ -240,7 +240,7 @@ export function LandingFooter({ logo }) {
   return (
     <footer className="ex-footer" data-stage="roots">
       <div className="ex-shell">
-        <div className="ex-footer-top">{logo}<p>Talent Tree Consulting · Established 2013 · South Africa · Niche-skills recruitment and executive search</p><nav aria-label="Company information"><a href="/profile">Company profile</a><a href="/profile/finance">Finance profile</a><a href="/downloads">Terms of business</a></nav></div>
+        <div className="ex-footer-top">{logo}<p>Talent Tree Consulting · Established 2013 · South Africa · Niche-skills recruitment and executive search</p><nav aria-label="Company information"><a href="/profile">Company profile</a><a href="/profile/finance">Finance profile</a><a href="/downloads">Terms of business</a><a href="/staff" rel="nofollow">Staff sign-in</a></nav></div>
         <p className="ex-footer-wordmark" aria-hidden="true">Talent Tree</p>
         <div className="ex-footer-bottom"><p>© 2026 Talent Tree Consulting</p><a href="mailto:hello@talenttree.co.za">hello@talenttree.co.za <Arrow /></a></div>
       </div>

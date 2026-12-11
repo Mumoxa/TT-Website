@@ -14,7 +14,7 @@ const COLLIDING_KEY = {...structuredClone(SYNTHETIC_BATTERY_KEY), items: {...str
 
 function harness() {
   const db = database();
-  const env = {ASSESSMENT_DB: db, ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32))};
+  const env = {ASSESSMENT_DB: db, ALLOW_ADMIN_KEY_LOGIN: 'true', ASSESSMENT_ADMIN_KEY: 'synthetic-admin', ASSESSMENT_ID_HASH_KEY: 'synthetic-key-with-at-least32-characters-for-tests', ASSESSMENT_PII_KEY: btoa('0'.repeat(32))};
   function seed(slug, payload, key) {
     const at = new Date().toISOString();
     db.sqlite.prepare('INSERT INTO assessment_definitions VALUES (?,?,?,?,600,?,?,?,?)').run(slug, slug, 'Talent Tree', 'Synthetic assessment', slug + '-v', 'published', at, at);

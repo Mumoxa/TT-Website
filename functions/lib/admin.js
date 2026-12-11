@@ -3,6 +3,9 @@
    Session = short-lived HttpOnly SameSite=Strict cookie signed with that key. */
 
 import { COOKIE_NAME, SESSION_TTL_MS } from './core.js';
+import { staffSession, keyLoginEnabled, staffConfigured } from './staff-auth.js';
+/* A staff session (emailed code, @talenttree.co.za; see staff-auth.js) opens this tool too. The shared
+   ADMIN_KEY session below only counts while the emergency switch ALLOW_ADMIN_KEY_LOGIN is "true". */
 
 const sha256hex = async (value) => {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
@@ -20,7 +23,9 @@ export async function sessionValue(adminKey) {
 }
 
 export async function verifySession(request, env) {
+  if ((await staffSession(request, env)).ok) return { ok: true };
   const key = env.ADMIN_KEY;
+  if (!keyLoginEnabled(env)) return staffConfigured(env) ? { ok: false } : { ok: false, error: 'not_configured' };
   if (!key) return { ok: false, error: 'not_configured' };
   const header = request.headers.get('cookie') || '';
   const cookie = header

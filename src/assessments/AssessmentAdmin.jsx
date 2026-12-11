@@ -35,15 +35,22 @@ function AdminHeader() {
         <img src={talentTreeLogo} alt="Talent Tree Consulting" />
         <span><strong>Talent Tree</strong><small>Assessments</small></span>
       </a>
-      <span className="tta-admin-private">Private recruitment workspace</span>
+      <span className="tta-admin-private">Private recruitment workspace · <a href="/staff">Staff account</a></span>
     </div>
   </header>;
 }
 
+/* Sign-in is staff sign-in (emailed code to an @talenttree.co.za address, /staff). The shared admin key form is
+   shown only while the server's emergency switch ALLOW_ADMIN_KEY_LOGIN is on. */
 function Login({ onSuccess }) {
   const [key, setKey] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [keyLogin, setKeyLogin] = useState(false);
+  useEffect(() => {
+    fetch('/api/staff/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => r.json()).then((v) => setKeyLogin(Boolean(v.key_login_enabled))).catch(() => {});
+  }, []);
   async function login(event) {
     event.preventDefault();
     setBusy(true); setError('');
@@ -56,13 +63,15 @@ function Login({ onSuccess }) {
   }
   return <section className="tta-admin-login">
     <h1>Recruiter sign-in</h1>
-    <p>Enter your assessment admin key. This access is separate from confidential offers.</p>
-    <form onSubmit={login}>
+    <p>Sign in with your Talent Tree email address. We email you a one-time code.</p>
+    <a className="tta-admin-cta" href="/staff?next=/admin/assessments">Staff sign-in</a>
+    {keyLogin && <form onSubmit={login} className="tta-staff-key">
+      <p className="tta-admin-muted">Emergency key sign-in is switched on for this deployment.</p>
       <label htmlFor="tta-admin-key">Admin access key</label>
       <input id="tta-admin-key" type="password" value={key} onChange={(e) => setKey(e.target.value)}
         autoComplete="current-password" required />
-      <button type="submit" disabled={busy || !key}>{busy ? 'Signing in…' : 'Sign in'}</button>
-    </form>
+      <button type="submit" disabled={busy || !key}>{busy ? 'Signing in…' : 'Sign in with key'}</button>
+    </form>}
     {error && <p className="tta-admin-error" role="alert">{error}</p>}
   </section>;
 }
