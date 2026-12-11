@@ -22,22 +22,23 @@
    ========================================================================== */
 
 .pub {
-  /* — Colour — */
-  --ink: #121417;
-  --ink-deep: #121417;
-  --ink-abyss: #0c0d0f;
+  /* — Colour: the Talent Tree palette (src/styles.css tokens). Navy and the
+     logo's azure; no black and no neutral greys. — */
+  --ink: #0e2a3a;             /* navy: text on light, 14.9:1 on white */
+  --ink-deep: #071f2d;        /* deep navy: dark bands, primary button fill */
+  --ink-abyss: #041722;       /* deepest navy: the footer */
   --paper: #ffffff;
-  --paper-soft: #f2f3f4;
+  --paper-soft: #d9eaf3;      /* azure-soft: the light alternate band */
   --white: #ffffff;
-  --accent: #0070a8;          /* the logo's blue: 5.4:1 against white */
-  --accent-deep: #005983;
-  --accent-bright: #ffffff;   /* what reads as "accent" on the blue band */
-  --accent-soft: #e5f0f6;
-  --muted: #50575f;           /* 7.3:1 on white */
-  --muted-on-dark: #dcebf4;   /* on the blue band: 4.9:1; on ink: 15:1 */
-  --line: #d4d8dc;
-  --line-strong: #121417;
-  --line-invert: rgba(255, 255, 255, 0.4);
+  --accent: #006da3;          /* brand azure from the logo, 5.65:1 on white */
+  --accent-deep: #00567e;
+  --accent-bright: #5ab9e8;   /* azure for navy surfaces, 7.7:1 on deep navy */
+  --accent-soft: #d9eaf3;
+  --muted: #4f6b7a;           /* blue-grey: 5.65:1 on white, 4.58:1 on azure-soft */
+  --muted-on-dark: #a9c4d2;   /* on navy: 9.3:1 */
+  --line: rgba(14, 42, 58, 0.16);
+  --line-strong: #0e2a3a;
+  --line-invert: rgba(255, 255, 255, 0.2);
 
   /* — Type — */
   --display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
@@ -98,7 +99,7 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
 
 .pub .skip-link {
   position: fixed; left: 16px; top: 12px; z-index: 300;
-  padding: 12px 16px; background: var(--ink); color: #ffffff;
+  padding: 12px 16px; background: var(--ink-deep); color: #ffffff;
   font: 600 0.9rem/1 var(--sans); text-decoration: none;
   transform: translateY(-200%);
 }
@@ -114,7 +115,10 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
 .pub .pub-section { padding-block: var(--section-y); }
 .pub .pub-section:not(.pub-blue):not(.pub-ink):not(.pub-grey) + .pub-section:not(.pub-blue):not(.pub-ink):not(.pub-grey) { padding-top: 0; }
 .pub .pub-blue { background: var(--accent); color: #ffffff; }
-.pub .pub-ink { background: var(--ink); color: #ffffff; }
+.pub .pub-ink { background: var(--ink-deep); color: #ffffff; }
+/* On the azure band the palette's azure-soft replaces muted-on-dark (4.58:1),
+   and white is the accent. */
+.pub .pub-blue { --muted-on-dark: #d9eaf3; --accent-bright: #ffffff; }
 .pub .pub-grey { background: var(--paper-soft); }
 
 /* — Type roles — */
@@ -143,17 +147,17 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
 .pub .pub-btn {
   display: inline-flex; align-items: center; gap: 12px;
   min-height: 48px; padding: 12px 20px;
-  border: 2px solid var(--ink); border-radius: 0;
-  background: var(--ink); color: #ffffff;
+  border: 2px solid var(--ink-deep); border-radius: 0;
+  background: var(--ink-deep); color: #ffffff;
   font: 600 0.9375rem/1.2 var(--sans);
   text-decoration: none; cursor: pointer;
   transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .pub .pub-btn:hover { background: var(--accent); border-color: var(--accent); }
 .pub .pub-btn-line { background: transparent; color: var(--ink); }
-.pub .pub-btn-line:hover { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.pub .pub-btn-line:hover { background: var(--ink-deep); border-color: var(--ink-deep); color: #ffffff; }
 .pub .pub-blue .pub-btn, .pub .pub-ink .pub-btn { background: #ffffff; border-color: #ffffff; color: var(--ink); }
-.pub .pub-blue .pub-btn:hover, .pub .pub-ink .pub-btn:hover { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.pub .pub-blue .pub-btn:hover, .pub .pub-ink .pub-btn:hover { background: var(--ink-deep); border-color: var(--ink-deep); color: #ffffff; }
 .pub .pub-ink .pub-btn:hover { background: var(--accent); border-color: var(--accent); }
 .pub .pub-blue .pub-btn-line, .pub .pub-ink .pub-btn-line { background: transparent; color: #ffffff; }
 .pub .pub-btn svg, .pub .pub-arrow { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; }
@@ -179,7 +183,7 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
 .pub .pub-nav a:hover { color: var(--accent); }
 .pub .pub-nav a[aria-current] { border-bottom-color: var(--accent); }
 .pub .pub-header .pub-btn { min-height: 44px; padding: 10px 16px; }
-.pub .pub-nav a.pub-btn { color: #ffffff; border-bottom: 2px solid var(--ink); }
+.pub .pub-nav a.pub-btn { color: #ffffff; border-bottom: 2px solid var(--ink-deep); }
 .pub .pub-nav a.pub-btn:hover { color: #ffffff; border-color: var(--accent); }
 .pub .pub-menu {
   display: none; width: 44px; height: 44px; padding: 0;
@@ -202,7 +206,7 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
   .pub .pub-nav.is-open { display: flex; }
   .pub .pub-nav a { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .pub .pub-nav a[aria-current] { border-bottom-color: var(--line); color: var(--accent); }
-  .pub .pub-nav .pub-btn { margin-top: var(--s4); justify-content: space-between; border-bottom: 2px solid var(--ink); }
+  .pub .pub-nav .pub-btn { margin-top: var(--s4); justify-content: space-between; border-bottom: 2px solid var(--ink-deep); }
 }
 @media (min-width: 1101px) {
   .pub .pub-nav .pub-nav-only-narrow { display: none; }
@@ -223,7 +227,7 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
 .pub .pub-register td:last-child, .pub .pub-register th:last-child { padding-right: 0; }
 
 /* — Footer (shared) — */
-.pub .pub-footer { padding: var(--s9) 0 var(--s6); background: var(--ink); color: #ffffff; }
+.pub .pub-footer { padding: var(--s9) 0 var(--s6); background: var(--ink-abyss); color: #ffffff; }
 .pub .pub-footer-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--s7); }
 .pub .pub-footer-word { font: 700 clamp(3rem, 9vw, 8.5rem)/0.9 var(--display); letter-spacing: -0.045em; color: #ffffff; }
 .pub .pub-footer-about { max-width: 30em; margin-top: var(--s5); color: var(--muted-on-dark); font: 400 1rem/1.6 var(--serif); }
@@ -255,7 +259,7 @@ html:has(.pub), body:has(.pub) { background: #ffffff; font-family: "Schibsted Gr
 
 @media print {
   .pub .pub-header, .pub .pub-menu, .pub .skip-link { display: none !important; }
-  .pub .pub-blue, .pub .pub-ink, .pub .pub-footer { background: #ffffff !important; color: #000000 !important; }
+  .pub .pub-blue, .pub .pub-ink, .pub .pub-footer { background: #ffffff !important; color: var(--ink) !important; }
   .pub .pub-section { padding-block: 24px; break-inside: avoid-page; }
 }
 
