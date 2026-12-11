@@ -19,10 +19,18 @@ names (`--ink`, `--paper`, `--accent`, `--accent-bright`, `--muted-on-dark`,
 `--serif`, `--sans`, `--ease`) resolve to the public values, so page
 stylesheets keep consuming tokens and the tools are untouched.
 
-- **Colour.** White ground (`#fff`), one dark ink (`#121417`), and the logo's
-  blue (`#0070a8`) as the single flat brand colour, used for full-width bands
-  and small signals. A light grey (`#f2f3f4`) separates bands. There are no
-  gradients, glows, frosted panels or tints of black.
+- **Colour.** The Talent Tree palette, the same values as the token block in
+  `src/styles.css`. There is no black and no neutral grey.
+  - Text is navy `#0e2a3a`. Dark bands and the primary button fill are deep
+    navy `#071f2d`, and the footer is the deepest navy `#041722`.
+  - The logo azure `#006da3` is the one brand band and the link and signal
+    colour. On navy, the bright azure `#5ab9e8` takes that role.
+  - The light alternate band is azure-soft `#d9eaf3`. The ground is white.
+  - Secondary text is blue-grey `#4f6b7a` on light grounds and `#a9c4d2` on
+    navy. On the azure band it is `#d9eaf3`, because `#a9c4d2` falls below AA
+    there.
+  - Hairlines are navy at 16% opacity.
+  - There are no gradients, glows or frosted panels.
 - **Type.** Schibsted Grotesk for display and interface; Source Serif 4 for
   reading copy (both self-hosted through `@fontsource`). Sentence case
   throughout. No tracked capitals, and no italic accent words in headlines.
