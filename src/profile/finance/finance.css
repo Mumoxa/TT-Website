@@ -1,1167 +1,207 @@
-/* ============================================================================
-   TALENT TREE — ACCOUNTING & FINANCE SEARCH (/profile/finance)
-   ----------------------------------------------------------------------------
-   A scoped extension of the system in src/styles.css (DESIGN.md), not a second
-   one: every colour, face, radius and duration resolves to a token there.
-   One ink · one paper · one accent · Fraunces + Inter · 2px radius · --ease.
-   Class prefix `tf-` so nothing collides with the site or the `tp-` profile.
-   ========================================================================== */
-
-.tf {
-  --tf-header-h: 68px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-}
-
-.tf-shell { width: min(var(--shell), 100% - var(--gutter) * 2); margin-inline: auto; }
-
-.tf *,
-.tf *::before,
-.tf *::after { box-sizing: border-box; }
-
-.tf h2,
-.tf h3 { margin: 0; }
-.tf p { margin-top: 0; line-height: 1.65; }
-
-/* ── Reading progress ─────────────────────────────────────────────────── */
-
-.tf-progress {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 120;
-  height: 2px;
-  background: transparent;
-  pointer-events: none;
-}
-.tf-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent-bright);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-}
-
-/* ── Header ───────────────────────────────────────────────────────────── */
-
-.tf-header {
-  --focus-ring: var(--accent-bright);
-  position: sticky;
-  top: 0;
-  z-index: 110;
-  background: rgba(7, 31, 45, 0.94);
-  box-shadow: 0 1px 0 var(--line-invert), var(--shadow-header);
-}
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
-  .tf-header {
-    background: rgba(7, 31, 45, 0.84);
-    -webkit-backdrop-filter: blur(14px) saturate(1.35);
-    backdrop-filter: blur(14px) saturate(1.35);
-  }
-}
-.tf-header-inner {
-  width: min(1280px, 100% - clamp(20px, 4.5vw, 80px));
-  min-height: var(--tf-header-h);
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 3vw, 32px);
-}
-.tf-header .logo img { height: 34px; }
-.tf-header .brand-lockup { padding-left: 14px; }
-
-.tf-chapters {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.8vw, 26px);
-  margin-left: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.tf-chapters::-webkit-scrollbar { display: none; }
-.tf-chapters a {
-  position: relative;
-  flex: none;
-  padding: 12px 2px;
-  font-size: var(--fs-200);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
-  text-decoration: none;
-  white-space: nowrap;
-  background-image: linear-gradient(var(--accent-bright), var(--accent-bright));
-  background-size: 0% 1px;
-  background-position: 0 calc(100% - 7px);
-  background-repeat: no-repeat;
-  transition: color var(--fast) ease, background-size var(--med) var(--ease);
-}
-.tf-chapters a:hover,
-.tf-chapters a[aria-current] { color: var(--white); background-size: 100% 1px; }
-
-.tf-header-cta {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 9px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  border-radius: var(--radius);
-  color: var(--white);
-  font-size: var(--fs-200);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--fast) ease, border-color var(--fast) ease, color var(--fast) ease;
-}
-.tf-header-cta:hover { background: var(--white); border-color: var(--white); color: var(--ink-deep); }
-
-/* ── Buttons ──────────────────────────────────────────────────────────── */
-
-.tf-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 13px 26px;
-  border: 1px solid var(--ink-deep);
-  border-radius: var(--radius);
-  background: var(--ink-deep);
-  color: var(--white);
-  font-family: var(--sans);
-  font-size: var(--fs-300);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--fast) ease, border-color var(--fast) ease, color var(--fast) ease;
-}
-.tf-button svg { width: 18px; height: 18px; transition: transform var(--med) var(--ease); }
-.tf-button:hover svg { transform: translateX(4px); }
-.tf-button:hover { background: var(--accent); border-color: var(--accent); color: var(--white); }
-.tf-button:active { background: var(--accent-deep); border-color: var(--accent-deep); }
-
-.tf-button-light { background: var(--white); border-color: var(--white); color: var(--ink-deep); }
-.tf-button-light:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--ink-deep); }
-
-.tf-button-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.4); color: var(--white); }
-.tf-button-ghost:hover { background: var(--white); border-color: var(--white); color: var(--ink-deep); }
-
-.tf .email-link {
-  display: inline-block;
-  color: var(--accent-bright);
-  font-family: var(--serif);
-  font-size: var(--fs-500);
-  text-decoration: none;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 100% 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: background-size var(--med) var(--ease), color var(--fast) ease;
-}
-.tf .email-link:hover { background-size: 0% 1px; color: var(--white); }
-
-/* ── Cover ────────────────────────────────────────────────────────────── */
-
-.tf-cover {
-  position: relative;
-  isolation: isolate;
-  padding: clamp(76px, 11vw, 132px) 0 0;
-  background: var(--ink-deep);
-  color: var(--white);
-  overflow: hidden;
-}
-.tf-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain), radial-gradient(120% 90% at 78% 8%, rgba(0, 109, 163, 0.5), transparent 62%);
-  opacity: 0.5;
-  pointer-events: none;
-  z-index: -1;
-}
-.tf-cover-grid { position: relative; }
-.tf-cover-copy { max-width: 46rem; }
-.tf-cover .eyebrow { color: #9cc9da; margin-bottom: clamp(20px, 3vh, 32px); }
-.tf-cover h1 {
-  margin: 0 0 clamp(22px, 3vh, 32px);
-  font-family: var(--serif);
-  font-size: var(--fs-900);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.tf-cover h1 em { font-style: italic; font-weight: 400; color: var(--accent-bright); }
-.tf-lead {
-  max-width: 58ch;
-  margin: 0 0 clamp(28px, 4vh, 40px);
-  color: var(--muted-on-dark);
-  font-size: 1.05rem;
-  line-height: 1.72;
-}
-.tf-cover-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: clamp(40px, 6vh, 64px); }
-
-.tf-cover-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  background: var(--line-invert);
-  border-block: 1px solid var(--line-invert);
-}
-.tf-cover-facts > div { padding: 22px 24px 24px; background: var(--ink-deep); }
-.tf-cover-facts dt {
-  margin-bottom: 10px;
-  color: var(--muted-on-dark);
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.tf-cover-facts dd {
-  margin: 0 0 8px;
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.tf-cover-facts p { margin: 0; color: var(--muted-on-dark); font-size: var(--fs-200); line-height: 1.5; }
-
-/* Client marquee closing the cover */
-
-.tf-marquee {
-  position: relative;
-  margin-top: clamp(48px, 7vh, 80px);
-  padding: 18px 0;
-  border-top: 1px solid var(--line-invert);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-}
-.tf-marquee-track { display: flex; width: max-content; animation: tf-marquee 46s linear infinite; }
-.tf-marquee-item {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 clamp(20px, 2.6vw, 38px);
-  white-space: nowrap;
-}
-/* One optical height for every logo, whatever its aspect ratio. */
-.tf-marquee-item .tf-logo-tile { height: 52px; padding: 8px 20px; background: var(--white); border-radius: var(--radius); }
-.tf-marquee-item .tf-logo-tile img {
-  max-height: 34px;
-  max-width: 168px;
-}
-.tf-marquee-item .tf-logo-word { color: var(--ink); font-size: var(--fs-300); }
-.tf-marquee:hover .tf-marquee-track { animation-play-state: paused; }
-
-@keyframes tf-marquee { to { transform: translateX(-50%); } }
-
-
-/* ── Real brand logos ─────────────────────────────────────────────────── */
-/* Client and professional-body logos are the organisations' own marks,
-   reproduced at their own colours on uniform white tiles — never tinted,
-   masked or recoloured. Sizing is by max-height/max-width only (never a
-   fixed height with a width cap) so wide, square and portrait artwork all
-   keep their aspect ratio. */
-
-.tf-logo-tile {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-}
-.tf-logo-tile img {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-.tf-logo-word {
-  font-family: var(--serif);
-  font-size: var(--fs-300);
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
-}
-
-/* ── Section frame ────────────────────────────────────────────────────── */
-
-.tf-section {
-  position: relative;
-  padding-block: var(--section-y);
-  overflow: hidden;
-}
-.tf [id] { scroll-margin-top: calc(var(--tf-header-h) + 18px); }
-
-/* The skip link targets <main>: it must receive focus without drawing a ring
-   around the whole page. */
-#finance-main:focus { outline: none; }
-
-.tf-paper { background: var(--paper); }
-.tf-paper-soft { background: var(--paper-soft); }
-
-.tf-dark {
-  background: var(--ink-deep);
-  color: var(--white);
-  isolation: isolate;
-}
-.tf-dark::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain), radial-gradient(90% 70% at 20% 0%, rgba(0, 109, 163, 0.42), transparent 60%);
-  opacity: 0.5;
-  pointer-events: none;
-  z-index: -1;
-}
-.tf-dark .section-numeral { color: rgba(255, 255, 255, 0.055); }
-.tf-dark .section-kicker { color: var(--muted-on-dark); }
-.tf-dark .section-kicker span { color: var(--accent-bright); }
-.tf-dark .section-kicker::after { background: var(--line-invert); }
-.tf-dark h2 em { color: var(--accent-bright); }
-.tf-dark p { color: var(--muted-on-dark); }
-
-.tf-heading-row {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: clamp(24px, 4vw, 72px);
-  align-items: end;
-  margin-bottom: clamp(40px, 6vw, 68px);
-}
-.tf-heading-row > div:last-child > p { max-width: 62ch; margin: 0; color: var(--muted); font-size: 1.05rem; }
-.tf h2 {
-  font-family: var(--serif);
-  font-size: var(--fs-800);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.tf h2 em { font-style: italic; font-weight: 400; color: var(--accent); }
-.tf h3 {
-  font-family: var(--serif);
-  font-size: var(--fs-600);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-
-.tf-note {
-  margin: 26px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-200);
-}
-
-/* ── Advertise-led vs search-led: a factual side-by-side ─────────────────── */
-
-.tf-compare {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(16px, 2vw, 24px);
-  margin-bottom: clamp(40px, 6vw, 64px);
-}
-.tf-compare-card {
-  margin: 0;
-  padding: clamp(22px, 2.6vw, 32px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow-soft);
-}
-.tf-compare-card.is-search { border-top: 2px solid var(--accent); }
-.tf-compare-card figcaption { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
-.tf-compare-label {
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.tf-compare-card.is-search .tf-compare-label { color: var(--accent); }
-.tf-compare-note { font-family: var(--serif); font-size: var(--fs-500); letter-spacing: -0.025em; line-height: 1.25; }
-.tf-compare-card ul { margin: 0; padding: 0; list-style: none; }
-.tf-compare-card li {
-  position: relative;
-  padding: 11px 0 11px 20px;
-  border-top: 1px solid var(--line);
-  color: var(--ink);
-  font-size: var(--fs-300);
-  line-height: 1.55;
-}
-.tf-compare-card li::before {
-  content: "";
-  position: absolute;
-  top: 20px;
-  left: 0;
-  width: 8px;
-  height: 1px;
-  background: var(--accent);
-}
-
-/* ── Manifesto quote ──────────────────────────────────────────────────── */
-
-.tf-manifesto {
-  padding: clamp(28px, 4vw, 48px);
-  border-left: 2px solid var(--accent);
-  background: var(--accent-soft);
-}
-.tf-manifesto-label {
-  margin: 0 0 14px;
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.tf-manifesto blockquote { margin: 0; }
-.tf-manifesto blockquote p {
-  margin: 0;
-  max-width: 44ch;
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-.tf-manifesto blockquote em { font-style: italic; font-weight: 400; color: var(--accent); }
-
-/* ── Stats band ───────────────────────────────────────────────────────── */
-
-.tf-stats {
-  position: relative;
-  padding-block: clamp(52px, 7vw, 88px);
-  background: var(--ink-abyss);
-  color: var(--white);
-  isolation: isolate;
-}
-.tf-stats::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain);
-  opacity: 0.4;
-  pointer-events: none;
-  z-index: -1;
-}
-.tf-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); }
-.tf-stat strong {
-  display: block;
-  margin-bottom: 12px;
-  font-family: var(--serif);
-  font-size: clamp(2.6rem, 5vw, 4.2rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--accent-bright);
-  font-variant-numeric: tabular-nums;
-}
-.tf-stat span { display: block; max-width: 26ch; color: var(--muted-on-dark); font-size: var(--fs-300); line-height: 1.5; }
-
-/* ── Timeline ─────────────────────────────────────────────────────────── */
-
-.tf-timeline { margin-bottom: clamp(40px, 6vw, 64px); }
-.tf-timeline-label {
-  margin: 0 0 22px;
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
+/* Accounting & Finance Search ( /profile/finance ). Built on
+   src/public/public.css and scoped to `.pub.tf`. Colours are the shared
+   token names only; inside `.pub` they resolve to the public palette.
+   Client and professional-body logos are the organisations' own marks:
+   they sit on plain white tiles and are never tinted, masked or recoloured. */
+
+.pub.tf { background: var(--paper); color: var(--ink); font-family: var(--sans); }
+
+.pub.tf .tf-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
+.pub.tf .tf-split > div:first-child { display: grid; gap: var(--s5); align-content: start; }
+.pub.tf .tf-split .pub-prose { color: var(--muted); }
+.pub.tf .pub-blue .tf-split .pub-prose, .pub.tf .tf-hidden .pub-prose { color: var(--muted-on-dark); }
+
+/* — Cover — */
+.pub.tf .tf-cover { padding: clamp(48px, 7vw, 104px) 0 clamp(48px, 6vw, 88px); border-bottom: 1px solid var(--line); }
+.pub.tf .tf-cover-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+.pub.tf .tf-cover-copy { display: grid; gap: var(--s6); }
+.pub.tf .tf-cover-kind { color: var(--accent); }
+.pub.tf .tf-cover h1 { font-size: clamp(2.4rem, 5vw, 4.75rem); max-width: 14em; }
+.pub.tf .tf-cover .pub-lede { color: var(--muted); }
+.pub.tf .tf-cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s5); }
+.pub.tf .tf-cover-facts { margin: 0; border-top: 2px solid var(--ink); }
+.pub.tf .tf-cover-facts > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: var(--s4); padding: var(--s4) 0; border-bottom: 1px solid var(--line); }
+.pub.tf .tf-cover-facts dt { color: var(--muted); font: 400 0.9375rem/1.4 var(--sans); }
+.pub.tf .tf-cover-facts dd { margin: 0; font: 400 0.9375rem/1.4 var(--sans); }
+.pub.tf .tf-cover-facts dd strong { display: block; font-weight: 600; }
+.pub.tf .tf-cover-facts dd span { color: var(--muted); }
+
+/* — The difference: a real comparison table, then the objective — */
+.pub.tf .tf-compare { margin-top: var(--s8); }
+.pub.tf .tf-compare thead th { width: 38%; color: var(--ink); font-weight: 600; }
+.pub.tf .tf-compare thead th:first-child { width: 24%; }
+.pub.tf .tf-compare tbody th { padding: var(--s5) var(--s4) var(--s5) 0; border-bottom: 1px solid var(--line); color: var(--muted); font: 500 0.9375rem/1.4 var(--sans); text-align: left; vertical-align: top; }
+.pub.tf .tf-compare td { font: 400 1.0625rem/1.55 var(--serif); color: var(--muted); }
+.pub.tf .tf-compare td.tf-compare-search { color: var(--ink); }
+.pub.tf .tf-manifesto { margin: var(--s8) 0 0; }
+.pub.tf .tf-manifesto p { font: 700 clamp(1.6rem, 3vw, 2.6rem)/1.15 var(--sans); letter-spacing: -0.025em; color: var(--accent); max-width: 30ch; margin: 0; }
+
+/* — Numbers as one sentence on the brand band — */
+.pub.tf .tf-numbers { padding: clamp(48px, 7vw, 104px) 0; color: var(--accent-bright); }
+.pub.tf .tf-numbers-line { max-width: 24em; font: 700 clamp(1.5rem, 3vw, 2.75rem)/1.15 var(--sans); letter-spacing: -0.025em; }
+
+/* — Since 2010 — */
+.pub.tf .tf-since-body { margin-top: var(--s8); }
+.pub.tf .tf-timeline h3 { margin-bottom: var(--s4); color: var(--muted); font-weight: 500; letter-spacing: 0; }
+.pub.tf .tf-timeline ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.pub.tf .tf-timeline li { padding: var(--s4) 0; border-bottom: 1px solid var(--line); font: 400 1.0625rem/1.5 var(--serif); }
+.pub.tf .tf-matters { display: grid; gap: var(--s5); }
+
+/* — Pathways — */
+.pub.tf .tf-pathways { margin-top: var(--s8); }
+.pub.tf .tf-pathway-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+.pub.tf .tf-pathway-tab {
+  display: grid; justify-items: start; gap: var(--s2); padding: var(--s5) var(--s4) var(--s5) 0;
+  border: 0; border-bottom: 4px solid transparent; background: none; cursor: pointer; text-align: left; color: var(--muted);
+  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.pub.tf .tf-pathway-tab:hover { color: var(--ink); }
+.pub.tf .tf-pathway-tab.is-active { color: var(--ink); border-bottom-color: var(--accent); }
+.pub.tf .tf-pathway-short { font: 700 1.125rem/1.2 var(--sans); }
+.pub.tf .tf-pathway-name { font: 400 0.875rem/1.35 var(--sans); }
+.pub.tf .tf-logo-tile {
+  display: grid; place-items: center; width: 112px; height: 56px; padding: 8px 12px;
+  background: var(--white); border: 1px solid var(--line);
+}
+.pub.tf .tf-logo-tile img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.pub.tf .tf-pathway-mark img { max-height: 38px; }
+.pub.tf .tf-logo-word { color: var(--ink); font: 700 1.125rem/1 var(--sans); letter-spacing: 0.04em; }
+.pub.tf .tf-pathway-panel { margin-top: var(--s7); }
+.pub.tf .tf-pathway-panel:focus-visible { outline-offset: 8px; }
+.pub.tf .tf-pathway-head { display: flex; align-items: center; gap: var(--s5); }
+.pub.tf .tf-pathway-panel-mark { width: 148px; height: 76px; }
+.pub.tf .tf-pathway-panel-mark img { max-height: 54px; }
+.pub.tf .tf-pathway-panel-short { color: var(--accent); }
+.pub.tf .tf-pathway-body { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); margin-top: var(--s6); }
+.pub.tf .tf-pathway-roles-label { margin-bottom: var(--s3); color: var(--muted); font-weight: 500; }
+.pub.tf .tf-pathway-roles { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.pub.tf .tf-pathway-roles li { padding: var(--s3) 0; border-bottom: 1px solid var(--line); font: 500 1rem/1.4 var(--sans); }
+
+/* — Method stepper — */
+.pub.tf .tf-stepper { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 112px); margin-top: var(--s7); }
+.pub.tf .tf-steps { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
+.pub.tf .tf-step {
+  display: flex; align-items: baseline; gap: var(--s4); padding: var(--s4) 0;
+  border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer;
+  color: var(--muted); font: 600 1.0625rem/1.35 var(--sans); text-align: left;
+  transition: color var(--fast) var(--ease);
+}
+.pub.tf .tf-step:hover, .pub.tf .tf-step.is-active { color: var(--ink); }
+.pub.tf .tf-step-number { width: 1.4em; flex: none; font-weight: 500; }
+.pub.tf .tf-step.is-active .tf-step-number { color: var(--accent); }
+.pub.tf .tf-step-panel { display: grid; gap: var(--s5); align-content: start; }
+.pub.tf .tf-step-panel:focus-visible { outline-offset: 8px; }
+
+/* — Track record: a ruled list, logo on the left — */
+.pub.tf .tf-filters { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s7); }
+.pub.tf .tf-filter {
+  padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+  color: var(--muted); font: 500 1rem/1.3 var(--sans);
+}
+.pub.tf .tf-filter:hover { color: var(--ink); }
+.pub.tf .tf-filter.is-active { color: var(--ink); border-bottom-color: var(--accent); }
+.pub.tf .tf-filter-count { margin: var(--s3) 0 var(--s6); }
+.pub.tf .tf-clients { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.pub.tf .tf-client {
+  display: grid; grid-template-columns: 176px minmax(0, 1fr) minmax(0, 15em); gap: var(--s6);
+  padding: var(--s5) 0; border-bottom: 1px solid var(--line); align-items: start;
+}
+.pub.tf .tf-client-mark {
+  display: flex; align-items: center; justify-content: center; gap: var(--s3);
+  height: 88px; padding: 12px 16px; background: var(--white); border: 1px solid var(--line);
+}
+.pub.tf .tf-client-mark img { max-width: 100%; max-height: 56px; width: auto; height: auto; object-fit: contain; }
+.pub.tf .tf-client-mark img.tf-client-mark-second { max-width: 46%; }
+.pub.tf .tf-client-mark img { min-width: 0; flex: 0 1 auto; }
+.pub.tf .tf-client-mark:has(.tf-client-mark-second) img:first-child { max-width: 50%; }
+.pub.tf .tf-client-mark-word { display: grid; justify-items: center; color: var(--ink); font: 700 1rem/1.2 var(--sans); text-align: center; }
+.pub.tf .tf-client-mark-word-main { font: 400 1.125rem/1 var(--serif); letter-spacing: 0.22em; text-transform: uppercase; }
+.pub.tf .tf-client-mark-word-sub { margin-top: 4px; font: 400 0.625rem/1 var(--serif); letter-spacing: 0.3em; text-transform: uppercase; }
+.pub.tf .tf-client-body .pub-small { margin-top: 2px; }
+.pub.tf .tf-client-lead { margin-top: var(--s3); font: 400 1.0625rem/1.55 var(--serif); max-width: 34em; }
+.pub.tf .tf-client-toggle {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s3); width: 100%;
+  padding: 6px 0; border: 0; border-bottom: 1px solid var(--ink); background: none; cursor: pointer;
+  color: var(--ink); font: 500 0.9375rem/1.3 var(--sans); text-align: left;
+}
+.pub.tf .tf-client-toggle:hover { color: var(--accent); }
+.pub.tf .tf-client-panel ul { margin: var(--s3) 0 0; padding: 0; list-style: none; }
+.pub.tf .tf-client-panel li { padding: 4px 0; font: 400 0.9375rem/1.45 var(--sans); }
+.pub.tf .tf-mark { position: relative; display: inline-block; width: 14px; height: 14px; flex: none; }
+.pub.tf .tf-mark::before, .pub.tf .tf-mark::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: currentColor; }
+.pub.tf .tf-mark::after { transform: rotate(90deg); }
+.pub.tf [aria-expanded='true'] .tf-mark::after { transform: none; }
+
+/* — Disciplines: one ruled row per family of roles — */
+.pub.tf .tf-disciplines { margin: var(--s8) 0 0; border-top: 2px solid var(--ink); }
+.pub.tf .tf-discipline { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 112px); padding: var(--s5) 0; border-bottom: 1px solid var(--line); }
+.pub.tf .tf-discipline dd { margin: 0; }
+.pub.tf .tf-discipline ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: var(--s6); }
+.pub.tf .tf-discipline li { padding: 3px 0; break-inside: avoid; font: 400 1rem/1.45 var(--sans); }
+
+/* — Why it matters, on the brand band — */
+.pub.tf .tf-hidden { color: var(--accent-bright); }
+.pub.tf .tf-market-list { margin: var(--s8) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s6); }
+.pub.tf .tf-market-list li { font: 400 clamp(1.2rem, 1.8vw, 1.5rem)/1.45 var(--serif); }
+.pub.tf .tf-market-list li:nth-child(1) { grid-column: 1 / span 7; }
+.pub.tf .tf-market-list li:nth-child(2) { grid-column: 3 / span 6; }
+.pub.tf .tf-market-list li:nth-child(3) { grid-column: 6 / span 7; }
+.pub.tf .tf-market-punch { margin-top: var(--s8); max-width: 20em; font: 700 clamp(1.5rem, 2.6vw, 2.25rem)/1.15 var(--sans); letter-spacing: -0.02em; }
+
+/* — Research questions — */
+.pub.tf .tf-research-intro { color: var(--muted); }
+.pub.tf .tf-research { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.pub.tf .tf-research li { padding: var(--s4) 0; border-bottom: 1px solid var(--line); font: 400 1.125rem/1.5 var(--serif); }
+.pub.tf .tf-research-who { margin-top: var(--s7); color: var(--accent); font: 700 clamp(2rem, 4vw, 3.5rem)/1 var(--sans); letter-spacing: -0.03em; }
+.pub.tf .tf-research-who + .pub-lede { margin-top: var(--s4); }
+
+/* — Contact on ink — */
+.pub.tf .tf-contact-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 112px); align-items: end; }
+.pub.tf .tf-contact .pub-display { font-size: clamp(2.2rem, 4.4vw, 4rem); }
+.pub.tf .tf-contact-lead { margin-top: var(--s5); color: var(--muted-on-dark); }
+.pub.tf .tf-contact-card { display: grid; gap: var(--s4); justify-items: start; }
+.pub.tf .tf-contact-card .pub-prose { color: var(--muted-on-dark); }
+.pub.tf .tf-email {
+  color: var(--white); font: 700 clamp(1.2rem, 2vw, 1.6rem)/1.2 var(--sans);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; overflow-wrap: anywhere;
+}
+.pub.tf .tf-email:hover { text-decoration-thickness: 4px; }
+.pub.tf .tf-contact-actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+
+/* — Narrow screens — */
+@media (max-width: 1000px) {
+  .pub.tf .tf-pathway-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .pub.tf .tf-split, .pub.tf .tf-cover-grid, .pub.tf .tf-stepper, .pub.tf .tf-pathway-body,
+  .pub.tf .tf-discipline, .pub.tf .tf-contact-grid { grid-template-columns: 1fr; }
+  .pub.tf .tf-split { gap: var(--s5); }
+  .pub.tf .tf-client { grid-template-columns: 136px minmax(0, 1fr); }
+  .pub.tf .tf-client-more { grid-column: 2; }
+  .pub.tf .tf-market-list li:nth-child(n) { grid-column: 1 / -1; }
+  .pub.tf .tf-compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pub.tf .tf-compare, .pub.tf .tf-compare tbody, .pub.tf .tf-compare tr, .pub.tf .tf-compare th, .pub.tf .tf-compare td { display: block; width: 100%; }
+  .pub.tf .tf-compare tr { padding: var(--s4) 0; border-bottom: 1px solid var(--line); }
+  .pub.tf .tf-compare tbody th, .pub.tf .tf-compare td { padding: 0; border: 0; }
+  .pub.tf .tf-compare td { margin-top: var(--s2); }
+  .pub.tf .tf-compare td::before { display: block; color: var(--muted); font: 500 0.8125rem/1.4 var(--sans); content: 'Advertising-led'; }
+  .pub.tf .tf-compare td.tf-compare-search::before { content: 'Search-led'; }
+}
+@media (max-width: 560px) {
+  .pub.tf .tf-pathway-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pub.tf .tf-client { grid-template-columns: 1fr; }
+  .pub.tf .tf-client-mark { width: 176px; }
+  .pub.tf .tf-client-more { grid-column: 1; }
+  .pub.tf .tf-discipline ul { columns: 1; }
 }
-.tf-timeline-list {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 28px);
-  margin: 0;
-  padding: 34px 0 0;
-  list-style: none;
-  counter-reset: tf-evolution;
-}
-.tf-timeline-list::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--line-strong);
-  transform-origin: 0 50%;
-  animation: tf-draw 1200ms var(--ease) both;
-}
-.tf-timeline-list li { position: relative; }
-.tf-timeline-node {
-  position: absolute;
-  top: -34px;
-  left: 0;
-  width: 15px;
-  height: 15px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-pill);
-  background: var(--paper);
-  animation: tf-pop 520ms var(--ease) both;
-  animation-delay: calc(360ms + var(--i) * 130ms);
-}
-.tf-timeline-node::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-}
-.tf-timeline-list p {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-300);
-  line-height: 1.55;
-  animation: tf-rise 620ms var(--ease) both;
-  animation-delay: calc(420ms + var(--i) * 130ms);
-}
-
-@keyframes tf-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes tf-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
-@keyframes tf-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
-/* ── That history matters ─────────────────────────────────────────────── */
-
-.tf-matters {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(28px, 4vw, 64px);
-  align-items: start;
-  padding-top: clamp(32px, 4vw, 48px);
-  border-top: 1px solid var(--line);
-}
-.tf-matters-copy h3 { margin-bottom: 16px; font-size: var(--fs-700); }
-.tf-matters-copy p { max-width: 60ch; color: var(--muted); }
-.tf-matters-punch { color: var(--ink) !important; font-family: var(--serif); font-size: var(--fs-500); line-height: 1.35; letter-spacing: -0.02em; }
-.tf-matters-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.tf-matters-chips li {
-  padding: 9px 15px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  font-size: var(--fs-200);
-  font-weight: 500;
-  color: var(--ink);
-  transition: background var(--fast) ease, color var(--fast) ease, border-color var(--fast) ease;
-}
-.tf-matters-chips li:hover { background: var(--accent); border-color: var(--accent); color: var(--white); }
-
-/* ── Pathways ─────────────────────────────────────────────────────────── */
-
-.tf-pathways { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 60px); align-items: start; }
-.tf-pathway-tabs { display: flex; flex-direction: column; gap: 2px; }
-.tf-pathway-tab {
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: 14px;
-  align-items: center;
-  padding: 16px 18px;
-  border: 0;
-  border-left: 2px solid var(--line-invert);
-  background: transparent;
-  color: var(--muted-on-dark);
-  font-family: var(--sans);
-  text-align: left;
-  cursor: pointer;
-  transition: color var(--fast) ease, background var(--fast) ease, border-color var(--fast) ease;
-}
-.tf-pathway-tab:hover { color: var(--white); background: rgba(255, 255, 255, 0.04); }
-.tf-pathway-tab.is-active { color: var(--white); background: rgba(255, 255, 255, 0.06); border-left-color: var(--accent-bright); }
-.tf-pathway-mark { grid-row: 1 / 3; width: 76px; height: 48px; padding: 6px 8px; background: var(--white); border-radius: var(--radius); }
-.tf-pathway-mark img { max-height: 32px; max-width: 60px; }
-.tf-pathway-short { font-family: var(--serif); font-size: var(--fs-600); font-weight: 500; letter-spacing: -0.02em; }
-.tf-pathway-name { font-size: var(--fs-200); color: var(--muted-on-dark); }
-.tf-pathway-tab.is-active .tf-pathway-name { color: rgba(255, 255, 255, 0.72); }
-
-.tf-pathway-panel {
-  padding: clamp(26px, 3vw, 40px);
-  border: 1px solid var(--line-invert);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.04);
-  animation: tf-settle 320ms var(--ease);
-}
-.tf-pathway-panel:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
-.tf-pathway-head { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
-.tf-pathway-panel-mark { min-width: 120px; height: 76px; padding: 10px 16px; background: var(--white); border-radius: var(--radius); }
-.tf-pathway-panel-mark img { max-height: 54px; max-width: 180px; }
-/* Typographic stand-in while the CIMA asset is quarantined (see logos.js). */
-.tf-pathway-mark.tf-logo-word { letter-spacing: 0.1em; font-weight: 600; }
-.tf-pathway-panel-mark.tf-logo-word { font-size: var(--fs-600); letter-spacing: 0.08em; font-weight: 600; }
-.tf-pathway-panel-short {
-  margin: 0 0 4px;
-  color: var(--accent-bright) !important;
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.tf-pathway-panel h3 { color: var(--white); font-size: var(--fs-700); }
-.tf-pathway-lead { max-width: 62ch; }
-.tf-pathway-tail { max-width: 62ch; font-style: italic; }
-.tf-pathway-roles-label {
-  margin: 26px 0 14px;
-  color: var(--white) !important;
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.tf-pathway-roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.tf-pathway-roles li {
-  padding: 9px 15px;
-  border: 1px solid var(--line-invert);
-  border-radius: var(--radius);
-  color: var(--white);
-  font-size: var(--fs-200);
-  font-weight: 500;
-  animation: tf-rise 460ms var(--ease) both;
-  animation-delay: calc(var(--i) * 45ms);
-  transition: background var(--fast) ease, border-color var(--fast) ease, color var(--fast) ease;
-}
-.tf-pathway-roles li:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--ink-deep); }
-
-@keyframes tf-settle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-/* ── Stepper ──────────────────────────────────────────────────────────── */
-
-.tf-stepper { display: grid; grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
-.tf-steps { position: relative; display: flex; flex-direction: column; gap: 2px; padding-left: 2px; }
-.tf-steps-rail { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--line); }
-.tf-steps-rail span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: 50% 0;
-  transition: transform var(--med) var(--ease);
-}
-.tf-step {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 12px;
-  padding: 16px 18px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--sans);
-  text-align: left;
-  cursor: pointer;
-  transition: color var(--fast) ease, background var(--fast) ease;
-}
-.tf-step:hover { color: var(--ink); background: rgba(0, 109, 163, 0.06); }
-.tf-step.is-active { color: var(--ink); background: rgba(0, 109, 163, 0.08); }
-.tf-step-number { font-family: var(--serif); font-size: var(--fs-300); color: var(--accent); font-variant-numeric: tabular-nums; }
-.tf-step-title { font-family: var(--serif); font-size: var(--fs-600); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
-
-.tf-step-panel {
-  padding: clamp(26px, 3vw, 40px);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow-soft);
-  animation: tf-settle 320ms var(--ease);
-}
-.tf-step-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.tf-step-phase {
-  margin: 0 0 14px;
-  color: var(--accent);
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-.tf-step-panel h3 { margin-bottom: 16px; font-size: var(--fs-700); }
-.tf-step-lead { max-width: 58ch; font-family: var(--serif); font-size: var(--fs-500); line-height: 1.35; letter-spacing: -0.02em; }
-.tf-step-panel p { max-width: 62ch; color: var(--muted); }
-.tf-step-lead { color: var(--ink) !important; }
-.tf-step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
-.tf-step-chips li {
-  padding: 8px 14px;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-  font-size: var(--fs-200);
-  font-weight: 600;
-  animation: tf-rise 460ms var(--ease) both;
-  animation-delay: calc(var(--i) * 45ms);
-}
-
-/* ── Filters ──────────────────────────────────────────────────────────── */
-
-.tf-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.tf-chip {
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: var(--fs-200);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--fast) ease, border-color var(--fast) ease, color var(--fast) ease;
-}
-.tf-chip:hover { border-color: var(--accent); color: var(--accent); }
-.tf-chip.is-active { background: var(--ink-deep); border-color: var(--ink-deep); color: var(--white); }
-.tf-filter-count {
-  margin: 0 0 26px;
-  color: var(--muted);
-  font-size: var(--fs-200);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Client cards ─────────────────────────────────────────────────────── */
-
-.tf-clients {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: clamp(16px, 2vw, 24px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tf-client {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow-soft);
-  transition: box-shadow var(--med) var(--ease), transform var(--med) var(--ease), border-color var(--fast) ease;
-}
-.tf-client:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); border-color: rgba(0, 109, 163, 0.4); }
-.tf-client-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 20px clamp(20px, 2.2vw, 26px) clamp(20px, 2.2vw, 26px);
-}
-/* Full-width logo band: one clear-space ground for every trademark, tall
-   enough for portrait lockups and wide enough for 7:1 wordmarks. */
-.tf-client-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 112px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--line);
-  background: var(--white);
-  transition: border-color var(--med) var(--ease), box-shadow var(--med) var(--ease);
-}
-/* Logos are reproduced at their own colours — never tinted or masked. */
-.tf-client-mark img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 210px;
-  max-height: 52px;
-  object-fit: contain;
-}
-.tf-client-mark-second { max-width: 150px !important; max-height: 30px !important; opacity: 0.92; }
-.tf-client-mark-word {
-  display: grid;
-  gap: 3px;
-  font-family: var(--serif);
-  font-size: var(--fs-300);
-  line-height: 1.2;
-  text-align: center;
-  color: var(--ink);
-}
-/* Typographic stand-in for a brand whose artwork we do not hold: it echoes the
-   structure of the real lockup (letterspaced name over a smaller descriptor)
-   without imitating the trademark itself. */
-.tf-client-mark-word-main {
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.tf-client-mark-word-sub {
-  font-family: var(--sans);
-  font-size: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.tf-client:hover .tf-client-mark { border-color: rgba(0, 109, 163, 0.45); box-shadow: var(--shadow-soft); }
-.tf-client-sector {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.tf-client h3 { margin-bottom: 10px; }
-.tf-client-lead { color: var(--muted); font-size: var(--fs-300); }
-
-.tf-client-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-family: var(--sans);
-  font-size: var(--fs-200);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.tf-mark { position: relative; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: var(--radius-pill); }
-.tf-mark::before,
-.tf-mark::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 9px;
-  height: 1px;
-  background: currentColor;
-  transform: translate(-50%, -50%);
-  transition: transform var(--med) var(--ease), opacity var(--fast) ease;
-}
-.tf-mark::after { transform: translate(-50%, -50%) rotate(90deg); }
-.tf-client-toggle[aria-expanded="true"] .tf-mark::after { transform: translate(-50%, -50%) rotate(0deg); opacity: 0; }
-
-.tf-client-panel { animation: tf-settle 300ms var(--ease); }
-.tf-client-panel ul { margin: 6px 0 0; padding: 0; list-style: none; }
-.tf-client-panel li {
-  padding: 9px 0 9px 18px;
-  border-top: 1px solid var(--line);
-  color: var(--ink);
-  font-size: var(--fs-300);
-  line-height: 1.5;
-  position: relative;
-  animation: tf-rise 400ms var(--ease) both;
-  animation-delay: calc(var(--i) * 50ms);
-}
-.tf-client-panel li::before {
-  content: "";
-  position: absolute;
-  top: 18px;
-  left: 0;
-  width: 8px;
-  height: 1px;
-  background: var(--accent);
-}
-
-/* ── Disciplines ──────────────────────────────────────────────────────── */
-
-.tf-disciplines {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1px;
-  background: var(--line-invert);
-  border: 1px solid var(--line-invert);
-}
-.tf-discipline {
-  padding: clamp(24px, 2.6vw, 34px);
-  background: var(--ink-deep);
-  transition: background var(--med) var(--ease);
-}
-.tf-discipline:hover { background: rgba(255, 255, 255, 0.05); }
-.tf-discipline-number {
-  margin: 0 0 16px;
-  color: var(--accent-bright) !important;
-  font-family: var(--serif);
-  font-size: var(--fs-300);
-  font-variant-numeric: tabular-nums;
-}
-.tf-discipline h3 { margin-bottom: 20px; color: var(--white); }
-.tf-discipline ul { margin: 0; padding: 0; list-style: none; }
-.tf-discipline li {
-  padding: 10px 0;
-  border-top: 1px solid var(--line-invert);
-  color: var(--muted-on-dark);
-  font-size: var(--fs-300);
-  transition: color var(--fast) ease, padding-left var(--med) var(--ease);
-}
-.tf-discipline li:hover { color: var(--white); padding-left: 8px; }
-
-/* ── The market an advert misses: three factual cases ───────────────────── */
-
-.tf-market-list { margin: 0 0 clamp(28px, 4vw, 44px); padding: 0; list-style: none; }
-.tf-market-list li {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 18px;
-  align-items: baseline;
-  padding: 22px 0;
-  border-top: 1px solid var(--line);
-}
-.tf-market-list li:last-child { border-bottom: 1px solid var(--line-strong); }
-.tf-market-number {
-  font-family: var(--serif);
-  font-size: var(--fs-600);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-.tf-market-list p { margin: 0; max-width: 68ch; color: var(--muted); font-size: 1.02rem; line-height: 1.6; }
-.tf-market-punch {
-  margin: 0;
-  max-width: 30ch;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: var(--fs-700);
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-/* ── Research questions ───────────────────────────────────────────────── */
-
-.tf-research {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1px;
-  margin: 0 0 clamp(36px, 5vw, 56px);
-  padding: 0;
-  list-style: none;
-  background: var(--line);
-  border: 1px solid var(--line);
-}
-.tf-research li {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  gap: 14px;
-  padding: clamp(22px, 2.4vw, 30px);
-  background: var(--paper);
-  transition: background var(--med) var(--ease);
-}
-.tf-research li:hover { background: var(--white); }
-.tf-research-number { font-family: var(--serif); font-size: var(--fs-600); color: var(--accent); font-variant-numeric: tabular-nums; }
-.tf-research li p { margin: 0; font-family: var(--serif); font-size: var(--fs-500); line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); }
-
-.tf-research-close {
-  padding: clamp(28px, 4vw, 48px);
-  border-left: 2px solid var(--accent);
-  background: var(--accent-soft);
-}
-.tf-research-and {
-  margin: 0 0 12px;
-  color: var(--accent);
-  font-size: var(--fs-100);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.tf-research-who {
-  margin: 0 0 14px;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(2rem, 4.4vw, 3.4rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.tf-research-tail { margin: 0; color: var(--muted); font-size: 1.05rem; }
-
-/* ── Contact ──────────────────────────────────────────────────────────── */
-
-.tf-contact {
-  position: relative;
-  padding-block: var(--section-y);
-  background: var(--ink-deep);
-  color: var(--white);
-  isolation: isolate;
-}
-.tf-contact::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain), radial-gradient(80% 70% at 80% 100%, rgba(0, 109, 163, 0.45), transparent 62%);
-  opacity: 0.5;
-  pointer-events: none;
-  z-index: -1;
-}
-.tf-contact .eyebrow { color: var(--accent-bright); margin-bottom: 24px; }
-.tf-contact h2 { max-width: 20ch; }
-.tf-contact h2 em { color: var(--accent-bright); }
-.tf-contact-lead { max-width: 58ch; margin: 24px 0 clamp(36px, 5vw, 52px); color: var(--muted-on-dark); font-size: 1.05rem; }
-
-.tf-contact-card {
-  max-width: 640px;
-  padding: clamp(26px, 3vw, 38px);
-  border: 1px solid var(--line-invert);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.04);
-}
-.tf-contact-card h3 { margin-bottom: 12px; color: var(--white); font-size: var(--fs-700); }
-.tf-contact-card p { max-width: 52ch; color: var(--muted-on-dark); }
-.tf-contact-card .email-link { margin: 8px 0 24px; }
-.tf-contact-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.tf-status { min-height: 1.4em; margin: 18px 0 0; color: var(--accent-bright); font-size: var(--fs-200); }
-
-/* ── Footer ───────────────────────────────────────────────────────────── */
-
-.tf-footer {
-  padding-block: clamp(48px, 6vw, 76px) 34px;
-  background: var(--ink-abyss);
-  color: var(--white);
-}
-.tf-footer .logo img { height: 46px; }
-.tf-footer-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--line-invert);
-}
-.tf-footer-line { max-width: 46ch; margin: 18px 0 0; color: var(--muted-on-dark); font-size: var(--fs-200); line-height: 1.6; }
-.tf-footer-nav { display: flex; flex-direction: column; gap: 10px; }
-.tf-footer-nav a {
-  color: var(--muted-on-dark);
-  font-size: var(--fs-300);
-  text-decoration: none;
-  transition: color var(--fast) ease;
-}
-.tf-footer-nav a:hover { color: var(--white); }
-.tf-footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 14px;
-  padding-top: 24px;
-}
-.tf-footer-legal p { margin: 0; color: var(--muted-on-dark); font-size: var(--fs-200); }
-
-/* ── Reveals & reduced motion ─────────────────────────────────────────── */
-
-.tf .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
-.tf .reveal.is-visible { opacity: 1; transform: none; }
-
-.tf :focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 3px; }
-.tf-dark :focus-visible,
-.tf-cover :focus-visible,
-.tf-contact :focus-visible,
-.tf-footer :focus-visible { outline-color: var(--accent-bright); }
 
 @media (prefers-reduced-motion: reduce) {
-  .tf *,
-  .tf *::before,
-  .tf *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-  .tf .reveal { opacity: 1; transform: none; }
-  .tf-marquee-track { animation: none; }
+  .pub.tf * { transition: none !important; animation: none !important; }
 }
-
-/* ── Breakpoints (same ladder as the site: 1100 · 1000 · 900 · 640) ───── */
-
-@media (max-width: 1100px) {
-  .tf-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tf-timeline-list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
-  .tf-timeline-list::before { display: none; }
-  .tf-timeline-node { position: static; display: block; margin-bottom: 12px; }
-}
-
-@media (max-width: 1000px) {
-  .tf-header-inner { flex-wrap: wrap; padding: 10px 0; gap: 12px; }
-  .tf-chapters { order: 3; width: 100%; margin-left: 0; padding-bottom: 2px; }
-  .tf-header-cta { margin-left: auto; }
-  .tf-pathways,
-  .tf-stepper { grid-template-columns: minmax(0, 1fr); }
-  .tf-pathway-tabs { flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 4px; }
-  .tf-pathway-tab { flex: none; border-left: 0; border-bottom: 2px solid var(--line-invert); }
-  .tf-pathway-tab.is-active { border-bottom-color: var(--accent-bright); }
-  .tf-steps { flex-direction: row; overflow-x: auto; gap: 8px; padding-left: 0; padding-bottom: 4px; }
-  .tf-steps-rail { display: none; }
-  .tf-step { flex: none; max-width: 260px; grid-template-columns: minmax(0, 1fr); gap: 6px; border-bottom: 2px solid var(--line); }
-  .tf-step.is-active { border-bottom-color: var(--accent); }
-}
-
-@media (max-width: 900px) {
-  .tf-heading-row,
-  .tf-matters { grid-template-columns: minmax(0, 1fr); }
-  .tf-compare { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 640px) {
-  .tf-cover-facts { grid-template-columns: minmax(0, 1fr); }
-  .tf-stats-grid { grid-template-columns: minmax(0, 1fr); }
-  .tf-timeline-list { grid-template-columns: minmax(0, 1fr); }
-  .tf-cover-actions .tf-button,
-  .tf-contact-actions .tf-button { width: 100%; }
-  .tf-clients { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ── Print: the page doubles as the capability PDF ────────────────────── */
 
 @media print {
-  .tf-header,
-  .tf-progress,
-  .tf-filters,
-  .tf-filter-count,
-  .tf-cover-actions,
-  .tf-contact-actions,
-  .tf-client-toggle,
-  .tf-marquee,
-  .tf-footer-nav { display: none !important; }
-
-  .tf,
-  .tf-cover,
-  .tf-dark,
-  .tf-stats,
-  .tf-contact,
-  .tf-footer { background: var(--white) !important; color: var(--ink) !important; }
-  .tf-cover::before,
-  .tf-dark::before,
-  .tf-stats::before,
-  .tf-contact::before { display: none; }
-  .tf-cover h1 em,
-  .tf-dark h2 em,
-  .tf-contact h2 em { color: var(--accent) !important; }
-  .tf-lead,
-  .tf-dark p,
-  .tf-stat span,
-  .tf-contact-card p,
-  .tf-footer-line,
-  .tf-footer-legal p,
-  .tf-cover-facts p,
-  .tf-cover-facts dt { color: var(--muted) !important; }
-  .tf-stat strong,
-  .tf-pathway-mark,
-  .tf-pathway-panel-mark,
-  .tf-pathway-panel-short,
-  .tf-discipline-number,
-  .tf-step-phase { color: var(--accent) !important; }
-  .tf-cover-facts > div,
-  .tf-discipline,
-  .tf-pathway-panel,
-  .tf-contact-card { background: var(--white) !important; }
-  .tf-discipline h3,
-  .tf-pathway-panel h3,
-  .tf-contact-card h3 { color: var(--ink) !important; }
-  .tf-discipline li,
-  .tf-pathway-roles li { color: var(--ink) !important; }
-  .tf-section { page-break-inside: avoid; border-top: 1px solid var(--line); }
-  .tf-client,
-  .tf-step-panel,
-  .tf-market-list,
-  .tf-contact-card { page-break-inside: avoid; border: 1px solid var(--line) !important; background: var(--white) !important; }
-  .tf .reveal { opacity: 1 !important; transform: none !important; }
-  .tf-client-panel[hidden] { display: block !important; }
-  .tf-client-mark,
-  .tf-pathway-mark,
-  .tf-pathway-panel-mark { background: var(--white) !important; border: 1px solid var(--line) !important; }
-  .tf-client-mark img,
-  .tf-pathway-panel-mark img { filter: none !important; }
+  .pub.tf .tf-filters, .pub.tf .tf-cover-actions, .pub.tf .tf-contact-actions, .pub.tf .tf-client-toggle { display: none !important; }
+  .pub.tf .tf-client-panel[hidden] { display: block !important; }
+  .pub.tf .tf-numbers, .pub.tf .tf-hidden, .pub.tf .tf-contact { color: var(--ink) !important; background: var(--paper) !important; }
+  .pub.tf .tf-email, .pub.tf .tf-contact-lead, .pub.tf .tf-contact-card .pub-prose { color: var(--ink) !important; }
 }

@@ -13,13 +13,12 @@
    stays legible on. One professional-body asset (CIMA) is quarantined as a
    typographic tile until a clean file is supplied; see logos.js.
 
-   Design: scoped `tf-` extension of the system in src/styles.css
-   (DESIGN.md) — one ink, one paper, one accent, Fraunces + Inter, 2px
-   radius, a single easing curve, everything disabled under
-   prefers-reduced-motion. */
+   Design: the public layer in src/public/public.css. finance.css reads the
+   shared token names, which resolve to the public values inside `.pub`. */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import talentTreeLogo from '../../../Talent Tree Logo 2026 (1).png';
+import { PubArrow, PubFooter, PubHeader, PubLogo } from '../../public/PublicChrome.jsx';
 import { bodyLogos, clientLogos } from './logos.js';
 import './finance.css';
 
@@ -136,7 +135,7 @@ const method = [
     title: 'Understand the requirement beyond the job title',
     lead: 'We establish what the person will actually need to deliver.',
     detail:
-      'Reporting environment, operational complexity, team structure, systems, industry exposure, training, technical requirements, stakeholders — and the problems the appointment must solve.',
+      'Reporting environment, operational complexity, team structure, systems, industry exposure, training, technical requirements, stakeholders, and the problems the appointment must solve.',
   },
   {
     title: 'Map the relevant talent market',
@@ -160,7 +159,7 @@ const method = [
     title: 'Qualify for fit',
     lead: 'Professional designation alone is never enough.',
     detail:
-      'We assess the combination — qualification, training, technical capability, exposure, systems, leadership, commercial understanding, progression and motivation.',
+      'We assess the combination of qualification, training, technical capability, exposure, systems, leadership, commercial understanding, progression and motivation.',
     chips: [
       'Qualification',
       'Training',
@@ -385,183 +384,19 @@ const research = [
   'Who is likely to be accessible through conventional recruitment channels?',
 ];
 
-/* ── Primitives ─────────────────────────────────────────────────────────── */
-
-const Arrow = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
-/* Shared one-shot observers, keyed by options signature: the page carries dozens
-   of reveals and in-view hooks, so one observer per instance would mean dozens
-   of observers. A small cache keeps it to one per unique threshold instead. */
-const observerCache = new Map();
-
-function observeOnce(node, callback, { threshold = 0.12, rootMargin = '0px 0px -6% 0px' } = {}) {
-  if (typeof IntersectionObserver === 'undefined') {
-    callback();
-    return () => {};
-  }
-  const key = `${threshold}|${rootMargin}`;
-  let entry = observerCache.get(key);
-  if (!entry) {
-    const callbacks = new Map();
-    const observer = new IntersectionObserver(
-      (items) => {
-        items.forEach((item) => {
-          if (!item.isIntersecting) return;
-          const fire = callbacks.get(item.target);
-          if (fire) {
-            callbacks.delete(item.target);
-            observer.unobserve(item.target);
-            fire();
-          }
-        });
-      },
-      { threshold, rootMargin }
-    );
-    entry = { observer, callbacks };
-    observerCache.set(key, entry);
-  }
-  entry.callbacks.set(node, callback);
-  entry.observer.observe(node);
-  return () => {
-    entry.callbacks.delete(node);
-    entry.observer.unobserve(node);
-  };
-}
-
-function Reveal({ as: Tag = 'div', children, delay = 0, className = '', ...rest }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    return observeOnce(node, () => setVisible(true));
-  }, []);
-
-  return (
-    <Tag
-      ref={ref}
-      className={`reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-      {...rest}
-    >
-      {children}
-    </Tag>
-  );
-}
-
-/* Runs a callback once the element first enters the viewport. */
-function useInView(threshold = 0.35) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    return observeOnce(node, () => setInView(true), { threshold, rootMargin: '0px' });
-  }, [threshold]);
-  return [ref, inView];
-}
-
-function Counter({ value, suffix = '', label, plain = false }) {
-  const [ref, inView] = useInView(0.4);
-  const [shown, setShown] = useState(plain ? value : 0);
-
-  useEffect(() => {
-    if (plain || !inView) return undefined;
-    if (prefersReducedMotion()) {
-      setShown(value);
-      return undefined;
-    }
-    let frame = 0;
-    const duration = 1400;
-    const start = performance.now();
-    const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setShown(Math.round(value * eased));
-      if (progress < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [inView, plain, value]);
-
-  return (
-    <div className="tf-stat" ref={ref}>
-      <strong>
-        {shown}
-        {suffix}
-      </strong>
-      <span>{label}</span>
-    </div>
-  );
-}
-
 /* ── Advertise-and-wait vs proactive search ─────────────────────────────── */
-/* A factual side-by-side drawn only from the supplied capability copy: what
-   each route reaches, who it misses and what the client ends up choosing
-   from. No invented statistics — the contrast is the content. */
+/* A factual comparison drawn only from the supplied capability copy. */
 
-const compareColumns = [
-  {
-    label: 'Advertising-led',
-    note: 'Whoever sees the vacancy and decides to apply',
-    rows: [
-      'Reaches only the people who happen to be looking',
-      'Misses settled high-performers progressing inside competitors',
-      'Leaves the client choosing from whoever happened to respond',
-    ],
-  },
-  {
-    label: 'Search-led',
-    note: 'The people the business actually needs',
-    rows: [
-      'Maps where the required capability exists before approaching anyone',
-      'Engages suitable professionals directly, whether they are looking or not',
-      'Qualifies across nine dimensions, from training to motivation',
-    ],
-  },
+const compareRows = [
+  ['Who it reaches', 'Only the people who happen to be looking', 'Maps where the required capability exists before approaching anyone'],
+  ['Who it misses', 'Settled high-performers progressing inside competitors', 'Engages suitable professionals directly, whether they are looking or not'],
+  ['What the client chooses from', 'Whoever happened to respond', 'People qualified across nine dimensions, from training to motivation'],
 ];
-
-function SearchCompare() {
-  return (
-    <div className="tf-compare">
-      {compareColumns.map((column) => (
-        <figure
-          className={column.label === 'Search-led' ? 'tf-compare-card is-search' : 'tf-compare-card'}
-          key={column.label}
-        >
-          <figcaption>
-            <span className="tf-compare-label">{column.label}</span>
-            <span className="tf-compare-note">{column.note}</span>
-          </figcaption>
-          <ul>
-            {column.rows.map((row) => (
-              <li key={row}>{row}</li>
-            ))}
-          </ul>
-        </figure>
-      ))}
-    </div>
-  );
-}
 
 /* ── Page ───────────────────────────────────────────────────────────────── */
 
 export default function FinanceApp() {
   const [activeChapter, setActiveChapter] = useState('approach');
-  const [progress, setProgress] = useState(0);
   const [activePathway, setActivePathway] = useState('ca');
   const [activeStep, setActiveStep] = useState(0);
   const [sector, setSector] = useState('All');
@@ -572,7 +407,7 @@ export default function FinanceApp() {
   useEffect(() => {
     const previousTitle = document.title;
     document.title =
-      'Accounting & Finance Search — Talent Tree | Specialist Finance Recruitment, South Africa';
+      'Accounting and Finance Search | Talent Tree, Specialist Finance Recruitment, South Africa';
     const meta = document.querySelector('meta[name="description"]');
     const previousDescription = meta ? meta.getAttribute('content') : null;
     if (meta) {
@@ -587,16 +422,11 @@ export default function FinanceApp() {
     };
   }, []);
 
-  /* Reading progress + chapter scrollspy in one passive listener, coalesced to a
-     single update per animation frame so scrolling never re-renders mid-frame. */
+  /* Chapter scrollspy, coalesced to one update per animation frame. */
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const doc = document.documentElement;
-      const scrollable = doc.scrollHeight - window.innerHeight;
-      setProgress(scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
-
       const marker = window.innerHeight * 0.34;
       let current = chapters[0][0];
       chapters.forEach(([id]) => {
@@ -683,213 +513,155 @@ export default function FinanceApp() {
 
   const pathway = pathways.find((item) => item.id === activePathway) || pathways[0];
   const step = method[activeStep];
-  const marqueeClients = [...clients, ...clients];
 
   return (
-    <div className="tf" id="finance-top">
+    <div className="pub tf" id="finance-top">
       <a className="skip-link" href="#finance-main">Skip to capability content</a>
 
-      <div className="tf-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${progress})` }} />
-      </div>
-
-      <header className="tf-header">
-        <div className="tf-header-inner">
-          <a className="logo" href="/" aria-label="Talent Tree home">
-            <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
-            <span className="brand-lockup" aria-hidden="true">
-              <span className="brand-name">Talent Tree</span>
-              <span className="brand-line">Accounting &amp; Finance Search</span>
-            </span>
+      <PubHeader
+        logo={<PubLogo src={talentTreeLogo} sub="Accounting and finance search" />}
+        label="Capability chapters"
+        cta={<a className="pub-btn" href={mailto('Finance search enquiry, Talent Tree')}>Brief us</a>}
+      >
+        {chapters.map(([id, label]) => (
+          <a key={id} href={`#${id}`} aria-current={activeChapter === id ? 'true' : undefined}>
+            {label}
           </a>
-          <nav className="tf-chapters" aria-label="Capability chapters">
-            {chapters.map(([id, label]) => (
-              <a key={id} href={`#${id}`} aria-current={activeChapter === id ? 'true' : undefined}>
-                {label}
-              </a>
-            ))}
-          </nav>
-          <a className="tf-header-cta" href={mailto('Finance search enquiry — Talent Tree')}>
-            Brief us
-          </a>
-        </div>
-      </header>
+        ))}
+      </PubHeader>
 
       <main id="finance-main" tabIndex={-1}>
         {/* ── Cover ─────────────────────────────────────────────────────── */}
         <section className="tf-cover" aria-labelledby="finance-heading">
-          <div className="tf-shell tf-cover-grid">
+          <div className="pub-shell tf-cover-grid">
             <div className="tf-cover-copy">
-              <p className="eyebrow">Accounting &amp; Finance Search · South Africa</p>
-              <h1 id="finance-heading">
-                We don’t wait for the right finance professionals to apply.{' '}
-                <em>We go and find them.</em>
+              <p className="pub-label tf-cover-kind">Accounting and finance search, South Africa</p>
+              <h1 id="finance-heading" className="pub-display">
+                We don’t wait for the right finance professionals to apply. We go and find them.
               </h1>
-              <p className="tf-lead">
-                Talent Tree is a specialist search business rooted in the South African
-                accounting and finance market. For specialist and business-critical appointments
-                we search proactively — researching the market, mapping the talent pool and
-                approaching suitable professionals directly.
+              <p className="pub-lede">
+                Talent Tree is a specialist search business rooted in the South African accounting and
+                finance market. For specialist and business-critical appointments we search
+                proactively: we research the market, map the talent pool and approach suitable
+                professionals directly.
               </p>
-
               <div className="tf-cover-actions">
-                <a className="tf-button tf-button-light" href={mailto('Finance search brief — Talent Tree')}>
-                  <span>Brief a finance search</span>
-                  <Arrow />
+                <a className="pub-btn" href={mailto('Finance search brief, Talent Tree')}>
+                  Brief a finance search <PubArrow />
                 </a>
-                <a className="tf-button tf-button-ghost" href="#track-record">
-                  <span>See the track record</span>
-                  <Arrow />
-                </a>
+                <a className="pub-link pub-label" href="#track-record">See the track record</a>
               </div>
-
-              <dl className="tf-cover-facts">
-                {coverFacts.map(([term, value, note]) => (
-                  <div key={term}>
-                    <dt>{term}</dt>
-                    <dd>{value}</dd>
-                    <p>{note}</p>
-                  </div>
-                ))}
-              </dl>
             </div>
-          </div>
-
-          {/* Named track record, moving. Decorative duplicate is aria-hidden. */}
-          <div className="tf-marquee" aria-label="Selected finance recruitment track record">
-            <div className="tf-marquee-track">
-              {marqueeClients.map((client, index) => (
-                <span className="tf-marquee-item" key={`${client.id}-${index}`} aria-hidden={index >= clients.length}>
-                  {client.logo ? (
-                    <span className="tf-logo-tile">
-                      <img src={client.logo.src} alt={client.logo.alt} loading="lazy" decoding="async" />
-                    </span>
-                  ) : (
-                    <span className="tf-logo-tile tf-logo-word">{client.name}</span>
-                  )}
-                </span>
+            <dl className="tf-cover-facts">
+              {coverFacts.map(([term, value, note]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd><strong>{value}</strong> <span>{note}</span></dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
         {/* ── The difference ────────────────────────────────────────────── */}
-        <section className="tf-section tf-paper-soft" id="approach" aria-labelledby="approach-heading">
-          <span className="section-numeral" aria-hidden="true">01</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>01</span> The difference</div>
-                <h2 id="approach-heading">
-                  Our approach is <em>deliberately different</em> from traditional recruitment.
-                </h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  We do not build searches around advertising a vacancy and waiting. Clients get
-                  access to a broader market — including experienced professionals who are
-                  performing well, progressing in their careers, and would never have applied.
-                </p>
-              </Reveal>
+        <section className="tf-difference pub-section" id="approach" aria-labelledby="approach-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="approach-heading" className="pub-h2">Our approach is deliberately different from traditional recruitment</h2>
+              <p className="pub-prose">
+                We do not build searches around advertising a vacancy and waiting. Clients get access
+                to a broader market, including experienced professionals who are performing well,
+                progressing in their careers, and would never have applied.
+              </p>
             </div>
 
-            <Reveal delay={60}>
-              <SearchCompare />
-            </Reveal>
+            <table className="pub-register tf-compare">
+              <caption className="visually-hidden">Advertising-led and search-led recruitment compared</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span className="visually-hidden">Question</span></th>
+                  <th scope="col">Advertising-led: whoever sees the vacancy and decides to apply</th>
+                  <th scope="col">Search-led: the people the business actually needs</th>
+                </tr>
+              </thead>
+              <tbody>
+                {compareRows.map(([question, advert, search]) => (
+                  <tr key={question}>
+                    <th scope="row">{question}</th>
+                    <td>{advert}</td>
+                    <td className="tf-compare-search">{search}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-            <Reveal className="tf-manifesto" delay={120}>
-              <p className="tf-manifesto-label">The objective is simple</p>
-              <blockquote>
-                <p>
-                  Don’t recruit from only the people who happen to be looking. Identify the people the
-                  business actually needs — <em>and go and find them.</em>
-                </p>
-              </blockquote>
-            </Reveal>
+            <blockquote className="tf-manifesto">
+              <p>
+                The objective is simple. Don’t recruit only from the people who happen to be looking:
+                identify the people the business actually needs, and go and find them.
+              </p>
+            </blockquote>
           </div>
         </section>
 
-        {/* ── Numbers ───────────────────────────────────────────────────── */}
-        <section className="tf-stats" aria-label="Talent Tree finance search in numbers">
-          <div className="tf-shell tf-stats-grid">
-            <Counter value={2010} label="Specialist finance recruitment experience since" plain />
-            <Counter value={15} suffix="+" label="Years of change in the SA accounting profession recruited through" />
-            <Counter value={5} label="Professional accounting pathways searched across" />
-            <Counter value={12} label="Named organisations with finance appointments delivered" />
+        {/* ── Numbers, set as one sentence ──────────────────────────────── */}
+        <section className="tf-numbers pub-blue" aria-label="Talent Tree finance search in brief">
+          <div className="pub-shell">
+            <p className="tf-numbers-line">
+              Specialist finance recruitment experience since <span className="pub-num">2010</span>:
+              more than 15 years of change in the South African accounting profession, five
+              professional accounting pathways, and the twelve named engagements on this page.
+            </p>
           </div>
         </section>
 
         {/* ── Since 2010 ────────────────────────────────────────────────── */}
-        <section className="tf-section tf-paper" id="since-2010" aria-labelledby="since-heading">
-          <span className="section-numeral" aria-hidden="true">02</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>02</span> Since 2010</div>
-                <h2 id="since-heading">Specialist finance recruitment, <em>since 2010</em>.</h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  Our finance recruitment experience dates back to 2010: first in the niche-skills
-                  divisions of some of South Africa’s largest staffing groups, then through Talent
-                  Tree — more than 15 years of change in the profession and its employment market.
-                </p>
-              </Reveal>
+        <section className="tf-since pub-section" id="since-2010" aria-labelledby="since-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="since-heading" className="pub-h2">Specialist finance recruitment since 2010</h2>
+              <p className="pub-prose">
+                Our finance recruitment experience dates back to 2010: first in the niche-skills
+                divisions of some of South Africa’s largest staffing groups, then through Talent Tree.
+                That is more than 15 years of change in the profession and its employment market.
+              </p>
             </div>
 
-            <Reveal className="tf-timeline" delay={60}>
-              <p className="tf-timeline-label">We have recruited through</p>
-              <ol className="tf-timeline-list">
-                {evolution.map((item, index) => (
-                  <li key={item} style={{ '--i': index }}>
-                    <span className="tf-timeline-node" aria-hidden="true" />
-                    <p>{item}</p>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-
-            <Reveal className="tf-matters" delay={100}>
-              <div className="tf-matters-copy">
-                <h3>That history matters.</h3>
-                <p>
-                  A Financial Manager is not simply a Financial Manager. The right person may come
-                  from a CA(SA), AGA(SA), SAIPA, CIMA or ACCA pathway, developed through any of
-                  these disciplines:
-                </p>
-                <p className="tf-matters-punch">
-                  Our job is to understand the difference — and determine which background is relevant
-                  to the client’s actual environment.
-                </p>
+            <div className="tf-split tf-since-body">
+              <div className="tf-timeline">
+                <h3 className="pub-label">We have recruited through</h3>
+                <ul>
+                  {evolution.map((item) => <li key={item}>{item}</li>)}
+                </ul>
               </div>
-              <ul className="tf-matters-chips">
-                {['Audit', 'Commercial finance', 'Management accounting', 'Cost accounting', 'Financial control', 'Operational finance'].map(
-                  (chip, index) => (
-                    <li key={chip} style={{ '--i': index }}>{chip}</li>
-                  )
-                )}
-              </ul>
-            </Reveal>
+              <div className="tf-matters">
+                <h3 className="pub-h2">That history matters.</h3>
+                <div className="pub-prose">
+                  <p>
+                    A Financial Manager is not simply a Financial Manager. The right person may come
+                    from a CA(SA), AGA(SA), SAIPA, CIMA or ACCA pathway, developed through audit,
+                    commercial finance, management accounting, cost accounting, financial control or
+                    operational finance.
+                  </p>
+                  <p>
+                    Our job is to understand the difference, and to determine which background is
+                    relevant to the client’s actual environment.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* ── Pathways ──────────────────────────────────────────────────── */}
-        <section className="tf-section tf-dark" id="pathways" aria-labelledby="pathways-heading">
-          <span className="section-numeral" aria-hidden="true">03</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>03</span> Professional pathways</div>
-                <h2 id="pathways-heading">
-                  Understanding the <em>South African accounting talent market</em>.
-                </h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  Talent Tree searches across the major professional accounting pathways represented
-                  in the South African market.
-                </p>
-              </Reveal>
+        <section className="tf-pathways-section pub-section pub-grey" id="pathways" aria-labelledby="pathways-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="pathways-heading" className="pub-h2">Understanding the South African accounting talent market</h2>
+              <p className="pub-prose">
+                Talent Tree searches across the major professional accounting pathways represented in
+                the South African market.
+              </p>
             </div>
 
             <div className="tf-pathways">
@@ -943,45 +715,37 @@ export default function FinanceApp() {
                     </span>
                   )}
                   <div>
-                    <p className="tf-pathway-panel-short">{pathway.short}</p>
-                    <h3>{pathway.name}</h3>
+                    <p className="pub-label tf-pathway-panel-short">{pathway.short}</p>
+                    <h3 className="pub-h2">{pathway.name}</h3>
                   </div>
                 </div>
-                <p className="tf-pathway-lead">{pathway.lead}</p>
-                {pathway.tail && <p className="tf-pathway-tail">{pathway.tail}</p>}
-                <p className="tf-pathway-roles-label">{pathway.rolesLabel}</p>
-                <ul className="tf-pathway-roles">
-                  {pathway.roles.map((role, index) => (
-                    <li key={role} style={{ '--i': index }}>{role}</li>
-                  ))}
-                </ul>
+                <div className="tf-pathway-body">
+                  <div className="pub-prose">
+                    <p>{pathway.lead}</p>
+                    {pathway.tail && <p>{pathway.tail}</p>}
+                  </div>
+                  <div>
+                    <p className="pub-label tf-pathway-roles-label">{pathway.rolesLabel}</p>
+                    <ul className="tf-pathway-roles">
+                      {pathway.roles.map((role) => <li key={role}>{role}</li>)}
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* ── Search method ─────────────────────────────────────────────── */}
-        <section className="tf-section tf-paper-soft" id="method" aria-labelledby="method-heading">
-          <span className="section-numeral" aria-hidden="true">04</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>04</span> Our search approach</div>
-                <h2 id="method-heading">Six steps from brief to <em>engaged market</em>.</h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  The same sequence runs on every mandate — select a step to read what happens
-                  inside it.
-                </p>
-              </Reveal>
+        <section className="tf-method pub-section" id="method" aria-labelledby="method-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="method-heading" className="pub-h2">Six steps from brief to engaged market</h2>
+              <p className="pub-prose">The same sequence runs on every mandate. Choose a step to read what happens inside it.</p>
             </div>
 
             <div className="tf-stepper">
               <div className="tf-steps" role="tablist" aria-label="Search approach steps" onKeyDown={onStepKeyDown}>
-                <span className="tf-steps-rail" aria-hidden="true">
-                  <span style={{ transform: `scaleY(${(activeStep + 1) / method.length})` }} />
-                </span>
                 {method.map((item, index) => {
                   const selected = index === activeStep;
                   return (
@@ -996,7 +760,7 @@ export default function FinanceApp() {
                       className={`tf-step${selected ? ' is-active' : ''}`}
                       onClick={() => setActiveStep(index)}
                     >
-                      <span className="tf-step-number">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="tf-step-number pub-num">{index + 1}</span>
                       <span className="tf-step-title">{item.title}</span>
                     </button>
                   );
@@ -1011,62 +775,49 @@ export default function FinanceApp() {
                 key={activeStep}
                 tabIndex={-1}
               >
-                <p className="tf-step-phase">Step {String(activeStep + 1).padStart(2, '0')} of 06</p>
-                <h3>{step.title}</h3>
-                <p className="tf-step-lead">{step.lead}</p>
-                <p>{step.detail}</p>
-                {step.chips && (
-                  <ul className="tf-step-chips">
-                    {step.chips.map((chip, index) => (
-                      <li key={chip} style={{ '--i': index }}>{chip}</li>
-                    ))}
-                  </ul>
-                )}
+                <h3 className="pub-h2">{step.title}</h3>
+                <p className="pub-lede">{step.lead}</p>
+                <p className="pub-prose">{step.detail}</p>
+                <p className="pub-small">Step {activeStep + 1} of {method.length}</p>
               </div>
             </div>
           </div>
         </section>
 
         {/* ── Track record ──────────────────────────────────────────────── */}
-        <section className="tf-section tf-paper" id="track-record" aria-labelledby="track-heading">
-          <span className="section-numeral" aria-hidden="true">05</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>05</span> Proven finance search experience</div>
-                <h2 id="track-heading">Listed groups. Multinationals. <em>Complex finance functions.</em></h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  Our finance recruitment track record spans listed groups, multinational
-                  organisations, financial services, retail, manufacturing, technology,
-                  logistics and nonprofit organisations.
-                </p>
-              </Reveal>
+        <section className="tf-track pub-section pub-grey" id="track-record" aria-labelledby="track-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="track-heading" className="pub-h2">Listed groups, multinationals and complex finance functions</h2>
+              <p className="pub-prose">
+                Our finance recruitment track record spans listed groups, multinational organisations,
+                financial services, retail, manufacturing, technology, logistics and nonprofit
+                organisations.
+              </p>
             </div>
 
-            <Reveal className="tf-filters" delay={40}>
+            <div className="tf-filters" role="group" aria-label="Filter by sector">
               {sectors.map((item) => (
                 <button
                   key={item}
                   type="button"
-                  className={`tf-chip${sector === item ? ' is-active' : ''}`}
+                  className={`tf-filter${sector === item ? ' is-active' : ''}`}
                   aria-pressed={sector === item}
                   onClick={() => setSector(item)}
                 >
                   {item}
                 </button>
               ))}
-            </Reveal>
-            <p className="tf-filter-count" role="status" aria-live="polite">
+            </div>
+            <p className="tf-filter-count pub-small" role="status" aria-live="polite">
               Showing {visibleClients.length} of {clients.length} named engagements
             </p>
 
             <ul className="tf-clients">
-              {visibleClients.map((client, index) => {
+              {visibleClients.map((client) => {
                 const expanded = openClient === client.id;
                 return (
-                  <Reveal as="li" className="tf-client" key={client.id} delay={index * 60}>
+                  <li className="tf-client" key={client.id}>
                     <div className="tf-client-mark">
                       {client.logo ? (
                         <>
@@ -1095,9 +846,11 @@ export default function FinanceApp() {
                       )}
                     </div>
                     <div className="tf-client-body">
-                      <p className="tf-client-sector">{client.sector}</p>
-                      <h3>{client.name}</h3>
+                      <h3 className="pub-h3">{client.name}</h3>
+                      <p className="pub-small">{client.sector}</p>
                       <p className="tf-client-lead">{client.lead}</p>
+                    </div>
+                    <div className="tf-client-more">
                       <button
                         type="button"
                         className="tf-client-toggle"
@@ -1110,13 +863,11 @@ export default function FinanceApp() {
                       </button>
                       <div className="tf-client-panel" id={`tf-client-panel-${client.id}`} hidden={!expanded}>
                         <ul>
-                          {client.roles.map((role, roleIndex) => (
-                            <li key={role} style={{ '--i': roleIndex }}>{role}</li>
-                          ))}
+                          {client.roles.map((role) => <li key={role}>{role}</li>)}
                         </ul>
                       </div>
                     </div>
-                  </Reveal>
+                  </li>
                 );
               })}
             </ul>
@@ -1124,188 +875,118 @@ export default function FinanceApp() {
         </section>
 
         {/* ── What we recruit ───────────────────────────────────────────── */}
-        <section className="tf-section tf-dark" id="disciplines" aria-labelledby="disciplines-heading">
-          <span className="section-numeral" aria-hidden="true">06</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>06</span> What we recruit</div>
-                <h2 id="disciplines-heading">Across the <em>finance career spectrum</em>.</h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  Our capability extends across the finance career spectrum — strongest in
-                  specialist, professionally trained and leadership talent.
-                </p>
-              </Reveal>
+        <section className="tf-disciplines-section pub-section" id="disciplines" aria-labelledby="disciplines-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="disciplines-heading" className="pub-h2">Across the finance career spectrum</h2>
+              <p className="pub-prose">
+                Our capability extends across the finance career spectrum, and is strongest in
+                specialist, professionally trained and leadership talent.
+              </p>
             </div>
-
-            <div className="tf-disciplines">
-              {disciplines.map((group, index) => (
-                <Reveal className="tf-discipline" key={group.id} delay={index * 70}>
-                  <p className="tf-discipline-number">{String(index + 1).padStart(2, '0')}</p>
-                  <h3>{group.title}</h3>
-                  <ul>
-                    {group.roles.map((role, roleIndex) => (
-                      <li key={role} style={{ '--i': roleIndex }}>{role}</li>
-                    ))}
-                  </ul>
-                </Reveal>
+            <dl className="tf-disciplines">
+              {disciplines.map((group) => (
+                <div className="tf-discipline" key={group.id}>
+                  <dt className="pub-h3">{group.title}</dt>
+                  <dd>
+                    <ul>
+                      {group.roles.map((role) => <li key={role}>{role}</li>)}
+                    </ul>
+                  </dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
         {/* ── Why it matters ────────────────────────────────────────────── */}
-        <section className="tf-section tf-paper-soft" id="hidden-market" aria-labelledby="hidden-heading">
-          <span className="section-numeral" aria-hidden="true">07</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>07</span> Why our approach matters</div>
-                <h2 id="hidden-heading">
-                  Who should we be speaking to, <em>whether they are looking or not?</em>
-                </h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>
-                  Recruiting available candidates and searching the market for the right candidate
-                  are fundamentally different. Advertising surfaces people who see the vacancy and
-                  apply; a proactive search asks a different question — and that changes the size
-                  and quality of the talent pool.
-                </p>
-              </Reveal>
-            </div>
-
-            <Reveal className="tf-market" delay={60}>
-              <ol className="tf-market-list">
-                {hiddenMarket.map((item, index) => (
-                  <li key={item}>
-                    <span className="tf-market-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                    <p>{item}</p>
-                  </li>
-                ))}
-              </ol>
-              <p className="tf-market-punch">
-                Those are precisely the people a search methodology is designed to uncover.
+        <section className="tf-hidden pub-section pub-blue" id="hidden-market" aria-labelledby="hidden-heading">
+          <div className="pub-shell">
+            <div className="tf-split">
+              <h2 id="hidden-heading" className="pub-h2">Who should we be speaking to, whether they are looking or not?</h2>
+              <p className="pub-prose">
+                Recruiting available candidates and searching the market for the right candidate are
+                fundamentally different. Advertising surfaces people who see the vacancy and apply. A
+                proactive search asks a different question, and that changes the size and quality of
+                the talent pool.
               </p>
-            </Reveal>
+            </div>
+            <ul className="tf-market-list">
+              {hiddenMarket.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <p className="tf-market-punch">
+              Those are precisely the people a search methodology is designed to uncover.
+            </p>
           </div>
         </section>
 
         {/* ── More than a CV database ───────────────────────────────────── */}
-        <section className="tf-section tf-paper" aria-labelledby="research-heading">
-          <span className="section-numeral" aria-hidden="true">08</span>
-          <div className="tf-shell">
-            <div className="tf-heading-row">
-              <Reveal>
-                <div className="section-kicker"><span>08</span> More than a CV database</div>
-                <h2 id="research-heading">
-                  Market knowledge, research, search methodology, technology and{' '}
-                  <em>direct human engagement</em>.
-                </h2>
-              </Reveal>
-              <Reveal delay={110}>
-                <p>Before we approach anybody, we investigate:</p>
-              </Reveal>
+        <section className="tf-research-section pub-section" aria-labelledby="research-heading">
+          <div className="pub-shell tf-split">
+            <div>
+              <h2 id="research-heading" className="pub-h2">More than a CV database</h2>
+              <p className="pub-prose tf-research-intro">
+                Market knowledge, research, search methodology, technology and direct human
+                engagement. Before we approach anybody, we investigate:
+              </p>
             </div>
-
-            <ol className="tf-research">
-              {research.map((question, index) => (
-                <Reveal as="li" key={question} delay={index * 60}>
-                  <span className="tf-research-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <p>{question}</p>
-                </Reveal>
-              ))}
-            </ol>
-
-            <Reveal className="tf-research-close" delay={120}>
-              <p className="tf-research-and">And importantly:</p>
-              <p className="tf-research-who">Who isn’t?</p>
-              <p className="tf-research-tail">We then go after the market.</p>
-            </Reveal>
+            <div>
+              <ul className="tf-research">
+                {research.map((question) => <li key={question}>{question}</li>)}
+              </ul>
+              <p className="tf-research-who">And importantly: who isn’t?</p>
+              <p className="pub-lede">We then go after the market.</p>
+            </div>
           </div>
         </section>
 
         {/* ── Contact ───────────────────────────────────────────────────── */}
-        <section className="tf-contact" id="contact" aria-labelledby="contact-heading">
-          <div className="tf-shell">
-            <Reveal>
-              <p className="eyebrow">Accounting &amp; Finance Search | South Africa</p>
-              <h2 id="contact-heading">
-                When the right finance professional isn’t applying for the job,{' '}
-                <em>we go and find them.</em>
+        <section className="tf-contact pub-section pub-ink" id="contact" aria-labelledby="contact-heading">
+          <div className="pub-shell tf-contact-grid">
+            <div>
+              <h2 id="contact-heading" className="pub-display">
+                When the right finance professional isn’t applying for the job, we go and find them.
               </h2>
-              <p className="tf-contact-lead">
-                Specialist finance recruitment experience since 2010. Proactive search. Market
-                mapping. Passive talent. Professional accounting expertise.
+              <p className="pub-lede tf-contact-lead">
+                Specialist finance recruitment experience since 2010, built on proactive search,
+                market mapping, passive talent and professional accounting expertise.
               </p>
-            </Reveal>
-
-            <Reveal className="tf-contact-card" delay={80}>
-              <h3>Brief a finance search</h3>
-              <p>
+            </div>
+            <div className="tf-contact-card">
+              <h3 className="pub-h3">Brief a finance search</h3>
+              <p className="pub-prose">
                 Tell us the appointment, the reporting environment and the deadline. We will tell you
                 where that capability sits and how we would reach it.
               </p>
-              <a className="email-link" href={mailto('Finance search brief — Talent Tree')}>{EMAIL}</a>
+              <a className="email-link tf-email" href={mailto('Finance search brief, Talent Tree')}>{EMAIL}</a>
               <div className="tf-contact-actions">
-                <a className="tf-button tf-button-light" href={mailto('Finance search brief — Talent Tree')}>
-                  <span>Email us about a finance brief</span>
-                  <Arrow />
+                <a className="pub-btn" href={mailto('Finance search brief, Talent Tree')}>
+                  Email us about a finance brief <PubArrow />
                 </a>
-                <button className="tf-button tf-button-ghost" type="button" onClick={() => copyEmail(EMAIL)}>
-                  <span>{copied === EMAIL ? 'Address copied' : 'Copy address'}</span>
+                <button className="pub-btn pub-btn-line" type="button" onClick={() => copyEmail(EMAIL)}>
+                  {copied === EMAIL ? 'Address copied' : 'Copy address'}
                 </button>
-                <button className="tf-button tf-button-ghost" type="button" onClick={() => window.print()}>
-                  <span>Print / save as PDF</span>
+                <button className="pub-btn pub-btn-line" type="button" onClick={() => window.print()}>
+                  Print or save as PDF
                 </button>
               </div>
-            </Reveal>
-
-            <p className="tf-status" role="status" aria-live="polite">
-              {copied === 'error'
-                ? 'Copying is blocked in this browser — the address is on screen and the email links still work.'
-                : copied
-                  ? `${copied} copied to your clipboard.`
-                  : ''}
-            </p>
+              <p className="pub-status" role="status" aria-live="polite">
+                {copied === 'error'
+                  ? 'Copying is blocked in this browser. The address is on screen and the email links still work.'
+                  : copied
+                    ? `${copied} copied to your clipboard.`
+                    : ''}
+              </p>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="tf-footer">
-        <div className="tf-shell">
-          <div className="tf-footer-top">
-            <div>
-              <a className="logo" href="/" aria-label="Talent Tree home">
-                <img src={talentTreeLogo} alt="Talent Tree" width="132" height="108" />
-                <span className="brand-lockup" aria-hidden="true">
-                  <span className="brand-name">Talent Tree</span>
-                  <span className="brand-line">Accounting &amp; Finance Search</span>
-                </span>
-              </a>
-              <p className="tf-footer-line">
-                Talent Tree · Accounting &amp; Finance Search | South Africa · Specialist finance
-                recruitment experience since 2010
-              </p>
-            </div>
-            <nav className="tf-footer-nav" aria-label="Footer">
-              <a href="/">Home</a>
-              <a href="/profile">Company profile</a>
-              <a href="/downloads">Downloads</a>
-              <a href="#track-record">Track record</a>
-              <a href={mailto('Finance search enquiry — Talent Tree')}>Contact us</a>
-            </nav>
-          </div>
-          <div className="tf-footer-legal">
-            <p>© 2026 Talent Tree Consulting</p>
-            <p>
-              <a className="email-link" href={mailto('Finance search enquiry — Talent Tree')}>{EMAIL}</a>
-            </p>
-          </div>
-        </div>
-      </footer>
+      <PubFooter
+        about="Talent Tree accounting and finance search, South Africa. Specialist finance recruitment experience since 2010."
+        pageLabel="Capability chapters"
+        pageLinks={chapters.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+      />
     </div>
   );
 }

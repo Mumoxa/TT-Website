@@ -7,36 +7,31 @@ const main = read('../src/main.jsx');
 const sections = read('../src/landing/ExecutiveSections.jsx');
 const scroll = read('../src/landing/scroll.js');
 const stage = read('../src/landing/hero/HeroStage.jsx');
-const tree = read('../src/landing/hero/HeroTree.js');
 const css = read('../src/landing.css');
+const pkg = JSON.parse(read('../package.json'));
 
-test('the WebGL tree is lazy-loaded, never statically imported into the main bundle', () => {
-  assert.match(stage, /import\('\.\/HeroTree\.js'\)/);
-  for (const source of [main, sections, stage, scroll]) assert.doesNotMatch(source, /from ['"](?:three|\.\/HeroTree\.js|\.\/hero\/HeroTree\.js)['"]/);
+test('the hero tree is inline SVG: no WebGL, no three.js, no canvas', () => {
+  assert.ok(!fs.existsSync(new URL('../src/landing/hero/HeroTree.js', import.meta.url)), 'the WebGL tree is retired');
   assert.ok(!fs.existsSync(new URL('../src/landing/scene', import.meta.url)), 'the old fixed scroll stage is gone');
+  assert.ok(!('three' in (pkg.dependencies || {})), 'three.js is no longer a dependency');
+  for (const source of [main, sections, stage, scroll]) assert.doesNotMatch(source, /from ['"]three['"]|<canvas|getContext\(/);
+  assert.match(stage, /<svg\s+className="ex-tree-svg"/);
 });
 
-test('the canvas is sized in exact device pixels so it stays sharp at fractional scaling', () => {
-  assert.match(tree, /devicePixelContentBoxSize/);
-  assert.match(tree, /box: 'device-pixel-content-box'/);
-  assert.match(tree, /renderer\.setPixelRatio\(1\)/);
-  assert.match(tree, /antialias: true/);
+test('the tree draws on once, only when motion is allowed, and never spins or follows scroll', () => {
+  assert.doesNotMatch(stage, /addEventListener\('scroll'|requestAnimationFrame/);
+  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  assert.match(motion, /animation: ex-draw/);
+  assert.match(css, /@keyframes ex-draw \{ to \{ stroke-dashoffset: 0; \} \}/);
 });
 
-test('the tree grows once and rests: no spin, no scroll-driven motion', () => {
-  assert.doesNotMatch(tree, /addEventListener\('scroll'/);
-  assert.doesNotMatch(tree, /rotation\.y \+=|angle \+=|\.spin\b/);
-  assert.match(tree, /Sleep when nothing changes/);
-});
-
-test('tiles are real, named buttons (HTML + SVG), not drawn in the canvas', () => {
-  assert.match(stage, /<button\s+type="button"\s+className=\{`ex-tile/);
-  assert.match(stage, /aria-label=\{item\.label\}/);
-  assert.match(stage, /onFocus=\{\(\) => light\(index\)\}/);
-  assert.match(stage, /<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">/);
-  const tileCss = css.slice(css.indexOf('/* Tiles: real buttons'), css.indexOf('/* Capabilities on ink. */'));
-  assert.match(tileCss, /\.ex-tile:hover,\s*\.app\.executive \.ex-tile:focus-visible \{\s*transform: translateY\(-2px\)/);
-  assert.doesNotMatch(tileCss, /rotate|perspective|skew/, 'no tilt');
+test('branch labels are real, named buttons in HTML, not drawn in the SVG', () => {
+  assert.match(stage, /<svg[\s\S]*?aria-hidden="true"/);
+  assert.match(stage, /<button\s+type="button"\s+className="ex-tree-label"/);
+  assert.match(stage, /onFocus=\{\(\) => setActive\(i\)\}/);
+  assert.match(stage, /onClick=\{\(\) => onTileAction\?\.\(tile\.action\)\}/);
+  const labelCss = css.slice(css.indexOf('.pub.executive .ex-tree-label {'), css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  assert.doesNotMatch(labelCss, /translateY\(-2px\)|rotate|perspective|skew/, 'no hover lift, no tilt');
 });
 
 test('every tile is a shortcut to something that exists on the page', () => {
@@ -60,7 +55,6 @@ test('capabilities are ordinary tabs again (only one pinned moment on the page)'
   assert.match(sections, /const \[activeService, setActiveService\] = useState\(0\);/);
 });
 
-test('the odometer exposes the plain value to assistive technology', () => {
-  assert.match(sections, /<span className="visually-hidden">\{value\}<\/span>/);
-  assert.match(sections, /aria-hidden="true" className="ex-odometer-digits"/);
+test('figures are plain sentences: no odometer or count-up', () => {
+  assert.doesNotMatch(sections + main, /odometer|count-?up|\bCounter\b/);
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const source = fs.readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
-const styles = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const styles = fs.readFileSync(new URL('../src/landing.css', import.meta.url), 'utf8');
 
 /* The client book is data-driven, so the regression checks read the arrays in
    src/main.jsx rather than a browser: they lock the uniform card shape, the
@@ -30,10 +30,11 @@ const APPROVED_TAGS = ['Specialist talent partner', 'Trusted talent partner', 'T
 const flagships = entriesOf('flagships');
 const mandates = entriesOf('mandateBook');
 
-test('the client section renders flagship cards and a wider mandate book', () => {
+test('the client section renders flagships and the wider mandate book as one register', () => {
   assert.ok(flagships.length === 3, 'three flagship mandates are declared');
   assert.equal(mandates.length, 10, 'ten wider-book mandates are declared');
-  assert.match(source, /className="mandate-grid"/);
+  assert.match(source, /<table className="pub-register mandate-register">/);
+  assert.match(source, /\{flagships\.map\(/);
   assert.match(source, /\{mandateBook\.map\(/);
   assert.match(source, /className="mandate-book-head"/);
 });
@@ -93,11 +94,8 @@ test('client identities stay anonymised in the public client book', () => {
   });
 });
 
-test('the mandate book reuses the flagship card language and the token palette', () => {
-  assert.match(styles, /\.flagship, \.mandate \{/);
-  assert.match(styles, /\.flagship-tag, \.mandate-tag \{/);
-  assert.match(styles, /\.flagship-note, \.mandate-note \{/);
-  const block = styles.slice(styles.indexOf('/* — The wider book'), styles.indexOf('.clients-tail {'));
-  assert.ok(block.length > 200, 'the wider-book styles exist');
-  assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b|rgba?\(/, 'no raw colour values — tokens only');
+test('the mandate register is styled from tokens only', () => {
+  const block = styles.slice(styles.indexOf('/* — Mandate book'), styles.indexOf('/* — Capabilities'));
+  assert.ok(block.length > 200, 'the register styles exist');
+  assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b|rgba?\(/, 'no raw colour values: tokens only');
 });

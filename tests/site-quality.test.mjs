@@ -5,6 +5,7 @@ import fs from 'node:fs';
 const source = [
   '../src/main.jsx',
   '../src/landing/ExecutiveSections.jsx',
+  '../src/public/PublicChrome.jsx',
 ].map((path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 
 test('uses the supplied logo as a bundled asset without alternate logo treatments', () => {
@@ -17,8 +18,8 @@ test('removes invented case studies and decorative brand-like graphics', () => {
 });
 
 test('provides accessible mobile navigation and keyboard-operated capability tabs', () => {
-  assert.match(source, /aria-controls="primary-navigation"/);
-  assert.match(source, /aria-expanded=\{menuOpen\}/);
+  assert.match(source, /aria-controls="pub-navigation"/);
+  assert.match(source, /aria-expanded=\{open\}/);
   assert.match(source, /service-toggle/);
   assert.match(source, /role="tablist"/);
   assert.match(source, /aria-selected=\{activeService === index\}/);
