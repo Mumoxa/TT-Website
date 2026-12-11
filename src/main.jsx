@@ -11,8 +11,9 @@ import talentTreeLogo from '../Talent Tree Logo 2026 (1).png';
 import './styles.css';
 import './landing.css';
 import { Arrow, CTA, Icon } from './landing/Primitives.jsx';
-import { LandingHeader, ExecutiveHero, ValueMetrics, PartnerBento, CapabilitiesSwitcher, CorePillars, DirectContact, LandingFooter, focusAreas } from './landing/ExecutiveSections.jsx';
-import { SceneStage, scrollToStep, usePinnedSteps, useStageMode } from './landing/scene/stage.jsx';
+import { LandingHeader, ExecutiveHero, ValueMetrics, PartnerBento, CapabilitiesSwitcher, CorePillars, DirectContact, LandingFooter } from './landing/ExecutiveSections.jsx';
+import { usePinnedSteps, useStageMode, useWideScreen } from './landing/scroll.js';
+import { HeroStage } from './landing/hero/HeroStage.jsx';
 
 /* Route-level pages are loaded on demand so a candidate opening a secure offer
    link never downloads the marketing site or the internal CV/specs tooling.
@@ -240,30 +241,20 @@ const marqueeItems = [
   'SMME market',
 ];
 
-/* Interactive 3D tiles on the home stage. Every tile is a shortcut to something
-   already on the page (a capability step, a mandate, the contact band). */
+/* Interactive tiles on the hero tree's branch tips (real buttons). Listed in
+   priority order: if the screen has room for fewer, the first ones are kept.
+   Every tile is a shortcut to something already on the page. */
 const stageTiles = [
   { icon: 'search', label: 'Specialist search', action: { capability: 0 } },
   { icon: 'people', label: 'Executive search', action: { capability: 1 } },
   { icon: 'map', label: 'Market mapping', action: { capability: 2 } },
   { icon: 'network', label: 'Selective team builds', action: { capability: 3 } },
+  { icon: 'mail', label: 'Brief a mandate', action: { anchor: 'contact' } },
   { icon: 'shield', label: 'JSE & global financial institutions', action: { mandate: 'client-mandate-04' } },
   { icon: 'pulse', label: 'Dual-listed FinTech & IoT', action: { mandate: 'client-mandate-06' } },
   { icon: 'chart', label: 'Predictive AI & analytics', action: { mandate: 'client-mandate-07' } },
   { icon: 'star', label: 'Niche executive mandates', action: { mandate: 'client-mandate-09' } },
-  { icon: 'mail', label: 'Brief a mandate', action: { anchor: 'contact' } },
 ];
-
-/* Glass preview card for the pinned steps — existing copy only. The hero and contact
-   bands already lead with this content, so they have no card. */
-const stageCards = {
-  ...Object.fromEntries(services.map((service, index) => [`cap${index}`, {
-    kicker: `Capability 0${index + 1} / 0${services.length}`, icon: ['search', 'people', 'map', 'network'][index], title: service.title, line: focusAreas[index],
-  }])),
-  ...Object.fromEntries(approach.map(([number, title], index) => [`app${index}`, {
-    kicker: `Step ${number} / 0${approach.length}`, icon: ['check', 'map', 'search', 'shield'][index], title, line: 'Brief to signed offer.',
-  }])),
-};
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined'
@@ -345,10 +336,10 @@ function FAQItem({ item, index, openFaq, setOpenFaq }) {
 }
 
 function App() {
-  /* Stage mode (wide screen, motion allowed): the dark bands share one scroll-driven
-     3D scene and the capabilities / approach sections pin and step with scroll. */
+  /* Wide screens get the hero tree with its tiles. With motion allowed too, the
+     method section is the page's one pinned moment: scroll steps through 1-4. */
+  const wide = useWideScreen();
   const stage = useStageMode();
-  const [sceneReady, setSceneReady] = useState(false);
   const approachRef = useRef(null);
   const [chosenStep, setChosenStep] = useState(0);
   const [pinnedStep, goToStep] = usePinnedSteps(approachRef, approach.length, stage);
@@ -369,18 +360,20 @@ function App() {
   };
 
   const onTileAction = (action) => {
-    if (action.capability !== undefined) scrollToStep(document.getElementById('services'), action.capability, services.length);
+    if (action.capability !== undefined) {
+      document.getElementById(`capability-tab-${action.capability}`)?.click();
+      document.getElementById('services')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }
     else if (action.mandate) exploreMandate(action.mandate);
     else if (action.anchor) document.getElementById(action.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <div className={`app executive${stage ? ' tt-stage-mode' : ''}${sceneReady ? ' tt-stage-on' : ''}`} id="top">
+    <div className={`app executive${stage ? ' tt-stage-mode' : ''}`} id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <SceneStage enabled={stage} onReady={setSceneReady} tiles={stageTiles} cards={stageCards} onTileAction={onTileAction} />
       <LandingHeader logo={<Logo />} />
       <main id="main-content">
-        <ExecutiveHero />
+        <ExecutiveHero visual={<HeroStage enabled={wide} tiles={stageTiles} onTileAction={onTileAction} />} />
         <ValueMetrics stats={stats} />
         <PartnerBento onExplore={exploreMandate} />
         <section className="section clients" id="mandate-book" aria-labelledby="clients-heading">
@@ -458,13 +451,12 @@ function App() {
           </div>
         </section>
 
-        <CapabilitiesSwitcher services={services} stage={stage} />
+        <CapabilitiesSwitcher services={services} />
 
         <section
           ref={approachRef}
           className={`section approach${stage ? ' is-pinned' : ''}`}
           id="approach"
-          data-stage-steps="app0,app1,app2,app3"
           style={{ '--steps': approach.length }}
           aria-labelledby="approach-heading"
         >
