@@ -252,11 +252,27 @@ const differentiators = [
   ['Proactive by design', 'We out-phone the competition. Proactive outreach, relentless follow-through and a bias to pick up the phone is why our mandates close when others stall.'],
 ];
 
-/* Quotes as published on the home page (src/main.jsx); wording unchanged. */
-const testimonials = [
-  ['They put people in front of us that we could never have reached ourselves — and every one of them was ready to have the conversation.', 'Head of Data & Analytics', 'JSE-listed retail group'],
-  ['Talent Tree represents us in the market the way we would represent ourselves. Discreet, professional and relentlessly proactive.', 'Talent Acquisition Lead', 'Nasdaq-listed payments technology company'],
-  ['They understood the skill, the market and the money before we did. The people they placed are still the backbone of the team.', 'Founder', 'Scaling technology startup'],
+/* Who Talent Tree works with, stated in Talent Tree's own voice. These are
+   declarations of client relationships, not quotes from clients, so they are
+   never set in quotation marks or attributed as client speech. Clients stay
+   anonymised by descriptor. */
+/* Wording matches the home page (src/main.jsx). */
+const clientStatements = [
+  {
+    client: 'JSE-listed retail group',
+    contact: 'Head of Data & Analytics',
+    text: 'We put people in front of the team that it could never have reached on its own, and every one of them is ready to have the conversation.',
+  },
+  {
+    client: 'Nasdaq-listed payments technology company',
+    contact: 'Talent Acquisition Lead',
+    text: 'We represent the business in the market the way it would represent itself: discreetly, professionally and proactively.',
+  },
+  {
+    client: 'Scaling technology startup',
+    contact: 'Founder',
+    text: 'We understood the skill, the market and the money early, and the people we placed are still the backbone of the team.',
+  },
 ];
 
 const faqs = [
@@ -639,13 +655,18 @@ export default function ProfileApp() {
               </dl>
             </div>
 
-            <div className="tp-testimonials">
-              {testimonials.map(([quote, person, org]) => (
-                <figure className="tp-testimonial" key={person}>
-                  <blockquote><p>“{quote}”</p></blockquote>
-                  <figcaption><strong>{person}</strong>, {org}</figcaption>
-                </figure>
-              ))}
+            <div className="tp-client-roll">
+              <h3 className="pub-h3">Clients we represent</h3>
+              <p className="pub-small">Client names stay confidential, so each is described by sector, with the person we work alongside.</p>
+              <ul className="tp-client-roll-list">
+                {clientStatements.map(({ client, contact, text }) => (
+                  <li key={client}>
+                    <h4>{client}</h4>
+                    <p className="pub-small">Working alongside the {contact}</p>
+                    <p className="tp-client-roll-text">{text}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

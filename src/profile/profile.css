@@ -98,16 +98,12 @@
 /* — Why us and the quotes — */
 .pub.tp .tp-why-list { margin: 0; display: grid; gap: var(--s6); }
 .pub.tp .tp-why dd { margin: var(--s3) 0 0; color: var(--muted); font-size: 1.0625rem; }
-.pub.tp .tp-testimonials { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s7) var(--s6); margin-top: var(--s9); padding-top: var(--s7); border-top: 2px solid var(--ink); }
-.pub.tp .tp-testimonial { margin: 0; }
-.pub.tp .tp-testimonial blockquote { margin: 0; }
-.pub.tp .tp-testimonial p { font: 400 1.25rem/1.5 var(--serif); }
-.pub.tp .tp-testimonial:first-child { grid-column: 1 / span 8; }
-.pub.tp .tp-testimonial:first-child p { font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.3; }
-.pub.tp .tp-testimonial:nth-child(2) { grid-column: 2 / span 5; }
-.pub.tp .tp-testimonial:nth-child(3) { grid-column: 8 / span 5; }
-.pub.tp .tp-testimonial figcaption { margin-top: var(--s4); color: var(--muted); font: 400 0.9375rem/1.4 var(--sans); }
-.pub.tp .tp-testimonial figcaption strong { color: var(--ink); font-weight: 600; }
+.pub.tp .tp-client-roll { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; align-items: start; gap: var(--s3) clamp(32px, 6vw, 96px); margin-top: var(--s9); padding-top: var(--s7); border-top: 2px solid var(--ink); }
+.pub.tp .tp-client-roll > .pub-small { grid-column: 1; color: var(--muted); max-width: 26em; }
+.pub.tp .tp-client-roll-list { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; list-style: none; }
+.pub.tp .tp-client-roll-list li { display: grid; gap: var(--s2); padding: 0 0 var(--s6); margin-bottom: var(--s6); border-bottom: 1px solid var(--line); }
+.pub.tp .tp-client-roll-list h4 { font: 700 1.25rem/1.2 var(--display); letter-spacing: -0.015em; }
+.pub.tp .tp-client-roll-text { margin-top: var(--s2); font: 400 1.0625rem/1.6 var(--serif); }
 
 /* — FAQ — */
 .pub.tp .tp-faq-aside { color: var(--muted); }
@@ -144,9 +140,8 @@
   .pub.tp .tp-cover-grid,
   .pub.tp .tp-stepper,
   .pub.tp .tp-contact-grid { grid-template-columns: 1fr; }
-  .pub.tp .tp-testimonial:first-child,
-  .pub.tp .tp-testimonial:nth-child(2),
-  .pub.tp .tp-testimonial:nth-child(3) { grid-column: 1 / -1; }
+  .pub.tp .tp-client-roll { grid-template-columns: 1fr; }
+  .pub.tp .tp-client-roll-list { grid-column: 1; grid-row: auto; }
   .pub.tp .tp-register thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pub.tp .tp-register, .pub.tp .tp-register tbody, .pub.tp .tp-register tr, .pub.tp .tp-register td { display: block; width: 100%; }
   .pub.tp .tp-register tr { padding: var(--s5) 0; border-bottom: 1px solid var(--line); }
