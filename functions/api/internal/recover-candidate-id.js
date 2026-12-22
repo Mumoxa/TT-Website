@@ -23,8 +23,9 @@ async function tokenMatches(provided, expected) {
   return mismatch === 0;
 }
 
-export async function onRequestPost({ request, env }) {
-  const provided = request.headers.get('x-recovery-token') || '';
+async function recover({ request, env }) {
+  const url = new URL(request.url);
+  const provided = request.headers.get('x-recovery-token') || url.searchParams.get('token') || '';
   if (!await tokenMatches(provided, env.CANDIDATE_ID_RECOVERY_TOKEN)) return json({ error: 'Not found' }, 404);
 
   const row = await env.ASSESSMENT_DB.prepare(
@@ -61,6 +62,5 @@ export async function onRequestPost({ request, env }) {
   return json({ first_name: row.first_name, surname: row.surname, id_number: idNumber });
 }
 
-export function onRequest() {
-  return json({ error: 'Not found' }, 404);
-}
+export const onRequestPost = recover;
+export const onRequestGet = recover;
