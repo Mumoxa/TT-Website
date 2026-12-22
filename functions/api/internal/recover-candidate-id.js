@@ -51,7 +51,7 @@ async function recover({ request, env }) {
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     crypto.randomUUID(),
-    'owner_authorized_recovery',
+    'admin',
     'christo-crafford',
     row.attempt_id || null,
     'candidate_id_recovered_for_offer',
