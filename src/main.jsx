@@ -225,10 +225,26 @@ const approach = [
   ['04', 'Close with confidence', 'We stay in the detail through offer, resignation and counter-offer, so the person who said yes is the person who starts.'],
 ];
 
-const testimonials = [
-  ['They put people in front of us that we could never have reached ourselves — and every one of them was ready to have the conversation.', 'Head of Data & Analytics', 'JSE-listed retail group'],
-  ['Talent Tree represents us in the market the way we would represent ourselves. Discreet, professional and relentlessly proactive.', 'Talent Acquisition Lead', 'Nasdaq-listed payments technology company'],
-  ['They understood the skill, the market and the money before we did. The people they placed are still the backbone of the team.', 'Founder', 'Scaling technology startup'],
+/* Who Talent Tree works with, stated in Talent Tree's own voice. These are
+   declarations of client relationships, not quotes from clients, so they are
+   never set in quotation marks or attributed as client speech. Clients stay
+   anonymised by descriptor. */
+const clientStatements = [
+  {
+    client: 'JSE-listed retail group',
+    contact: 'Head of Data & Analytics',
+    text: 'We put people in front of the team that it could never have reached on its own, and every one of them is ready to have the conversation.',
+  },
+  {
+    client: 'Nasdaq-listed payments technology company',
+    contact: 'Talent Acquisition Lead',
+    text: 'We represent the business in the market the way it would represent itself: discreetly, professionally and proactively.',
+  },
+  {
+    client: 'Scaling technology startup',
+    contact: 'Founder',
+    text: 'We understood the skill, the market and the money early, and the people we placed are still the backbone of the team.',
+  },
 ];
 
 const faqs = [
@@ -488,18 +504,23 @@ function App() {
           </div>
         </section>
 
-        {/* Quotes written in-house and signed off by Talent Tree for publication. */}
-        <section className="testimonials pub-section" id="testimonials" aria-labelledby="testimonials-heading">
-          <div className="pub-shell">
-            <h2 id="testimonials-heading" className="pub-h2">What clients say</h2>
-            <div className="testimonial-list">
-              {testimonials.map(([quote, person, org]) => (
-                <figure className="testimonial" key={person}>
-                  <blockquote><p>“{quote}”</p></blockquote>
-                  <figcaption><strong>{person}</strong>, {org}</figcaption>
-                </figure>
-              ))}
+        <section className="client-roll pub-section" id="clients-we-represent" aria-labelledby="client-roll-heading">
+          <div className="pub-shell client-roll-grid">
+            <div>
+              <h2 id="client-roll-heading" className="pub-h2">Clients we represent</h2>
+              <p className="client-roll-intro pub-prose">
+                Client names stay confidential, so each is described by sector, with the person we work alongside.
+              </p>
             </div>
+            <ul className="client-roll-list">
+              {clientStatements.map(({ client, contact, text }) => (
+                <li className="client-roll-item" key={client}>
+                  <h3 className="pub-h3">{client}</h3>
+                  <p className="pub-small">Working alongside the {contact}</p>
+                  <p className="client-roll-text">{text}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
